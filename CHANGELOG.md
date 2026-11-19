@@ -11,6 +11,10 @@ is archived separately.
 
 - **Pages:** the project site uses the current shared theme (0.12.14).
 
+### Fixed
+
+- **Offers, order confirmations, quotation requests:** The item table stays within the page margins; the amount columns no longer run past the dividing lines.
+
 
 ## [0.4.1] - 2026-11-13
 
