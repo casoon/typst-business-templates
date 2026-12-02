@@ -7,6 +7,10 @@ is archived separately.
 
 ## [Unreleased]
 
+### Added
+
+- **Dossier:** New template `dossier` for a personal, freely structured letter set to a prospective client: page builders for cover with offer, personal letter, website check with findings and QR code, and perspective with desktop and phone sketches (`site-sketch`); no reference or page numbers, and `max-pages` turns an overflow into a build error.
+
 ### Changed
 
 - **Pages:** the project site uses the current shared theme (0.12.14).

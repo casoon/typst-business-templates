@@ -1,0 +1,429 @@
+// Dossier Template — a personal, freely structured letter set
+//
+// For a prepared approach to a prospective client: a few pages, each with one job
+// (attention, trust, competence, perspective), editorial rather than commercial.
+// Not a DIN letter and not an offer: no reference numbers, no page numbers, no
+// form-letter markers. Internal IDs stay in the source file name and nowhere else.
+//
+// The page set is free. The four page builders below cover the usual sequence;
+// `dossier-page` builds any other page with the same header and footer.
+//
+//   #import "@local/business-templates:0.4.1": dossier, dossier-cover, dossier-letter,
+//     dossier-audit, dossier-perspective
+//   #show: dossier.with(company: company, title: "…", max-pages: 4)
+//   #dossier-cover(…)
+//   #dossier-letter(…)
+//
+// `max-pages` turns an overflow into a build error instead of a silently longer document.
+
+#import "../common/styles.typ": get-accent-color, get-font-preset, logo-source
+
+// ============================================================================
+// TOKENS
+// ============================================================================
+
+#let ink = rgb("#14181f")
+#let body-ink = rgb("#2b3442")
+#let mute = rgb("#5c6b80")
+#let hairline = rgb("#dde1ea")
+#let paper = rgb("#f4f7f9")
+
+// Verdict colours of the audit page: what is fine, what to watch, what to act on.
+#let verdict-colors = (
+  gut: rgb("#2f7d4f"),
+  beobachten: rgb("#a86b12"),
+  handeln: rgb("#b3412e"),
+)
+#let verdict-labels = (gut: "Gut gelöst", beobachten: "Beobachten", handeln: "Handlungsbedarf")
+
+// Accent and font are set once by `dossier` and read by every component.
+#let _accent = state("dossier-accent", rgb("#028baa"))
+
+#let _soft(c) = c.lighten(88%)
+
+// ============================================================================
+// SMALL BUILDING BLOCKS
+// ============================================================================
+
+/// Small caps label in the accent colour above a headline.
+#let kicker(body) = context {
+  text(size: 9pt, weight: "bold", tracking: 0.08em, fill: _accent.get(), upper(body))
+}
+
+/// Page headline. `size` defaults to the main heading size of the spec (24 pt).
+#let headline(body, size: 24pt) = block(above: 2mm, below: if size > 28pt { 6mm } else { 4.5mm }, {
+  set par(leading: 0.32em)
+  text(size: size, weight: "bold", fill: ink, tracking: -0.01em, body)
+})
+
+/// Lead paragraph under a headline.
+#let lead(body) = block(below: 1.2em, text(size: 13pt, fill: body-ink, body))
+
+/// Secondary note text (9–10 pt).
+#let note(body) = text(size: 9.5pt, fill: mute, body)
+
+/// A labelled price, large: `price-panel(amount: "1.440 €", was: "1.800 €", …)`.
+/// `was` is the regular price and is struck through; every other field is optional.
+#let price-panel(label: none, amount: none, was: none, tax-note: none, valid: none, aside: none) = context {
+  let accent = _accent.get()
+  block(width: 100%, fill: _soft(accent), inset: (x: 7mm, y: 6mm), breakable: false, {
+    grid(columns: if aside == none { (1fr,) } else { (1fr, auto) }, column-gutter: 8mm, align: (left + horizon, right + horizon),
+      {
+        if label != none { kicker(label); v(1mm) }
+        if was != none {
+          text(size: 12pt, fill: mute, [statt #strike(stroke: 0.8pt + mute, was)])
+          linebreak()
+        }
+        text(size: 40pt, weight: "bold", fill: ink, tracking: -0.02em, amount)
+        let meta = (tax-note, valid).filter(x => x != none)
+        if meta.len() > 0 {
+          v(1.5mm)
+          text(size: 10pt, fill: mute, meta.join([ #h(0.4em)·#h(0.4em) ]))
+        }
+      },
+      if aside != none { aside },
+    )
+  })
+}
+
+/// Checklist with accent markers.
+#let check-list(items, size: 11pt) = context {
+  let accent = _accent.get()
+  set text(size: size)
+  for item in items {
+    grid(columns: (6mm, 1fr), column-gutter: 1mm,
+      box(baseline: 0.25em, circle(radius: 1.6mm, fill: accent, stroke: none)),
+      item)
+    v(2.2mm)
+  }
+}
+
+/// A row of key figures: `fact-strip(((value: "9", label: [Seiten geprüft]), …))`.
+/// `tone` per fact is optional: "gut", "beobachten" or "handeln" colour the value.
+#let fact-strip(facts) = context {
+  let accent = _accent.get()
+  grid(columns: (1fr,) * facts.len(), column-gutter: 6mm,
+    ..facts.map(f => {
+      let col = if "tone" in f { verdict-colors.at(f.tone) } else { accent }
+      block(width: 100%, stroke: (top: 1.2pt + col), inset: (top: 3mm), {
+        text(size: 26pt, weight: "bold", fill: col, tracking: -0.02em, f.value)
+        v(0.5mm)
+        text(size: 10pt, fill: body-ink, f.label)
+      })
+    }))
+}
+
+/// QR code with caption. `code` is an SVG as bytes or a string (e.g. from chartlet's qr).
+#let qr-panel(code: none, caption: none, link: none, footnote: none, size: 30mm) = {
+  let img = image(if type(code) == str { bytes(code) } else { code }, width: size, format: "svg")
+  grid(columns: (size, 1fr), column-gutter: 5mm, align: horizon,
+    img,
+    {
+      if caption != none { text(size: 11pt, weight: "semibold", fill: ink, caption) }
+      if link != none { linebreak(); text(size: 9.5pt, fill: mute, link) }
+      if footnote != none { v(2mm); text(size: 9pt, fill: mute, footnote) }
+    },
+  )
+}
+
+/// Contact line: name, phone, e-mail, web from company data.
+#let contact-block(company, name: none, role: none) = {
+  let c = company.at("contact", default: (:))
+  set text(size: 10.5pt)
+  if name != none { text(weight: "bold", fill: ink, name); linebreak() }
+  if role != none { text(fill: mute, role); linebreak() }
+  let lines = (c.at("mobile", default: none), c.at("phone", default: none), c.at("email", default: none), c.at("website", default: none)).filter(x => x != none)
+  lines.join(linebreak())
+}
+
+// ============================================================================
+// SKETCHES OF A POSSIBLE WEBSITE (schematic, deliberately not a real design)
+// ============================================================================
+
+/// Desktop browser frame around content.
+#let browser-frame(address: none, width: 100%, body) = block(width: width, breakable: false,
+  stroke: 0.8pt + hairline, radius: 2.5mm, clip: true, {
+    block(width: 100%, fill: paper, inset: (x: 3mm, y: 2mm), below: 0pt, {
+      grid(columns: (auto, auto, auto, 1fr), column-gutter: 1.2mm, align: horizon,
+        circle(radius: 0.9mm, fill: hairline), circle(radius: 0.9mm, fill: hairline), circle(radius: 0.9mm, fill: hairline),
+        if address != none { align(center, box(fill: white, radius: 1mm, inset: (x: 3mm, y: 1mm), text(size: 6.5pt, fill: mute, address))) })
+    })
+    body
+  })
+
+/// Smartphone frame around content.
+#let phone-frame(width: 42mm, body) = block(width: width, breakable: false,
+  stroke: 2.2mm + ink, radius: 5mm, clip: true, inset: 0pt, {
+    block(width: 100%, fill: white, inset: (top: 2.5mm), below: 0pt,
+      align(center, box(width: 10mm, height: 1.2mm, radius: 0.6mm, fill: hairline)))
+    body
+  })
+
+/// One schematic website, drawn for desktop or mobile.
+/// `hero` is optional content (e.g. an image) used as hero background; without it the
+/// hero is a colour field. `tiles` are short labels of the main paths.
+#let site-sketch(
+  brand: none, nav: (), headline: none, sub: none, cta: none, tiles: (),
+  primary: rgb("#0e3f4f"), secondary: none, hero: none, variant: "desktop", hero-height: none,
+) = {
+  let mobile = variant == "mobile"
+  let s = if mobile { 0.78 } else { 1.0 }
+  let soft = if secondary != none { secondary } else { _soft(primary) }
+  set text(fill: ink)
+  // navigation bar
+  block(width: 100%, inset: (x: 4mm * s, y: 3mm * s), below: 0pt,
+    grid(columns: (1fr, auto), align: horizon,
+      text(size: 8.5pt * s, weight: "bold", tracking: 0.04em, upper(brand)),
+      if mobile { stack(spacing: 0.9mm, ..range(3).map(_ => box(width: 4mm, height: 0.5mm, fill: ink))) }
+      else { text(size: 6.8pt, fill: mute, nav.join(h(3.5mm))) }))
+  // hero
+  let hh = if hero-height != none { hero-height } else if mobile { 40mm } else { 48mm }
+  block(width: 100%, height: hh, fill: primary, below: 0pt, clip: true, {
+    if hero != none { place(top + left, hero) ; place(top + left, rect(width: 100%, height: 100%, fill: primary.transparentize(35%), stroke: none)) }
+    place(bottom + left, dx: 4mm * s, dy: -4mm * s, block(width: if mobile { 85% } else { 70% }, {
+      set text(fill: white)
+      text(size: if mobile { 12pt } else { 17pt }, weight: "bold", tracking: -0.01em, headline)
+      if sub != none { v(1mm); text(size: 7pt * s + 0.6pt, sub) }
+      if cta != none { v(2.5mm * s); box(fill: white, radius: 1mm, inset: (x: 2.5mm, y: 1.4mm), text(size: 6.5pt, weight: "bold", fill: primary, cta)) }
+    }))
+  })
+  // main paths
+  block(width: 100%, inset: 3mm * s, below: 0pt, {
+    if mobile {
+      stack(spacing: 1.6mm, ..tiles.map(t => block(width: 100%, fill: soft, radius: 1mm, inset: (x: 2.5mm, y: 2.2mm),
+        grid(columns: (1fr, auto), text(size: 7pt, weight: "semibold", t), text(size: 7pt, fill: primary, sym.arrow.r)))))
+    } else {
+      grid(columns: (1fr,) * calc.max(tiles.len(), 1), column-gutter: 2.5mm,
+        ..tiles.map(t => block(width: 100%, height: 15mm, fill: soft, radius: 1mm, inset: (x: 3mm, y: 3.5mm),
+          stack(spacing: 2mm, box(width: 6mm, height: 0.8mm, fill: primary), text(size: 7.5pt, weight: "semibold", t)))))
+    }
+  })
+}
+
+// ============================================================================
+// PAGE SHELL
+// ============================================================================
+
+/// Starts a new dossier page; `label` appears in the header next to the logo.
+#let dossier-page(label: none, body) = {
+  pagebreak(weak: true)
+  [#metadata(label) <dossier-label>]
+  body
+}
+
+/// Document shell. `company` in the shape of company.json (logo as bytes).
+/// `title` and `author` go into the PDF metadata only.
+#let dossier(
+  company: none,
+  title: none,
+  author: none,
+  font: none,
+  max-pages: none,
+  body,
+) = {
+  let company = if company != none { company } else { (:) }
+  let accent = get-accent-color(company)
+  let fonts = get-font-preset(company)
+  let body-font = if font != none { font } else { fonts.body }
+  let logo = company.at("logo", default: none)
+  let c = company.at("contact", default: (:))
+
+  set document(title: title, author: if author != none { author } else { company.at("business_owner", default: "") })
+  set page(
+    paper: "a4",
+    margin: (x: 20mm, top: 30mm, bottom: 22mm),
+    header: context {
+      set text(size: 9pt, fill: mute)
+      grid(columns: (1fr, auto), align: (left + bottom, right + bottom),
+        if logo != none { image(logo-source(logo), height: 8mm) } else { text(weight: "bold", fill: ink, company.at("name", default: "")) },
+        {
+          let pg = here().page()
+          let labels = query(<dossier-label>).filter(m => m.location().page() <= pg)
+          let k = if labels.len() > 0 { labels.last().value } else { none }
+          if k != none { text(weight: "bold", tracking: 0.08em, fill: accent, upper(k)) }
+        },
+      )
+      v(-1mm)
+      line(length: 100%, stroke: 0.5pt + hairline)
+    },
+    header-ascent: 35%,
+    footer: {
+      set text(size: 8.5pt, fill: mute)
+      line(length: 100%, stroke: 0.5pt + hairline)
+      v(-1mm)
+      let parts = (c.at("website", default: none), c.at("mobile", default: none), c.at("email", default: none)).filter(x => x != none)
+      parts.join([#h(0.5em)·#h(0.5em)])
+    },
+  )
+  set text(font: body-font, size: 11pt, fill: body-ink, lang: "de", hyphenate: false)
+  set par(leading: 0.68em, spacing: 1.05em, justify: false)
+  set list(marker: text(fill: accent, sym.bullet))
+  show strong: set text(fill: ink)
+  _accent.update(accent)
+
+  body
+
+  if max-pages != none {
+    context {
+      let n = counter(page).final().first()
+      if n > max-pages {
+        panic("dossier: " + str(n) + " Seiten, erlaubt sind " + str(max-pages) + ". Inhalt kürzen.")
+      }
+    }
+  }
+}
+
+// ============================================================================
+// THE FOUR PAGES
+// ============================================================================
+
+/// 01 Attention: who it is for, the headline, the offer at a glance.
+#let dossier-cover(
+  label: none,
+  recipient: none,
+  title: none,
+  lead-text: none,
+  facts: (),
+  visual: none,
+  price: none,
+  items: (),
+  closing: none,
+) = dossier-page(label: label, {
+  if recipient != none { text(size: 11pt, fill: mute, [Persönlich für #recipient]); v(4mm) }
+  headline(title, size: 34pt)
+  if lead-text != none { lead(lead-text) }
+  if facts.len() > 0 { v(2mm); fact-strip(facts); v(7mm) }
+  if visual != none { v(2mm); visual; v(4mm) }
+  if price != none { price-panel(..price); v(5mm) }
+  if items.len() > 0 { check-list(items) }
+  if closing != none { v(1fr); text(size: 12pt, fill: ink, closing) }
+})
+
+/// 02 Trust: a personal letter. `address` is an array of lines (optional).
+#let dossier-letter(
+  label: none,
+  address: (),
+  date: none,
+  subject: none,
+  salutation: none,
+  closing: "Mit freundlichen Grüßen",
+  signer: none,
+  role: none,
+  signature-space: 16mm,
+  aside: none,
+  body,
+) = dossier-page(label: label, {
+  grid(columns: (1fr, auto), align: (left + bottom, right + bottom),
+    if address.len() > 0 { set text(size: 10.5pt); address.join(linebreak()) },
+    if date != none { text(size: 10.5pt, fill: mute, date) })
+  v(9mm)
+  if subject != none { headline(subject, size: 20pt); v(2mm) }
+  if salutation != none { par(salutation) }
+  body
+  v(4mm)
+  block(breakable: false, {
+    closing
+    v(signature-space)
+    if signer != none { text(weight: "bold", fill: ink, signer) }
+    if role != none { linebreak(); text(fill: mute, role) }
+  })
+  if aside != none { v(1fr); aside }
+})
+
+/// One audit finding. `verdict` is "gut", "beobachten" or "handeln".
+#let finding(area: none, verdict: "beobachten", value: none, observation: none, meaning: none, recommendation: none) = {
+  let col = verdict-colors.at(verdict)
+  block(width: 100%, breakable: false, above: 0pt, below: 0pt, inset: (y: 3.2mm),
+    stroke: (top: 0.5pt + hairline), {
+    grid(columns: (1fr, auto), align: (left + bottom, right + bottom),
+      text(size: 13pt, weight: "bold", fill: ink, area),
+      {
+        if value != none { text(size: 13pt, weight: "bold", fill: col, value); h(2mm) }
+        box(stroke: 0.7pt + col, radius: 1mm, inset: (x: 1.6mm, y: 0.9mm), text(size: 8.5pt, weight: "bold", fill: col, verdict-labels.at(verdict)))
+      })
+    v(1.2mm)
+    set text(size: 10.5pt)
+    if observation != none { observation }
+    if meaning != none { [ ]; meaning }
+    if recommendation != none { linebreak(); text(fill: ink, [*Empfehlung:* #recommendation]) }
+  })
+}
+
+/// 03 Competence: what a technical check of the site showed.
+/// `meta` is (url:, date:, tool:, scope:); `findings` an array of `finding` arguments.
+#let dossier-audit(
+  label: none,
+  title: none,
+  lead-text: none,
+  meta: (:),
+  visual: none,
+  findings: (),
+  qr: none,
+  footnote: none,
+) = dossier-page(label: label, {
+  let parts = (meta.at("url", default: none), meta.at("scope", default: none), meta.at("date", default: none), meta.at("tool", default: none)).filter(x => x != none)
+  if parts.len() > 0 { text(size: 10pt, fill: mute, parts.join([ #h(0.3em)·#h(0.3em) ])); v(1mm) }
+  headline(title)
+  if lead-text != none { lead(lead-text) }
+  if visual != none { visual; v(3mm) }
+  for f in findings { finding(..f) }
+  line(length: 100%, stroke: 0.5pt + hairline)
+  if qr != none or footnote != none {
+    v(1fr)
+    if qr != none { qr-panel(..qr, footnote: footnote) } else { note(footnote) }
+  }
+})
+
+/// 04 Perspective: a non-binding sketch plus what would change.
+/// `desktop` and `mobile` are content (e.g. `site-sketch(…)` calls); `points` an array of (title, text).
+#let dossier-perspective(
+  label: none,
+  title: none,
+  lead-text: none,
+  desktop: none,
+  mobile: none,
+  caption: "Unverbindliche Skizze – kein fertiger Entwurf",
+  points: (),
+  steps: (),
+  invitation: none,
+  contact: none,
+) = dossier-page(label: label, {
+  headline(title)
+  if lead-text != none { lead(lead-text) }
+  if desktop != none or mobile != none {
+    grid(columns: if mobile != none and desktop != none { (1fr, 44mm) } else { (1fr,) }, column-gutter: 6mm, align: bottom,
+      ..(desktop, mobile).filter(x => x != none))
+    v(1.5mm)
+    note(caption)
+    v(5mm)
+  }
+  if points.len() > 0 {
+    grid(columns: (1fr,) * calc.min(points.len(), 3), column-gutter: 6mm, row-gutter: 5mm,
+      ..points.map(p => context {
+        box(width: 8mm, height: 0.9mm, fill: _accent.get())
+        v(1mm)
+        text(size: 13pt, weight: "bold", fill: ink, p.at(0))
+        v(0.5mm)
+        text(size: 10.5pt, p.at(1))
+      }))
+  }
+  if steps.len() > 0 {
+    v(8mm)
+    context {
+      let accent = _accent.get()
+      // Cell fill instead of boxes, so every step has the height of the longest one.
+      grid(columns: (1fr,) * steps.len(), column-gutter: 3mm, fill: _soft(accent), inset: 4mm,
+        ..steps.enumerate().map(((i, st)) => {
+          text(size: 9pt, weight: "bold", fill: accent, str(i + 1) + " · " + upper(st.at(0)))
+          v(1mm)
+          text(size: 10pt, st.at(1))
+        }))
+    }
+  }
+  if invitation != none or contact != none {
+    v(1fr)
+    grid(columns: (1fr, auto), column-gutter: 10mm, align: (left + bottom, left + bottom),
+      if invitation != none { text(size: 12pt, fill: ink, invitation) },
+      if contact != none { contact })
+  }
+})
