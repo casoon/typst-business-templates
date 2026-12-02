@@ -5,7 +5,8 @@
 // Not a DIN letter and not an offer: no reference numbers, no page numbers, no
 // form-letter markers. Internal IDs stay in the source file name and nowhere else.
 //
-// The page set is free. The four page builders below cover the usual sequence;
+// The page set is free. The page builders below cover the usual sequence (cover,
+// letter, scope, audit; perspective with website sketches is optional);
 // `dossier-page` builds any other page with the same header and footer.
 //
 //   #import "@local/business-templates:0.4.1": dossier, dossier-cover, dossier-letter,
@@ -28,16 +29,23 @@
 #let hairline = rgb("#dde1ea")
 #let paper = rgb("#f4f7f9")
 
-// Verdict colours of the audit page: what is fine, what to watch, what to act on.
+// Finding groups of the audit page. Deliberately no alarm red: the page shows existing
+// strengths first, then what could be developed, then concrete technical advice.
 #let verdict-colors = (
   gut: rgb("#2f7d4f"),
-  beobachten: rgb("#a86b12"),
-  handeln: rgb("#b3412e"),
+  beobachten: rgb("#1f6f86"),
+  handeln: rgb("#8a5a12"),
 )
-#let verdict-labels = (gut: "Gut gelöst", beobachten: "Beobachten", handeln: "Handlungsbedarf")
+#let verdict-labels = (gut: "Stärke", beobachten: "Weiterentwicklung", handeln: "Empfehlung")
+#let _group-titles = (
+  gut: "Bestehende Stärken",
+  beobachten: "Möglichkeiten zur Weiterentwicklung",
+  handeln: "Konkrete technische Empfehlungen",
+)
 
 // Accent and font are set once by `dossier` and read by every component.
 #let _accent = state("dossier-accent", rgb("#028baa"))
+#let _heading-font = state("dossier-heading-font", none)
 
 #let _soft(c) = c.lighten(88%)
 
@@ -51,8 +59,10 @@
 }
 
 /// Page headline. `size` defaults to the main heading size of the spec (24 pt).
-#let headline(body, size: 24pt) = block(above: 2mm, below: if size > 28pt { 6mm } else { 4.5mm }, {
+#let headline(body, size: 24pt) = block(above: 2mm, below: if size > 28pt { 7mm } else { 5mm }, context {
   set par(leading: 0.32em)
+  let f = _heading-font.get()
+  if f != none { set text(font: f) }
   text(size: size, weight: "bold", fill: ink, tracking: -0.01em, body)
 })
 
@@ -64,14 +74,17 @@
 
 /// A labelled price, large: `price-panel(amount: "1.440 €", was: "1.800 €", …)`.
 /// `was` is the regular price and is struck through; every other field is optional.
-#let price-panel(label: none, amount: none, was: none, tax-note: none, valid: none, aside: none) = context {
+/// `savings` (e.g. "Sie sparen 360 €") and `scope` (what the price covers) are optional.
+#let price-panel(label: none, amount: none, was: none, savings: none, tax-note: none, valid: none, scope: none, aside: none) = context {
   let accent = _accent.get()
   block(width: 100%, fill: _soft(accent), inset: (x: 7mm, y: 6mm), breakable: false, {
     grid(columns: if aside == none { (1fr,) } else { (1fr, auto) }, column-gutter: 8mm, align: (left + horizon, right + horizon),
       {
         if label != none { kicker(label); v(1mm) }
-        if was != none {
-          text(size: 12pt, fill: mute, [statt #strike(stroke: 0.8pt + mute, was)])
+        if was != none or savings != none {
+          if was != none { text(size: 12pt, fill: mute, [statt #strike(stroke: 0.8pt + mute, was)]) }
+          if was != none and savings != none { h(3mm) }
+          if savings != none { text(size: 12pt, weight: "semibold", fill: accent, savings) }
           linebreak()
         }
         text(size: 40pt, weight: "bold", fill: ink, tracking: -0.02em, amount)
@@ -80,6 +93,7 @@
           v(1.5mm)
           text(size: 10pt, fill: mute, meta.join([ #h(0.4em)·#h(0.4em) ]))
         }
+        if scope != none { v(2.5mm); text(size: 10pt, fill: body-ink, scope) }
       },
       if aside != none { aside },
     )
@@ -110,6 +124,31 @@
         v(0.5mm)
         text(size: 10pt, fill: body-ink, f.label)
       })
+    }))
+}
+
+/// Short arguments side by side: an array of (title, text).
+#let points-grid(points, columns: 3) = context {
+  let accent = _accent.get()
+  grid(columns: (1fr,) * calc.min(points.len(), columns), column-gutter: 6mm, row-gutter: 6mm,
+    ..points.map(p => {
+      box(width: 8mm, height: 0.9mm, fill: accent)
+      v(1mm)
+      text(size: 12.5pt, weight: "bold", fill: ink, p.at(0))
+      v(0.5mm)
+      text(size: 10.5pt, p.at(1))
+    }))
+}
+
+/// Numbered steps of the collaboration in one compact row: an array of (title, text).
+#let steps-row(steps) = context {
+  let accent = _accent.get()
+  // Cell fill instead of boxes, so every step has the height of the longest one.
+  grid(columns: (1fr,) * steps.len(), column-gutter: 3mm, fill: _soft(accent), inset: 3.5mm,
+    ..steps.enumerate().map(((i, st)) => {
+      text(size: 9pt, weight: "bold", fill: accent, str(i + 1) + " · " + upper(st.at(0)))
+      v(1mm)
+      text(size: 10pt, st.at(1))
     }))
 }
 
@@ -218,6 +257,8 @@
   title: none,
   author: none,
   font: none,
+  heading-font: none,
+  page-labels: false,
   max-pages: none,
   body,
 ) = {
@@ -240,26 +281,25 @@
           let pg = here().page()
           let labels = query(<dossier-label>).filter(m => m.location().page() <= pg)
           let k = if labels.len() > 0 { labels.last().value } else { none }
-          if k != none { text(weight: "bold", tracking: 0.08em, fill: accent, upper(k)) }
+          if page-labels and k != none { text(weight: "bold", tracking: 0.08em, fill: mute, upper(k)) }
         },
       )
-      v(-1mm)
-      line(length: 100%, stroke: 0.5pt + hairline)
     },
     header-ascent: 35%,
+    // Quiet footer: web address and e-mail only, no rule, no page number.
     footer: {
       set text(size: 8.5pt, fill: mute)
-      line(length: 100%, stroke: 0.5pt + hairline)
-      v(-1mm)
-      let parts = (c.at("website", default: none), c.at("mobile", default: none), c.at("email", default: none)).filter(x => x != none)
+      let parts = (c.at("website", default: none), c.at("email", default: none)).filter(x => x != none)
       parts.join([#h(0.5em)·#h(0.5em)])
     },
   )
   set text(font: body-font, size: 11pt, fill: body-ink, lang: "de", hyphenate: false)
-  set par(leading: 0.68em, spacing: 1.05em, justify: false)
+  set par(leading: 0.78em, spacing: 1.25em, justify: false)
+  show heading: set text(font: if heading-font != none { heading-font } else { body-font })
   set list(marker: text(fill: accent, sym.bullet))
   show strong: set text(fill: ink)
   _accent.update(accent)
+  _heading-font.update(heading-font)
 
   body
 
@@ -288,15 +328,28 @@
   price: none,
   items: (),
   closing: none,
+  signature: none,
 ) = dossier-page(label: label, {
-  if recipient != none { text(size: 11pt, fill: mute, [Persönlich für #recipient]); v(4mm) }
+  // Without price, facts or visual the cover would leave a hole in the middle:
+  // the text block then sits lower, and the list gets a rule above it.
+  let airy = price == none and visual == none and facts.len() == 0
+  if airy { v(0.7fr) }
+  if label != none { kicker(label); v(1.5mm) }
+  if recipient != none { text(size: 11pt, fill: mute, [Persönlich erstellt für #recipient]); v(5mm) }
   headline(title, size: 34pt)
   if lead-text != none { lead(lead-text) }
   if facts.len() > 0 { v(2mm); fact-strip(facts); v(7mm) }
   if visual != none { v(2mm); visual; v(4mm) }
   if price != none { price-panel(..price); v(5mm) }
-  if items.len() > 0 { check-list(items) }
-  if closing != none { v(1fr); text(size: 12pt, fill: ink, closing) }
+  if items.len() > 0 {
+    if airy { v(6mm); line(length: 100%, stroke: 0.5pt + hairline); v(7mm) } else { v(2mm) }
+    check-list(items, size: 12pt)
+  }
+  if closing != none or signature != none {
+    v(1fr)
+    if closing != none { text(size: 12pt, fill: ink, closing) }
+    if signature != none { v(1.5mm); text(size: 10.5pt, fill: mute, signature) }
+  }
 })
 
 /// 02 Trust: a personal letter. `address` is an array of lines (optional).
@@ -331,26 +384,30 @@
 })
 
 /// One audit finding. `verdict` is "gut", "beobachten" or "handeln".
-#let finding(area: none, verdict: "beobachten", value: none, observation: none, meaning: none, recommendation: none) = {
+/// `value-note` labels the value (e.g. "Laborwert"); `badge: false` hides the verdict label,
+/// as in the grouped audit page where the group heading already says it.
+#let finding(area: none, verdict: "beobachten", value: none, value-note: none, observation: none, meaning: none, recommendation: none, badge: true) = {
   let col = verdict-colors.at(verdict)
   block(width: 100%, breakable: false, above: 0pt, below: 0pt, inset: (y: 3.2mm),
     stroke: (top: 0.5pt + hairline), {
     grid(columns: (1fr, auto), align: (left + bottom, right + bottom),
       text(size: 13pt, weight: "bold", fill: ink, area),
       {
-        if value != none { text(size: 13pt, weight: "bold", fill: col, value); h(2mm) }
-        box(stroke: 0.7pt + col, radius: 1mm, inset: (x: 1.6mm, y: 0.9mm), text(size: 8.5pt, weight: "bold", fill: col, verdict-labels.at(verdict)))
+        if value-note != none { text(size: 9pt, fill: mute, value-note); h(1.5mm) }
+        if value != none { text(size: 13pt, weight: "bold", fill: col, value); if badge { h(2mm) } }
+        if badge { box(stroke: 0.7pt + col, radius: 1mm, inset: (x: 1.6mm, y: 0.9mm), text(size: 8.5pt, weight: "bold", fill: col, verdict-labels.at(verdict))) }
       })
     v(1.2mm)
     set text(size: 10.5pt)
     if observation != none { observation }
     if meaning != none { [ ]; meaning }
-    if recommendation != none { linebreak(); text(fill: ink, [*Empfehlung:* #recommendation]) }
+    if recommendation != none { linebreak(); text(fill: ink, [*Vorschlag:* #recommendation]) }
   })
 }
 
 /// 03 Competence: what a technical check of the site showed.
 /// `meta` is (url:, date:, tool:, scope:); `findings` an array of `finding` arguments.
+/// `group-titles` overrides the group headings per verdict, e.g. (gut: "Was gelungen ist").
 #let dossier-audit(
   label: none,
   title: none,
@@ -358,15 +415,29 @@
   meta: (:),
   visual: none,
   findings: (),
+  grouped: true,
+  group-titles: (:),
   qr: none,
   footnote: none,
 ) = dossier-page(label: label, {
+  let titles = _group-titles + group-titles
   let parts = (meta.at("url", default: none), meta.at("scope", default: none), meta.at("date", default: none), meta.at("tool", default: none)).filter(x => x != none)
   if parts.len() > 0 { text(size: 10pt, fill: mute, parts.join([ #h(0.3em)·#h(0.3em) ])); v(1mm) }
   headline(title)
   if lead-text != none { lead(lead-text) }
   if visual != none { visual; v(3mm) }
-  for f in findings { finding(..f) }
+  if grouped {
+    // Strengths first, then what could be developed, then technical advice.
+    for key in ("gut", "beobachten", "handeln") {
+      let group = findings.filter(f => f.at("verdict", default: "beobachten") == key)
+      if group.len() > 0 {
+        block(above: 4mm, below: 1mm, text(size: 9pt, weight: "bold", tracking: 0.08em, fill: verdict-colors.at(key), upper(titles.at(key))))
+        for f in group { finding(..f, badge: false) }
+      }
+    }
+  } else {
+    for f in findings { finding(..f) }
+  }
   line(length: 100%, stroke: 0.5pt + hairline)
   if qr != none or footnote != none {
     v(1fr)
@@ -397,29 +468,48 @@
     note(caption)
     v(5mm)
   }
-  if points.len() > 0 {
-    grid(columns: (1fr,) * calc.min(points.len(), 3), column-gutter: 6mm, row-gutter: 5mm,
-      ..points.map(p => context {
-        box(width: 8mm, height: 0.9mm, fill: _accent.get())
-        v(1mm)
-        text(size: 13pt, weight: "bold", fill: ink, p.at(0))
-        v(0.5mm)
-        text(size: 10.5pt, p.at(1))
-      }))
+  if points.len() > 0 { points-grid(points) }
+  if steps.len() > 0 { v(8mm); steps-row(steps) }
+  if invitation != none or contact != none {
+    v(1fr)
+    grid(columns: (1fr, auto), column-gutter: 10mm, align: (left + bottom, left + bottom),
+      if invitation != none { text(size: 12pt, fill: ink, invitation) },
+      if contact != none { contact })
   }
-  if steps.len() > 0 {
-    v(8mm)
-    context {
-      let accent = _accent.get()
-      // Cell fill instead of boxes, so every step has the height of the longest one.
-      grid(columns: (1fr,) * steps.len(), column-gutter: 3mm, fill: _soft(accent), inset: 4mm,
-        ..steps.enumerate().map(((i, st)) => {
-          text(size: 9pt, weight: "bold", fill: accent, str(i + 1) + " · " + upper(st.at(0)))
-          v(1mm)
-          text(size: 10pt, st.at(1))
-        }))
-    }
+})
+
+/// What the offer contains: the base scope, what is agreed separately, reasons, steps.
+/// `included` and `separate` are (title:, items:); `reasons` and `steps` arrays of (title, text).
+#let dossier-scope(
+  label: none,
+  title: none,
+  lead-text: none,
+  included: none,
+  separate: none,
+  reasons: (),
+  reasons-title: none,
+  steps: (),
+  invitation: none,
+  contact: none,
+) = dossier-page(label: label, {
+  headline(title)
+  if lead-text != none { lead(lead-text) }
+  let col(part) = {
+    text(size: 12.5pt, weight: "bold", fill: ink, part.title)
+    v(2.5mm)
+    check-list(part.items, size: 10.5pt)
   }
+  let parts = (included, separate).filter(x => x != none)
+  if parts.len() > 0 {
+    v(1mm)
+    grid(columns: (1fr,) * parts.len(), column-gutter: 8mm, ..parts.map(col))
+  }
+  if reasons.len() > 0 {
+    v(5mm)
+    if reasons-title != none { kicker(reasons-title); v(3mm) }
+    points-grid(reasons, columns: 2)
+  }
+  if steps.len() > 0 { v(7mm); steps-row(steps) }
   if invitation != none or contact != none {
     v(1fr)
     grid(columns: (1fr, auto), column-gutter: 10mm, align: (left + bottom, left + bottom),

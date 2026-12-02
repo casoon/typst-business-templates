@@ -9,7 +9,7 @@ is archived separately.
 
 ### Added
 
-- **Dossier:** New template `dossier` for a personal, freely structured letter set to a prospective client: page builders for cover with offer, personal letter, website check with findings and QR code, and perspective with desktop and phone sketches (`site-sketch`); no reference or page numbers, and `max-pages` turns an overflow into a build error.
+- **Dossier:** New template `dossier` for a personal, freely structured offer to a prospective client: page builders for cover with offer, personal letter, scope of services with reasons and steps (`dossier-scope`), and a technical review with findings grouped into strengths, development and recommendations plus a QR code (`group-titles` renames the groups); a cover without price gets more air; quiet header and footer without reference or page numbers, optional `heading-font` and `page-labels`, and `max-pages` turns an overflow into a build error.
 
 ### Changed
 

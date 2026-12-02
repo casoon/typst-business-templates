@@ -31,7 +31,7 @@
 #import "handout/default.typ": handout, aufgabe, hinweis, wichtig, kriterium, antwortfeld, textblock
 
 // Personal dossier: freely structured pages for approaching a prospective client
-#import "dossier/default.typ": dossier, dossier-page, dossier-cover, dossier-letter, dossier-audit, dossier-perspective, finding as dossier-finding, price-panel, check-list, fact-strip, qr-panel, contact-block, browser-frame, phone-frame, site-sketch, kicker as dossier-kicker, headline as dossier-headline, lead as dossier-lead, note as dossier-note
+#import "dossier/default.typ": dossier, dossier-page, dossier-cover, dossier-letter, dossier-audit, dossier-perspective, dossier-scope, finding as dossier-finding, price-panel, check-list, fact-strip, points-grid, steps-row, qr-panel, contact-block, browser-frame, phone-frame, site-sketch, kicker as dossier-kicker, headline as dossier-headline, lead as dossier-lead, note as dossier-note
 
 // Compact publications and printable form/checklist components
 #import "publication/default.typ": publication, brochure
