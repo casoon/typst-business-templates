@@ -144,12 +144,12 @@
 #let steps-row(steps) = context {
   let accent = _accent.get()
   // Cell fill instead of boxes, so every step has the height of the longest one.
-  grid(columns: (1fr,) * steps.len(), column-gutter: 3mm, fill: _soft(accent), inset: 3.5mm,
+  block(breakable: false, grid(columns: (1fr,) * steps.len(), column-gutter: 3mm, fill: _soft(accent), inset: 3.5mm,
     ..steps.enumerate().map(((i, st)) => {
       text(size: 9pt, weight: "bold", fill: accent, str(i + 1) + " · " + upper(st.at(0)))
       v(1mm)
       text(size: 10pt, st.at(1))
-    }))
+    })))
 }
 
 /// QR code with caption. `code` is an SVG as bytes or a string (e.g. from chartlet's qr).
@@ -260,6 +260,7 @@
   heading-font: none,
   page-labels: false,
   max-pages: none,
+  pages: none,
   body,
 ) = {
   let company = if company != none { company } else { (:) }
@@ -311,11 +312,57 @@
       }
     }
   }
+  if pages != none {
+    context {
+      let n = counter(page).final().first()
+      if n != pages {
+        panic("dossier: " + str(n) + " Seiten, verlangt sind genau " + str(pages) + ".")
+      }
+    }
+  }
 }
 
 // ============================================================================
 // THE FOUR PAGES
 // ============================================================================
+
+/// The offer on the cover, in one of three variants:
+/// - "A" standard package with price: `amount`, `tax-note` and `scope` are required;
+///   `was`, `savings`, `valid` and `label` as in `price-panel`.
+/// - "B" individual project with a current advantage: no `amount`; `advantage` and
+///   `applies-to` (which services it covers) are required.
+/// - "C" individual offer without price: no price fields at all; nothing is shown.
+/// Contradictions stop the build, so a cover never shows half a price.
+#let _price-keys = ("amount", "was", "savings", "valid", "tax-note")
+#let offer-block(offer) = context {
+  let v = offer.at("variant", default: none)
+  let has(k) = offer.at(k, default: none) != none
+  if v == "A" {
+    for k in ("amount", "tax-note", "scope") {
+      if not has(k) { panic("dossier offer A: `" + k + "` fehlt.") }
+    }
+    let fields = offer
+    let _ = fields.remove("variant")
+    price-panel(..fields)
+  } else if v == "B" {
+    for k in _price-keys { if has(k) { panic("dossier offer B: kein Projektpreis, `" + k + "` entfernen.") } }
+    for k in ("advantage", "applies-to") {
+      if not has(k) { panic("dossier offer B: `" + k + "` fehlt.") }
+    }
+    let accent = _accent.get()
+    block(width: 100%, fill: _soft(accent), inset: (x: 7mm, y: 5mm), breakable: false, {
+      if has("label") { kicker(offer.label); v(1.5mm) }
+      text(size: 15pt, weight: "bold", fill: ink, offer.advantage)
+      v(1.5mm)
+      text(size: 10pt, fill: body-ink, offer.at("applies-to"))
+      if has("valid") { [ ]; text(size: 10pt, fill: mute, offer.valid) }
+    })
+  } else if v == "C" {
+    for k in _price-keys + ("advantage",) { if has(k) { panic("dossier offer C: ohne Preis, `" + k + "` entfernen.") } }
+  } else {
+    panic("dossier offer: `variant` muss \"A\", \"B\" oder \"C\" sein.")
+  }
+}
 
 /// 01 Attention: who it is for, the headline, the offer at a glance.
 #let dossier-cover(
@@ -326,13 +373,16 @@
   facts: (),
   visual: none,
   price: none,
+  offer: none,
   items: (),
   closing: none,
   signature: none,
+  contact: none,
 ) = dossier-page(label: label, {
   // Without price, facts or visual the cover would leave a hole in the middle:
   // the text block then sits lower, and the list gets a rule above it.
-  let airy = price == none and visual == none and facts.len() == 0
+  let shows-offer = offer != none and offer.at("variant", default: none) in ("A", "B")
+  let airy = price == none and not shows-offer and visual == none and facts.len() == 0
   if airy { v(0.7fr) }
   if label != none { kicker(label); v(1.5mm) }
   if recipient != none { text(size: 11pt, fill: mute, [Persönlich erstellt für #recipient]); v(5mm) }
@@ -341,6 +391,7 @@
   if facts.len() > 0 { v(2mm); fact-strip(facts); v(7mm) }
   if visual != none { v(2mm); visual; v(4mm) }
   if price != none { price-panel(..price); v(5mm) }
+  if offer != none { offer-block(offer); if shows-offer { v(5mm) } }
   if items.len() > 0 {
     if airy { v(6mm); line(length: 100%, stroke: 0.5pt + hairline); v(7mm) } else { v(2mm) }
     check-list(items, size: 12pt)
@@ -349,6 +400,7 @@
     v(1fr)
     if closing != none { text(size: 12pt, fill: ink, closing) }
     if signature != none { v(1.5mm); text(size: 10.5pt, fill: mute, signature) }
+    if contact != none { v(0.8mm); text(size: 10.5pt, fill: ink, contact) }
   }
 })
 
@@ -362,7 +414,7 @@
   closing: "Mit freundlichen Grüßen",
   signer: none,
   role: none,
-  signature-space: 16mm,
+  signature-space: 20mm,
   aside: none,
   body,
 ) = dossier-page(label: label, {
@@ -386,13 +438,16 @@
 /// One audit finding. `verdict` is "gut", "beobachten" or "handeln".
 /// `value-note` labels the value (e.g. "Laborwert"); `badge: false` hides the verdict label,
 /// as in the grouped audit page where the group heading already says it.
-#let finding(area: none, verdict: "beobachten", value: none, value-note: none, observation: none, meaning: none, recommendation: none, badge: true) = {
+/// `basis` says how the point is backed, e.g. "von Hand geprüft", "automatisch gemessen"
+/// or "Einschätzung"; it is shown small at the right, like `value-note`.
+#let finding(area: none, verdict: "beobachten", value: none, value-note: none, basis: none, observation: none, meaning: none, recommendation: none, badge: true) = {
   let col = verdict-colors.at(verdict)
   block(width: 100%, breakable: false, above: 0pt, below: 0pt, inset: (y: 3.2mm),
     stroke: (top: 0.5pt + hairline), {
     grid(columns: (1fr, auto), align: (left + bottom, right + bottom),
       text(size: 13pt, weight: "bold", fill: ink, area),
       {
+        if basis != none { text(size: 9pt, fill: mute, basis); if value != none or badge { h(2mm) } }
         if value-note != none { text(size: 9pt, fill: mute, value-note); h(1.5mm) }
         if value != none { text(size: 13pt, weight: "bold", fill: col, value); if badge { h(2mm) } }
         if badge { box(stroke: 0.7pt + col, radius: 1mm, inset: (x: 1.6mm, y: 0.9mm), text(size: 8.5pt, weight: "bold", fill: col, verdict-labels.at(verdict))) }
@@ -485,6 +540,7 @@
   title: none,
   lead-text: none,
   included: none,
+  extensions: none,
   separate: none,
   reasons: (),
   reasons-title: none,
@@ -499,10 +555,15 @@
     v(2.5mm)
     check-list(part.items, size: 10.5pt)
   }
-  let parts = (included, separate).filter(x => x != none)
-  if parts.len() > 0 {
+  // Up to three groups in two columns: what is offered on the left, extensions and
+  // what needs agreement stacked on the right.
+  let right = (extensions, separate).filter(x => x != none)
+  if included != none or right.len() > 0 {
     v(1mm)
-    grid(columns: (1fr,) * parts.len(), column-gutter: 8mm, ..parts.map(col))
+    let cols = ()
+    if included != none { cols.push(col(included)) }
+    if right.len() > 0 { cols.push(right.map(col).join(v(4mm))) }
+    grid(columns: (1fr,) * cols.len(), column-gutter: 8mm, ..cols)
   }
   if reasons.len() > 0 {
     v(5mm)
