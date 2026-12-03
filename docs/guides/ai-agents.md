@@ -28,9 +28,9 @@ depends on your client; this is the common `mcpServers` shape:
 }
 ```
 
-Replace both paths. For configured invoices, use the pinned binary installed by the setup
-guide under `.cache/test-tools/typstgen-<revision>/bin/typstgen`. An absolute executable path
-avoids a desktop client's different `PATH` selecting an older global installation.
+Replace both paths. Use the absolute path to the `typstgen` binary installed by the setup guide
+(typically `~/.cargo/bin/typstgen`, check with `command -v typstgen`). An absolute executable path
+avoids a desktop client's different `PATH` selecting an older or missing installation.
 Restart or reconnect the server as required by your client.
 
 The root selects the working directory and its `typstgen.toml`. Tool input and output paths
