@@ -14,7 +14,7 @@
 //     company: json("/data/company.json"),
 //   )[ Brieftext ]
 
-#import "../common/styles.typ": get-language, logo-source
+#import "../common/styles.typ": get-language, logo-source, font-sans
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": to-datetime
 
@@ -42,7 +42,7 @@
     margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
     header: context {
       if counter(page).get().first() > 1 {
-        set text(size: 8pt, font: "Helvetica", fill: luma(90))
+        set text(size: 8pt, font: font-sans, fill: luma(90))
         grid(
           columns: (1fr, auto),
           [#if reference != none [#reference · ]#subject],
@@ -55,7 +55,7 @@
     footer: if show-footer { accounting-footer(company: company) },
   )
 
-  set text(font: "Helvetica", size: 10pt, lang: get-language(company))
+  set text(font: font-sans, size: 10pt, lang: get-language(company))
   set par(justify: true, leading: 0.65em)
   set document(
     title: if subject != none { subject } else if reference != none { reference } else { "Schreiben" },

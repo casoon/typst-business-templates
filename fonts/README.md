@@ -20,6 +20,7 @@ This directory contains font files for use with the Typst templates. All fonts a
 | Work Sans | SIL Open Font License 1.1 | Copyright 2015 The Work Sans Project Authors |
 | JetBrains Mono | SIL Open Font License 1.1 | Copyright 2020 The JetBrains Mono Project Authors |
 | Fira Code | SIL Open Font License 1.1 | Copyright 2014-2020 The Fira Code Project Authors |
+| DejaVu Sans | Bitstream Vera License, DejaVu changes public domain | Copyright 2003 Bitstream, Inc. |
 
 ## License Details
 
@@ -70,3 +71,4 @@ All fonts were downloaded from their official repositories:
 - Work Sans: https://github.com/weiweihuanghuang/Work-Sans
 - JetBrains Mono: https://github.com/JetBrains/JetBrainsMono
 - Fira Code: https://github.com/tonsky/FiraCode
+- DejaVu Sans: https://github.com/dejavu-fonts/dejavu-fonts (release 2.37, Regular and Bold)

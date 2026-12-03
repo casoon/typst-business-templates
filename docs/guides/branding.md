@@ -78,7 +78,7 @@ accounting documents keep a fixed layout in Helvetica.
 | `raleway` | Raleway | Fira Code |
 | `nunito` | Nunito | JetBrains Mono |
 | `work-sans` | Work Sans | Fira Code |
-| `default` | Helvetica | Courier New |
+| `default` | Helvetica (→, ✓, ☐/☑ from DejaVu Sans, ⸻ from Source Sans 3) | Courier New |
 
 Unknown names fall back to `default`. The font files are in the repository's
 [`fonts/`](https://github.com/casoon/typst-business-templates/tree/main/fonts) folder; add the

@@ -2,6 +2,7 @@
 // Reusable right-aligned totals/summary blocks for accounting documents
 
 #import "formatting.typ": format_money
+#import "styles.typ": font-sans
 
 /// Renders a right-aligned totals summary for invoices
 ///
@@ -47,7 +48,7 @@
   }
   
   align(right)[
-    #set text(size: 10pt, font: "Helvetica")
+    #set text(size: 10pt, font: font-sans)
     
     // Without VAT (e.g. Kleinunternehmer) only the total is shown
     #{
@@ -108,7 +109,7 @@
   bold_total: true,
 ) = {
   align(right)[
-    #set text(size: 10pt, font: "Helvetica")
+    #set text(size: 10pt, font: font-sans)
     
     #let rows = ()
     
@@ -179,7 +180,7 @@
   }
   
   align(right)[
-    #set text(size: 10pt, font: "Helvetica")
+    #set text(size: 10pt, font: font-sans)
     
     #let rows = ()
     

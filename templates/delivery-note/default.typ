@@ -1,7 +1,7 @@
 // Delivery Note Template (Lieferschein) - CASOON Layout
 // Document for tracking goods delivery
 
-#import "../common/styles.typ": get-language
+#import "../common/styles.typ": get-language, font-sans
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": format_german_date, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block-with-delivery
@@ -20,7 +20,7 @@
   footer: if show-footer { accounting-footer(company: company) }
 )
 
-#set text(font: "Helvetica", size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: get-language(company))
 
 // Logo and metadata header
 #accounting-header(
@@ -42,7 +42,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold", size: 12pt)[Lieferschein]
 
@@ -51,7 +51,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: "Helvetica")
+  #set text(size: 8pt, font: font-sans)
 
   #grid(
     columns: (35pt, 250pt, 60pt, 60pt, 80pt),
@@ -72,7 +72,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
 
     #grid(
       columns: (35pt, 250pt, 60pt, 60pt, 80pt),
@@ -108,7 +108,7 @@
 
 // Signature section
 #block[
-  #set text(size: 9pt, font: "Helvetica")
+  #set text(size: 9pt, font: font-sans)
 
   #grid(
     columns: (1fr, 1fr),
@@ -142,7 +142,7 @@
 // Special notes
 #if "special_notes" in data and data.special_notes != none [
   #block[
-    #set text(size: 9pt, font: "Helvetica")
+    #set text(size: 9pt, font: font-sans)
     
     #text(weight: "bold")[Hinweise:]\
     #data.special_notes
@@ -153,7 +153,7 @@
 #if "shipping_method" in data.metadata and data.metadata.shipping_method != none [
   #v(8pt)
   #block[
-    #set text(size: 9pt, font: "Helvetica")
+    #set text(size: 9pt, font: font-sans)
     
     *Versandart:* #data.metadata.shipping_method
     

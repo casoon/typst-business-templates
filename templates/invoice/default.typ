@@ -1,7 +1,7 @@
 // Invoice Template (Rechnung) - CASOON Layout
 // Based on casoon-documents simple.typ template
 
-#import "../common/styles.typ": load-locale, logo-source
+#import "../common/styles.typ": load-locale, logo-source, font-sans
 #import "../common/invoice-profile.typ": invoice-presentation, invoice-money, invoice-price, invoice-date, invoice-party, invoice-reference, invoice-sums, invoice-unit, invoice-dollar
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": document-metadata
@@ -39,7 +39,7 @@
 )
 
 #set text(
-  font: "Helvetica",
+  font: font-sans,
   size: 10pt,
   lang: choice.language
 )
@@ -71,7 +71,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold")[#labels.title]
 
@@ -111,7 +111,7 @@
 
 // Table header
 #block[
-  #set text(size: 8pt, font: "Helvetica")
+  #set text(size: 8pt, font: font-sans)
 
   #grid(
     columns: item-columns,
@@ -135,7 +135,7 @@
 // Table rows
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
 
     #grid(
       columns: item-columns,
@@ -156,7 +156,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: "Helvetica")
+          #set text(size: 7pt, font: font-sans)
           #set par(leading: 0.5em)
           #for (i, sub_item) in item.sub_items.enumerate() [
             #let cleaned = if sub_item.starts-with("- ") {
@@ -192,7 +192,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
   #set par(leading: 0.65em)
 
   #let vat-note = if choice.at("profile_id", default: "") == "configured-invoice" { none } else { vat-exemption-note(company) }
