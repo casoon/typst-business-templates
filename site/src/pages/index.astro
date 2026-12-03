@@ -108,7 +108,7 @@ python3 examples/invoice-languages/build.py`;
   <Hero
     layout="split"
     title="Deterministic PDFs from JSON and Typst."
-    lead="Generate invoices, contracts, guides, forms and brochures from structured JSON and reusable Typst templates — with fixed build inputs for reproducible output."
+    lead="Multilingual business templates for Europe, the US and beyond — generate invoices, contracts, guides, forms and brochures from structured JSON and open-source Typst layouts."
   >
     <div class="hero-actions">
       <Button href={url('showcase/')}>View all {examples.length} examples</Button>
@@ -304,10 +304,11 @@ python3 examples/invoice-languages/build.py`;
   <Section
     id="invoice-cases"
     size="sub"
-    title="Invoice tax-case profiles"
-    lead="Each profile defines explicit prerequisites, statutory notes and checks. You confirm the facts; the package does not decide which case applies."
+    title="Regions, languages and tax-case profiles"
+    lead="Configurable for European, US and international invoicing (seven languages, A4 or US Letter, VAT and US sales-tax components) and MIT-licensed to adapt to any country. Ready-made national profiles currently cover Germany and a French draft; other countries use your own `invoice-config.json`."
     links={[
-      { label: 'Prerequisites for each case', href: url('docs/guides/invoice-profiles/') },
+      { label: 'Invoice configuration (any country)', href: url('docs/guides/invoice-configuration/') },
+      { label: 'Prerequisites for each profile', href: url('docs/guides/invoice-profiles/') },
       { label: 'Capabilities and limits', href: url('docs/reference/project-status/') },
     ]}
   >

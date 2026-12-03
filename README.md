@@ -60,6 +60,21 @@ not a reviewed national tax preset.
 - **Guides, forms and brochures:** compact A4 guides, printable intake forms and landscape brochures.
 - **Access credentials** with optional masking of passwords, and **diagrams** from chartlet.
 
+### Regions, languages and open-source adaptability
+
+The package is designed for **European, US and international use** and is MIT-licensed so teams can
+adapt or extend it for additional countries and languages:
+
+- **Languages & paper:** Invoices ship with seven languages (`de`, `en`, `fr`, `es`, `it`, `nl`,
+  `pt`), A4 and US Letter, DIN 5008 or international layouts, and independent currency/number/date
+  formatting. Any label can be overridden or translated via partial locale overrides.
+- **Tax models:** Supports **VAT** (Europe, including ZUGFeRD / Factur-X, XRechnung 3.0 and Peppol
+  BIS 3.0) as well as **additive sales tax** (e.g. US state and local tax components).
+- **National profiles vs. custom configs:** Ready-made tax-case profiles currently cover **Germany**
+  (10 bounded UStG cases) and **France** (1 domestic B2B draft). For other EU countries, the UK,
+  Switzerland, the US or other regions, configure your own rates, required fields and legal notes in
+  `invoice-config.json` — or contribute new profiles and locales as open source.
+
 ### Which invoice cases are covered
 
 Each case is a profile with its own prerequisites, notes and checks. You confirm the facts; the
