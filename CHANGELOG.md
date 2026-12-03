@@ -7,9 +7,17 @@ is archived separately.
 
 ## [Unreleased]
 
+### Added
+
+- **Dossier:** New template `dossier` for a personal, freely structured offer to a prospective client: page builders for cover, personal letter, services (`dossier-scope` with offered services, extensions and items needing agreement, reasons and steps) and a technical check with findings in two or three groups, each with its basis (`basis`), plus a QR code. The cover shows an offer in variant A (package price), B (advantage without project price) or C (no price) and stops the build on contradicting fields; `pages` requires an exact page count, `max-pages` a maximum.
+
 ### Changed
 
 - **Pages:** the project site uses the current shared theme (0.22.1).
+
+### Fixed
+
+- **Offers, order confirmations, quotation requests:** The item table stays within the page margins; the amount columns no longer run past the dividing lines.
 
 
 ## [0.4.1] - 2026-11-13

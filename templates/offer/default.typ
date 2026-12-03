@@ -84,7 +84,7 @@
   #set text(size: 8pt, font: "Helvetica")
 
   #grid(
-    columns: (35pt, 225pt, 45pt, 45pt, 80pt, 90pt),
+    columns: (35pt, 1fr, 45pt, 45pt, 80pt, 90pt),
     align: (center, left, center, center, right, right),
     row-gutter: 8pt,
 
@@ -107,7 +107,7 @@
     #set text(size: 8pt, font: "Helvetica")
 
     #grid(
-      columns: (35pt, 225pt, 45pt, 45pt, 80pt, 90pt),
+      columns: (35pt, 1fr, 45pt, 45pt, 80pt, 90pt),
       align: (center, left, center, center, right, right),
       row-gutter: 5pt,
 
