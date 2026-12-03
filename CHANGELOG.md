@@ -18,6 +18,7 @@ is archived separately.
 ### Fixed
 
 - **Offers, order confirmations, quotation requests:** The item table stays within the page margins; the amount columns no longer run past the dividing lines.
+- **Title pages:** Long titles keep a margin to the page edge and break between words, without justified spacing or hyphenation.
 
 
 ## [0.4.1] - 2026-11-13
