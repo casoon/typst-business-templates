@@ -40,7 +40,7 @@ const heroPreviews = ['invoice-en', 'publication-guide', 'concept'].map(example)
 
 // Curated 8-item showcase (4x2 on desktop, 2x4 on mobile) demonstrating template breadth.
 const gallery = [
-  'invoice-de',
+  'invoice-zugferd',
   'invoice-us',
   'offer',
   'publication-guide',
@@ -145,7 +145,7 @@ python3 examples/invoice-languages/build.py`;
       { value: String(templateCount), label: 'document templates for accounting, projects and print' },
       { value: String(schemaCount), label: 'JSON schemas for validated structured input' },
       { value: '7', label: 'invoice languages, A4 and US Letter' },
-      { value: 'PDF + XML', label: 'Factur-X, XRechnung and Peppol from the same data' },
+      { value: 'PDF + XML', label: 'ZUGFeRD / Factur-X, XRechnung and Peppol from the same data' },
     ]}
   />
 
@@ -156,7 +156,7 @@ python3 examples/invoice-languages/build.py`;
       {
         icon: 'INV',
         title: 'Invoices & e-invoices',
-        body: 'VAT or sales-tax invoices with calculated decimal totals in seven languages, A4 or US Letter. VAT data also writes Factur-X, XRechnung and Peppol files.',
+        body: 'VAT or sales-tax invoices with calculated decimal totals in seven languages, A4 or US Letter. VAT data also writes ZUGFeRD / Factur-X (PDF/A-3b), XRechnung and Peppol files.',
       },
       {
         icon: 'OFR',
@@ -270,8 +270,8 @@ python3 examples/invoice-languages/build.py`;
         <h3>typstgen (separate compiler)</h3>
         <p>
           CLI, Rust library and MCP server with the Typst compiler embedded. Prepares configured
-          invoices with exact decimal arithmetic, checks totals and writes Factur-X, XRechnung and
-          Peppol files.
+          invoices with exact decimal arithmetic, checks totals and writes ZUGFeRD / Factur-X,
+          XRechnung and Peppol files.
         </p>
       </div>
     </div>
@@ -296,7 +296,7 @@ python3 examples/invoice-languages/build.py`;
     items={[
       '**No tax-adviser review:** Invoice and tax-case profiles have not been reviewed by a tax adviser or accountant. Have them checked before issuing real invoices.',
       '**No legal inference:** Selecting a country or language does not determine applicable law, tax rates, nexus or national delivery obligations.',
-      '**No network transmission:** Writes Factur-X, XRechnung and Peppol files, but does not send them over Peppol or national portals.',
+      '**No network transmission:** Writes ZUGFeRD / Factur-X, XRechnung and Peppol files, but does not send them over Peppol or national portals.',
       '**Documents only:** Invoice numbering, accounting, payment tracking and client management stay outside this package.',
     ]}
   />

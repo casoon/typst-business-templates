@@ -9,8 +9,8 @@ With the same data, templates, fonts, assets, compiler and timestamp,
 [typstgen](https://github.com/casoon/typstgen) reproduces the document build. The sources can
 be versioned and reviewed alongside your project.
 
-`business-templates` provides 21 templates for invoices, offers, letters, contracts,
-credentials, compact publications, printable forms and landscape brochures.
+`business-templates` provides 22 templates for invoices, offers, letters, contracts,
+dossiers, credentials, compact publications, printable forms and landscape brochures.
 [chartlet](https://github.com/casoon/chartlet) supplies diagrams when needed.
 
 **Templates here, compiler separately:** this repository contains the Typst package, JSON
@@ -40,15 +40,19 @@ all use one shared template and a fictional SVG logo.
 - [German invoice](examples/invoice-languages/de/invoice.pdf): A4, EUR, German labels.
 - [US invoice](examples/invoice-languages/en-US/invoice.pdf): Letter, USD, US dates and separate
   state/local tax components.
-- [All eight demos and rebuild instructions](examples/invoice-languages/README.md).
+- [ZUGFeRD / Factur-X e-invoice](https://casoon.github.io/typst-business-templates/showcase/invoice-zugferd/):
+  hybrid PDF/A-3b with embedded EN 16931 `factur-x.xml`.
+- [All 28 live examples on GitHub Pages](https://casoon.github.io/typst-business-templates/showcase/)
+  and [all eight language demos with rebuild instructions](examples/invoice-languages/README.md).
 
 The businesses, accounts and tax rates in these examples are fictional. A language demo is
 not a reviewed national tax preset.
 
 ## What you can use it for
 
-- **Invoices:** VAT or sales-tax invoices with calculated totals in seven languages, A4 or US Letter;
-  the same data can produce Factur-X, XRechnung and Peppol files.
+- **Invoices & e-invoices:** VAT or sales-tax invoices with calculated totals in seven languages,
+  A4 or US Letter; the same VAT data produces hybrid ZUGFeRD / Factur-X (PDF/A-3b) as well as
+  XRechnung 3.0 and Peppol BIS 3.0 (UBL) files.
 - **Offers and accounting documents:** offers, credit notes, reminders, delivery notes, order
   confirmations, quotation requests, time sheets and letters from JSON data.
 - **Contracts and project documents:** concepts, contracts, documentation, proposals, protocols, SLAs,
@@ -106,6 +110,18 @@ cd typst-business-templates && ./scripts/install-package.sh
 cd examples/it-consultant && typstgen compile documents/invoices/2025/invoice.typ
 ```
 
+To compile the same invoice as a hybrid **ZUGFeRD / Factur-X (PDF/A-3b)** e-invoice with embedded
+EN 16931 `factur-x.xml`:
+
+```sh
+cd examples/it-consultant
+typstgen compile documents/invoices/2025/invoice.typ \
+  --pdf-standard a-3b \
+  --zugferd documents/invoices/2025/invoice.json \
+  --company data/company.json \
+  -o invoice-zugferd.pdf
+```
+
 The Typst package is **0.5.0**, distributed as the source release `templates-v0.5.0`; it is not
 published on Typst Universe. `install-package.sh` copies it to Typst's local package directory,
 so documents import `@local/business-templates:0.5.0`. Tool versions are pinned in
@@ -130,7 +146,7 @@ The full [example projects](examples/README.md) demonstrate both JSON-driven and
 documents. [Migration](docs/guides/migration.md) describes existing consumers; a real consumer
 migration remains a separate integration step.
 
-## Checks
+## Checks and site builds
 
 ```sh
 ./scripts/test.sh
@@ -142,8 +158,16 @@ under `output/test/`. It needs Cargo, Python 3, Java and veraPDF. See the
 [acceptance workflow](docs/guides/invoice-profiles.md#local-acceptance-test) for prerequisites.
 `./scripts/check.sh` is the compatibility check for an already installed compiler.
 
-The hero workflow is defined in `site/diagrams/document-build.json`. Regenerate its light/dark
-and wide/narrow Chartlet SVGs with `python3 site/scripts/render-workflow.py`.
+### Rebuilding the GitHub Pages site and showcase assets
+
+The project site under [`site/`](site/) is built with Astro and `@casoon/pages-theme`, and deploys
+from `main` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml):
+
+| Command | Purpose | Prerequisites |
+| --- | --- | --- |
+| `./site/scripts/render-showcase.sh` | Rebuilds all showcase PDFs (including the hybrid ZUGFeRD PDF/A-3b example) and WebP previews in `site/public/showcase/` | `typstgen`, `chartlet`, `pdftoppm`, `cwebp` |
+| `python3 site/scripts/render-workflow.py` | Regenerates light/dark and wide/narrow workflow SVGs from `site/diagrams/document-build.json` | Python 3, `chartlet` |
+| `cd site && pnpm install --frozen-lockfile && pnpm type-check && pnpm build` | Type-checks and builds the static site into `site/dist/` | Node 22+, pnpm 10+ |
 
 ## Earlier docgen versions
 

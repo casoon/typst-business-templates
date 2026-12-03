@@ -144,6 +144,17 @@ const entries: Entry[] = [
     size: { width: 850, height: 1100 },
   },
   {
+    slug: 'invoice-zugferd',
+    group: 'Accounting documents',
+    title: 'Invoice · ZUGFeRD / Factur-X',
+    file: 'examples/it-consultant/documents/invoices/2025/invoice.json',
+    tags: ['invoice', 'ZUGFeRD', 'Factur-X', 'PDF/A-3b', 'EN 16931'],
+    description:
+      'Hybrid PDF/A-3b e-invoice with embedded EN 16931 `factur-x.xml`, compiled from `invoice.json` and `company.json` via `typstgen compile --pdf-standard a-3b --zugferd`.',
+    alt: 'ZUGFeRD / Factur-X hybrid PDF/A-3b invoice RE-2025-042 from TechVision Consulting to MedTech Solutions AG with embedded EN 16931 factur-x.xml.',
+    size: portrait,
+  },
+  {
     slug: 'invoice',
     group: 'Accounting documents',
     title: 'Invoice',

@@ -46,6 +46,14 @@ for entry in "${sources[@]}"; do
   pdfs+=("$slug=$slug.pdf")
 done
 
+# Hybrid ZUGFeRD / Factur-X e-invoice (PDF/A-3b with embedded EN 16931 factur-x.xml).
+(cd "$repo/examples/it-consultant" && typstgen compile documents/invoices/2025/invoice.typ \
+  --pdf-standard a-3b \
+  --zugferd documents/invoices/2025/invoice.json \
+  --company data/company.json \
+  -o "$tmp/invoice-zugferd.pdf" >/dev/null)
+pdfs+=("invoice-zugferd=invoice-zugferd.pdf")
+
 # Language demos use the same pinned compiler and the shared wrapper as acceptance checks.
 python3 "$repo/examples/invoice-languages/build.py" --typstgen "$(command -v typstgen)" --output-dir "$tmp/languages"
 for language in de en fr es it nl pt en-US; do
