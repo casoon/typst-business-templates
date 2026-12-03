@@ -18,10 +18,16 @@ const sources = import.meta.glob<string>(
   { query: '?raw', import: 'default', eager: true }
 );
 
+const SCHEMA_BASE = 'https://casoon.github.io/typst-business-templates/schema/';
+
 function source(file: string): string {
   const found = sources[`../../${file}`];
   if (found === undefined) throw new Error(`Missing example: ${file}`);
-  return found;
+  // Rewrite repo-relative $schema paths to the public GitHub Pages schema URLs for copy-pasteable web examples.
+  return found.replace(
+    /("\$schema"\s*:\s*")(?:\.\.?\/)+schema\/([^"]+\.schema\.json")/g,
+    `$1${SCHEMA_BASE}$2`
+  );
 }
 
 /** public/ in site/; `astro build` and `astro dev` run in site/. */
@@ -32,12 +38,18 @@ const portrait = { width: 778, height: 1100 };
 
 interface Entry {
   slug: string;
+  group: string;
   title: string;
   file: string;
   tags: string[];
   description: string;
   alt: string;
   size: { width: number; height: number };
+}
+
+/** First page as card thumbnail for the grouped showcase overview. */
+function cardPreview(slug: string, alt: string, size: { width: number; height: number }): string {
+  return `<img src="${url(`showcase/${slug}.webp`)}" width="${size.width}" height="${size.height}" alt="${alt}" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:6px;background:#fff" />`;
 }
 
 /** First page as image, with links to the full PDF. */
@@ -53,6 +65,7 @@ export function preview(slug: string, alt: string, size: { width: number; height
 const entries: Entry[] = [
   {
     slug: "invoice-de",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · German",
     file: "examples/invoice-languages/de/invoice-config.json",
     tags: ["invoice", "de", "A4", "VAT", "EUR"],
@@ -62,6 +75,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-en",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · English",
     file: "examples/invoice-languages/en/invoice-config.json",
     tags: ["invoice", "en", "A4", "VAT", "EUR"],
@@ -71,6 +85,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-fr",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · French",
     file: "examples/invoice-languages/fr/invoice-config.json",
     tags: ["invoice", "fr", "A4", "VAT", "EUR"],
@@ -80,6 +95,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-es",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · Spanish",
     file: "examples/invoice-languages/es/invoice-config.json",
     tags: ["invoice", "es", "A4", "VAT", "EUR"],
@@ -89,6 +105,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-it",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · Italian",
     file: "examples/invoice-languages/it/invoice-config.json",
     tags: ["invoice", "it", "A4", "VAT", "EUR"],
@@ -98,6 +115,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-nl",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · Dutch",
     file: "examples/invoice-languages/nl/invoice-config.json",
     tags: ["invoice", "nl", "A4", "VAT", "EUR"],
@@ -107,6 +125,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-pt",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · Portuguese",
     file: "examples/invoice-languages/pt/invoice-config.json",
     tags: ["invoice", "pt", "A4", "VAT", "EUR"],
@@ -116,6 +135,7 @@ const entries: Entry[] = [
   },
   {
     slug: "invoice-us",
+    group: "Invoices (7 languages + US)",
     title: "Invoice · English (US)",
     file: "examples/invoice-languages/en-US/invoice-config.json",
     tags: ["invoice", "en-US", "US Letter", "sales tax", "USD"],
@@ -124,34 +144,8 @@ const entries: Entry[] = [
     size: { width: 850, height: 1100 },
   },
   {
-    slug: "publication-guide",
-    title: "Compact guide",
-    file: "examples/publication/guide.typ",
-    tags: ["publication", "printable"],
-    description: "Compact A4 publication with content starting on the first page, a shared header, identity metadata and flowing content.",
-    alt: "First page of a fictional project guide with a compact header, sections and printable content.",
-    size: portrait,
-  },
-  {
-    slug: "publication-intake",
-    title: "Printable intake form",
-    file: "examples/publication/intake.typ",
-    tags: ["publication", "printable"],
-    description: "An A4 intake form assembled from shared writing fields, choices, notes, priorities and a table. The fields are printable, not AcroForms.",
-    alt: "A fictional project intake form with labelled writing fields, checkboxes, notes and a structured table.",
-    size: portrait,
-  },
-  {
-    slug: "publication-brochure",
-    title: "Landscape brochure",
-    file: "examples/publication/brochure.typ",
-    tags: ["publication", "printable"],
-    description: "Landscape publication using shared cards, steps and notes with explicit page breaks and caller-supplied content.",
-    alt: "First page of a fictional landscape brochure with cards and numbered steps.",
-    size: { width: 1100, height: 778 },
-  },
-  {
     slug: 'invoice',
+    group: 'Accounting documents',
     title: 'Invoice',
     file: 'examples/it-consultant/documents/invoices/2025/invoice.json',
     tags: ['invoice', 'DIN 5008', 'VAT 19 %', 'sub-items'],
@@ -162,6 +156,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'offer',
+    group: 'Accounting documents',
     title: 'Offer',
     file: 'examples/it-consultant/documents/offers/2025/offer.json',
     tags: ['offer', 'DIN 5008', 'validity date'],
@@ -171,6 +166,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'credit-note',
+    group: 'Accounting documents',
     title: 'Credit note',
     file: 'examples/it-consultant/documents/credit-notes/2025/credit-note-001.json',
     tags: ['credit-note', 'reference invoice'],
@@ -180,6 +176,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'reminder',
+    group: 'Accounting documents',
     title: 'Payment reminder',
     file: 'examples/it-consultant/documents/reminders/2025/reminder-001.json',
     tags: ['reminder', 'dunning level 1'],
@@ -189,6 +186,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'letter',
+    group: 'Accounting documents',
     title: 'Business letter',
     file: 'examples/it-consultant/documents/letters/2025/letter-001.json',
     tags: ['letter', 'DIN 5008', 'enclosures'],
@@ -198,6 +196,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'quotation-request',
+    group: 'Accounting documents',
     title: 'Quotation request',
     file: 'examples/it-consultant/documents/quotation-requests/2025/quotation-request-001.json',
     tags: ['quotation-request', 'requirements'],
@@ -206,7 +205,38 @@ const entries: Entry[] = [
     size: portrait,
   },
   {
+    slug: "publication-guide",
+    group: "Guides, forms & brochures",
+    title: "Compact guide",
+    file: "examples/publication/guide.typ",
+    tags: ["publication", "printable"],
+    description: "Compact A4 publication with content starting on the first page, a shared header, identity metadata and flowing content.",
+    alt: "First page of a fictional project guide with a compact header, sections and printable content.",
+    size: portrait,
+  },
+  {
+    slug: "publication-intake",
+    group: "Guides, forms & brochures",
+    title: "Printable intake form",
+    file: "examples/publication/intake.typ",
+    tags: ["publication", "printable"],
+    description: "An A4 intake form assembled from shared writing fields, choices, notes, priorities and a table. The fields are printable, not AcroForms.",
+    alt: "A fictional project intake form with labelled writing fields, checkboxes, notes and a structured table.",
+    size: portrait,
+  },
+  {
+    slug: "publication-brochure",
+    group: "Guides, forms & brochures",
+    title: "Landscape brochure",
+    file: "examples/publication/brochure.typ",
+    tags: ["publication", "printable"],
+    description: "Landscape publication using shared cards, steps and notes with explicit page breaks and caller-supplied content.",
+    alt: "First page of a fictional landscape brochure with cards and numbered steps.",
+    size: { width: 1100, height: 778 },
+  },
+  {
     slug: 'credentials',
+    group: 'Project & client documents',
     title: 'Credentials',
     file: 'examples/it-consultant/documents/credentials/2025/credentials.json',
     tags: ['credentials', 'title page', '6 pages'],
@@ -217,6 +247,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'proposal',
+    group: 'Project & client documents',
     title: 'Project proposal',
     file: 'examples/it-consultant/documents/proposals/2025/proposal-001.typ',
     tags: ['proposal', 'written in Typst', '9 pages'],
@@ -227,6 +258,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'specification',
+    group: 'Project & client documents',
     title: 'Specification',
     file: 'examples/it-consultant/documents/specifications/2025/specification-001.typ',
     tags: ['specification', 'version history', '8 pages'],
@@ -236,6 +268,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'concept',
+    group: 'Project & client documents',
     title: 'Concept from a .typ file',
     file: 'examples/digitalagentur/documents/concepts/2025/concept.typ',
     tags: ['concept', '.typ workflow', '5 pages'],
@@ -246,6 +279,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'documentation',
+    group: 'Project & client documents',
     title: 'Documentation from a .typ file',
     file: 'examples/digitalagentur/documents/documentation/2025/documentation.typ',
     tags: ['documentation', '.typ workflow', '6 pages'],
@@ -255,6 +289,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'diagram-flow',
+    group: 'Diagrams (chartlet)',
     title: 'Diagram: flow',
     file: 'examples/diagrams/flow.json',
     tags: ['diagram', 'flow', 'chartlet'],
@@ -264,6 +299,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'diagram-timeline',
+    group: 'Diagrams (chartlet)',
     title: 'Diagram: timeline',
     file: 'examples/diagrams/timeline.json',
     tags: ['diagram', 'timeline', 'chartlet'],
@@ -273,6 +309,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'diagram-swimlane',
+    group: 'Diagrams (chartlet)',
     title: 'Diagram: swimlane',
     file: 'examples/diagrams/swimlane.json',
     tags: ['diagram', 'swimlane', 'chartlet'],
@@ -282,6 +319,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'diagram-quadrant',
+    group: 'Diagrams (chartlet)',
     title: 'Diagram: quadrant',
     file: 'examples/diagrams/quadrant.json',
     tags: ['diagram', 'quadrant', 'chartlet'],
@@ -291,6 +329,7 @@ const entries: Entry[] = [
   },
   {
     slug: 'diagram-roadmap',
+    group: 'Diagrams (chartlet)',
     title: 'Diagram: roadmap',
     file: 'examples/diagrams/roadmap.json',
     tags: ['diagram', 'roadmap', 'chartlet'],
@@ -300,12 +339,14 @@ const entries: Entry[] = [
   },
 ];
 
-export const examples: ShowcaseExample[] = entries.map(({ slug, title, file, tags, description, alt, size }) => ({
+export const examples: ShowcaseExample[] = entries.map(({ slug, group, title, file, tags, description, alt, size }) => ({
   slug,
+  group,
   title,
   description,
   file,
   tags,
+  preview: { html: cardPreview(slug, alt, size) },
   input: { code: source(file), lang: file.endsWith('.typ') ? 'typst' : 'json' },
   output: { html: preview(slug, alt, size), kind: 'panel' as const },
 }));
