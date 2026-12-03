@@ -15,11 +15,10 @@
 // Each preset defines: body font, heading font, mono font
 // Set in company.json: "branding": { "font_preset": "inter" }
 
-// Helvetica lacks →, ✓, ☐/☑ and ⸻. Without fallbacks Typst takes them from whatever font has them
-// (Libertinus Serif, a system font, even an emoji font). DejaVu Sans supplies the first four,
-// Source Sans 3 the three-em dash; both ship in fonts/. Helvetica stays first, so text set in it
-// is unchanged.
-#let font-sans = ("Helvetica", "DejaVu Sans", "Source Sans 3")
+// Helvetica lacks →, ✓, ☐/☑ and ⸻. Without a fallback Typst takes them from whatever font has them
+// (Libertinus Serif, a system font, even an emoji font). Source Sans 3 (fonts/, full character
+// set) supplies them. Helvetica stays first, so text set in it is unchanged.
+#let font-sans = ("Helvetica", "Source Sans 3")
 
 #let font-presets = (
   // Modern, clean sans-serif (default)

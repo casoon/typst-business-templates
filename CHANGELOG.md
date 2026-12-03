@@ -9,7 +9,7 @@ is archived separately.
 
 ### Fixed
 
-- **Fonts:** Documents set in Helvetica take →, ✓, ☐/☑ from DejaVu Sans and ⸻ from Source Sans 3 instead of Libertinus Serif, a system font or an emoji font; text Helvetica can set looks the same. DejaVu Sans is new in `fonts/`. Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/).
+- **Fonts:** Documents set in Helvetica take →, ✓, ☐/☑ and ⸻ from Source Sans 3 instead of Libertinus Serif, a system font or an emoji font; text Helvetica can set looks the same. Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/).
 
 ## [0.5.0] - 2026-12-03
 

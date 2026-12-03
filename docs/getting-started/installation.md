@@ -88,8 +88,8 @@ font_paths = ["fonts"]
 
 The accounting documents and the `default` preset use Helvetica. Without it, Typst falls back to an
 installed sans-serif font and prints a warning. Helvetica has no →, ✓, ☐/☑ or ⸻; these characters
-come from DejaVu Sans and Source Sans 3 (the three-em dash). Copy `fonts/DejaVu Sans/` and
-`fonts/Source Sans 3/` as well, otherwise Typst takes them from any font that has them, often a
+come from Source Sans 3. Copy `fonts/Source Sans 3/` as well (the full font; subsets limited to
+Latin lack these characters), otherwise Typst takes them from any font that has them, often a
 serif one.
 
 Continue with the [Quickstart](../quickstart/).
