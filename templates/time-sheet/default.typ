@@ -1,7 +1,7 @@
 // Time Sheet Template (Stundenzettel) - Accounting Layout
 // For tracking work hours and billable time
 
-#import "../common/styles.typ": get-language
+#import "../common/styles.typ": get-language, font-sans
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": format_german_date, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
@@ -39,7 +39,7 @@
   footer: if show-footer { accounting-footer(company: company) }
 )
 
-#set text(font: "Helvetica", size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: get-language(company))
 
 // Header with logo and metadata
 #accounting-header(
@@ -60,7 +60,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold", size: 12pt)[Stundenzettel]
 
@@ -74,7 +74,7 @@
 
 // Time entries table
 #block[
-  #set text(size: 8pt, font: "Helvetica")
+  #set text(size: 8pt, font: font-sans)
 
   #table(
     columns: (60pt, 200pt, 50pt, 50pt, 50pt),
@@ -98,7 +98,7 @@
 
 // Summary
 #align(right)[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #grid(
     columns: (120pt, 80pt),
@@ -127,7 +127,7 @@
 
 // Signature section
 #block[
-  #set text(size: 9pt, font: "Helvetica")
+  #set text(size: 9pt, font: font-sans)
 
   #grid(
     columns: (1fr, 1fr),
@@ -163,7 +163,7 @@
 // Notes
 #if "notes" in data and data.notes != none [
   #block[
-    #set text(size: 9pt, font: "Helvetica")
+    #set text(size: 9pt, font: font-sans)
     
     #text(weight: "bold")[Bemerkungen:]\
     #v(0.3em)

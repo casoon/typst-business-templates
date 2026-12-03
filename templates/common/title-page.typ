@@ -4,6 +4,16 @@
 
 #import "styles.typ": *
 
+/// Title on a title page: centered, narrower than the text area, ragged lines
+/// without hyphenation, so long titles break between words. Hyphenated words and
+/// domains such as "satower-mosterei.de" stay on one line.
+#let centered-title(title, size) = align(center, block(width: 80%, {
+  set par(justify: false)
+  set text(hyphenate: false)
+  show regex("\S+-\S+"): box
+  text(size: size, weight: "bold", title)
+}))
+
 /// Renders a standard title page with logo, title, subtitle, and metadata grid
 ///
 /// Parameters:
@@ -40,9 +50,7 @@
   
   // Document title
   if title != none [
-    #align(center)[
-      #text(size: size-title, weight: "bold")[#title]
-    ]
+    #centered-title(title, size-title)
     #v(20pt)
   ]
   
@@ -135,9 +143,7 @@
   
   // Document title
   if title != none [
-    #align(center)[
-      #text(size: 24pt, weight: "bold")[#title]
-    ]
+    #centered-title(title, 24pt)
     #v(20pt)
   ]
   
@@ -243,9 +249,7 @@
   
   // Document title
   if title != none [
-    #align(center)[
-      #text(size: size-title, weight: "bold")[#title]
-    ]
+    #centered-title(title, size-title)
     #v(20pt)
   ]
   
@@ -388,9 +392,7 @@
   
   // Document title (larger than standard)
   if title != none [
-    #align(center)[
-      #text(size: 28pt, weight: "bold")[#title]
-    ]
+    #centered-title(title, 28pt)
     #v(20pt)
   ]
   

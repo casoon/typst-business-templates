@@ -1,7 +1,7 @@
 // Offer Template (Angebot) - CASOON Layout
 // Based on invoice template layout
 
-#import "../common/styles.typ": get-language
+#import "../common/styles.typ": get-language, font-sans
 #import "../common/formatting.typ": format_german_date, format_money, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
 #import "../common/accounting-header.typ": accounting-header, offer-metadata
@@ -23,7 +23,7 @@
 )
 
 #set text(
-  font: "Helvetica",
+  font: font-sans,
   size: 10pt,
   lang: get-language(company)
 )
@@ -58,7 +58,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold")[Angebot]
 
@@ -81,10 +81,10 @@
 
 // Table header
 #block[
-  #set text(size: 8pt, font: "Helvetica")
+  #set text(size: 8pt, font: font-sans)
 
   #grid(
-    columns: (35pt, 225pt, 45pt, 45pt, 80pt, 90pt),
+    columns: (35pt, 1fr, 45pt, 45pt, 80pt, 90pt),
     align: (center, left, center, center, right, right),
     row-gutter: 8pt,
 
@@ -104,10 +104,10 @@
 // Table rows
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
 
     #grid(
-      columns: (35pt, 225pt, 45pt, 45pt, 80pt, 90pt),
+      columns: (35pt, 1fr, 45pt, 45pt, 80pt, 90pt),
       align: (center, left, center, center, right, right),
       row-gutter: 5pt,
 
@@ -127,7 +127,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: "Helvetica")
+          #set text(size: 7pt, font: font-sans)
           #set par(leading: 0.5em)
           #for (i, sub_item) in item.sub_items.enumerate() [
             #let cleaned = if sub_item.starts-with("- ") {
@@ -168,7 +168,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
   #set par(leading: 0.65em)
 
   #data.terms.validity
@@ -205,7 +205,7 @@
 #if "additional_terms" in data.terms and data.terms.additional_terms != none [
   #pagebreak()
 
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #v(20pt)
 

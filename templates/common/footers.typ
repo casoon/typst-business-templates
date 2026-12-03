@@ -141,7 +141,7 @@
 ) = {
   let labels = load-locale(locale, (:)).invoice
   context [
-    #set text(size: 7pt, font: "Helvetica")
+    #set text(size: 7pt, font: font-sans)
 
     #place(
       left + bottom,
@@ -203,7 +203,7 @@
               #labels.bank: #company.bank_account.at("bank_name", default: "")\
               #labels.account_holder: #company.bank_account.at("account_holder", default: "")\
               #if company.bank_account.at("iban", default: none) != none [IBAN: #company.bank_account.iban\ ]
-              #if company.bank_account.at("bic", default: none) != none [BIC/SWIFT: #company.bank_account.bic\ ]
+              #if company.bank_account.at("bic", default: none) != none [BIC/SWIFT-Code: #company.bank_account.bic\ ]
               #if company.bank_account.at("routing_number", default: none) != none [#labels.routing_number: #company.bank_account.routing_number\ ]
               #if company.bank_account.at("account_number", default: none) != none [#labels.account_number: #company.bank_account.account_number]
             ]

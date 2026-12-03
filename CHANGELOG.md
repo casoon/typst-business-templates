@@ -7,9 +7,29 @@ is archived separately.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Fonts:** Documents set in Helvetica take →, ✓, ☐/☑ and ⸻ from Source Sans 3 instead of Libertinus Serif, a system font or an emoji font; text Helvetica can set looks the same. Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/).
+
+## [0.5.0] - 2026-12-03
+
+### Breaking
+
+- **Invoices:** The invoice returns to the original CASOON layout: header with `Rechnungs-Nr.`, `Kunden-Nr.`, invoice date and service period, item table with fixed column widths (`Pos.`, `Bezeichnung`, `Einh.`, `Summe`), net amount, VAT and a bold total, then the "payable by" sentence, retention of title and regards without dividing lines. The payment information block is gone; bank details stay in the footer. The locale keys `invoice.payment_info` and `invoice.payment_request` are removed, and `invoice.customer_number` is new; custom locales that set the removed keys must drop them.
+
+### Added
+
+- **Dossier:** New template `dossier` for a personal, freely structured offer to a prospective client: page builders for cover, personal letter, services (`dossier-scope` with offered services, extensions and items needing agreement, reasons and steps) and a technical check with findings in two or three groups, each with its basis (`basis`), plus a QR code. The cover shows an offer in variant A (package price), B (advantage without project price) or C (no price) and stops the build on contradicting fields; `pages` requires an exact page count, `max-pages` a maximum.
+
 ### Changed
 
+- **Accounting footer:** The bank column labels the BIC as `BIC/SWIFT-Code` again.
 - **Pages:** the project site uses the current shared theme (0.22.1).
+
+### Fixed
+
+- **Offers, order confirmations, quotation requests:** The item table stays within the page margins; the amount columns no longer run past the dividing lines.
+- **Title pages:** Long titles keep a margin to the page edge and break between words, without justified spacing or hyphenation; hyphenated words and domains stay on one line.
 
 
 ## [0.4.1] - 2026-11-13

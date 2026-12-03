@@ -1,7 +1,7 @@
 // Quotation Request Template (Angebotsanfrage) - Accounting Layout
 // Request for quotations from suppliers/vendors
 
-#import "../common/styles.typ": get-language
+#import "../common/styles.typ": get-language, font-sans
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": format_german_date, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
@@ -19,7 +19,7 @@
   footer: if show-footer { accounting-footer(company: company) }
 )
 
-#set text(font: "Helvetica", size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: get-language(company))
 
 // Header with logo and metadata
 #accounting-header(
@@ -46,7 +46,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold", size: 12pt)[Angebotsanfrage]
 
@@ -69,10 +69,10 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: "Helvetica")
+  #set text(size: 8pt, font: font-sans)
 
   #grid(
-    columns: (35pt, 250pt, 60pt, 60pt, 100pt),
+    columns: (35pt, 1fr, 60pt, 60pt, 100pt),
     align: (center, left, center, center, left),
     row-gutter: 8pt,
 
@@ -90,10 +90,10 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
 
     #grid(
-      columns: (35pt, 250pt, 60pt, 60pt, 100pt),
+      columns: (35pt, 1fr, 60pt, 60pt, 100pt),
       align: (center, left, center, center, left),
       row-gutter: 5pt,
 
@@ -122,7 +122,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: "Helvetica")
+          #set text(size: 7pt, font: font-sans)
           #set par(leading: 0.5em)
           #text(weight: "bold")[Anforderungen:]\
           #for req in item.requirements [
@@ -142,7 +142,7 @@
 
 // Requirements and conditions
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
   #set par(justify: true)
 
   #if "delivery_terms" in data.terms and data.terms.delivery_terms != none [
@@ -181,7 +181,7 @@
 
 // Response requirements
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
   
   #text(weight: "bold")[Ihr Angebot sollte enthalten:]
   
@@ -210,7 +210,7 @@
 
 // Closing
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #if "custom_closing" in data and data.custom_closing != none [
     #data.custom_closing

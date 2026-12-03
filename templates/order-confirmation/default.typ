@@ -1,7 +1,7 @@
 // Order Confirmation Template (Auftragsbestätigung) - CASOON Layout
 // Confirmation of received orders
 
-#import "../common/styles.typ": get-language
+#import "../common/styles.typ": get-language, font-sans
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": format_german_date, format_money, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
@@ -23,7 +23,7 @@
   footer: if show-footer { accounting-footer(company: company) }
 )
 
-#set text(font: "Helvetica", size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: get-language(company))
 
 // Logo and metadata
 #accounting-header(
@@ -44,7 +44,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold", size: 12pt)[Auftragsbestätigung]
 
@@ -67,10 +67,10 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: "Helvetica")
+  #set text(size: 8pt, font: font-sans)
 
   #grid(
-    columns: (35pt, 200pt, 50pt, 50pt, 80pt, 90pt),
+    columns: (35pt, 1fr, 50pt, 50pt, 80pt, 90pt),
     align: (center, left, center, center, right, right),
     row-gutter: 8pt,
 
@@ -89,10 +89,10 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
 
     #grid(
-      columns: (35pt, 200pt, 50pt, 50pt, 80pt, 90pt),
+      columns: (35pt, 1fr, 50pt, 50pt, 80pt, 90pt),
       align: (center, left, center, center, right, right),
       row-gutter: 5pt,
 
@@ -133,7 +133,7 @@
 #let terms = { let t = data.at("terms", default: none); if t == none { (:) } else { t } }
 
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
   #set par(justify: true)
 
   #if "payment_terms" in terms and terms.payment_terms != none [

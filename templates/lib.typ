@@ -1,6 +1,6 @@
 // Entry point of the Typst package `business-templates`.
 //
-// #import "@local/business-templates:0.4.1": invoice
+// #import "@local/business-templates:0.5.0": invoice
 // #invoice(data: json("RE-2026-001.json"), company: json("company.json"))
 //
 // Accounting documents take `data` as described by the JSON schemas in schema/ and
@@ -29,6 +29,9 @@
 #import "specification/default.typ": specification
 #import "task-list/default.typ": task-list
 #import "handout/default.typ": handout, aufgabe, hinweis, wichtig, kriterium, antwortfeld, textblock
+
+// Personal dossier: freely structured pages for approaching a prospective client
+#import "dossier/default.typ": dossier, dossier-page, dossier-cover, dossier-letter, dossier-audit, dossier-perspective, dossier-scope, finding as dossier-finding, price-panel, check-list, fact-strip, points-grid, steps-row, qr-panel, contact-block, browser-frame, phone-frame, site-sketch, kicker as dossier-kicker, headline as dossier-headline, lead as dossier-lead, note as dossier-note
 
 // Compact publications and printable form/checklist components
 #import "publication/default.typ": publication, brochure

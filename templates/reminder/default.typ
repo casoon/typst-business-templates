@@ -1,7 +1,7 @@
 // Reminder Template (Zahlungserinnerung/Mahnung) - CASOON Layout
 // Multi-level payment reminder system
 
-#import "../common/styles.typ": get-language
+#import "../common/styles.typ": get-language, font-sans
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": format_german_date, format_money, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
@@ -20,7 +20,7 @@
   footer: if show-footer { accounting-footer(company: company) }
 )
 
-#set text(font: "Helvetica", size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: get-language(company))
 
 // Logo and Metadata
 // "1", 1 or missing: first reminder
@@ -43,7 +43,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
 
   #text(weight: "bold", size: 12pt)[
     #if reminder-level == "1" [
@@ -74,7 +74,7 @@
 
 // Outstanding invoices table
 #block[
-  #set text(size: 9pt, font: "Helvetica")
+  #set text(size: 9pt, font: font-sans)
 
   #table(
     columns: (80pt, 80pt, 80pt, 80pt, 80pt),
@@ -98,7 +98,7 @@
 
 // Total outstanding
 #align(right)[
-  #set text(size: 11pt, font: "Helvetica")
+  #set text(size: 11pt, font: font-sans)
   
   #grid(
     columns: (120pt, 100pt),
@@ -123,7 +123,7 @@
 
 // Payment instructions
 #block[
-  #set text(size: 10pt, font: "Helvetica")
+  #set text(size: 10pt, font: font-sans)
   #set par(justify: true)
 
   #if "payment_deadline" in data.metadata [

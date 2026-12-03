@@ -1,6 +1,8 @@
 // DIN 5008 Address Block Component
 // Reusable DIN 5008-compliant address layout for business documents
 
+#import "styles.typ": font-sans
+
 /// Renders a DIN 5008-compliant address block with sender line and recipient address
 ///
 /// DIN 5008 specifications:
@@ -39,7 +41,7 @@
 
   // Sender line (return address)
   block(height: 20pt, width: address-width)[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
     #if company != none [
       #if "business_owner" in company and company.business_owner != none [
         #company.business_owner · #company.address.street #company.address.at("house_number", default: "") · #company.address.postal_code #company.address.city
@@ -51,7 +53,7 @@
 
   // Recipient address block
   block(height: 120pt, width: address-width)[
-    #set text(size: 12pt, font: "Helvetica")
+    #set text(size: 12pt, font: font-sans)
     
     #if recipient != none [
       // The company line is left out when it repeats the name
@@ -99,7 +101,7 @@
 
   // Sender line
   block(height: 20pt)[
-    #set text(size: 8pt, font: "Helvetica")
+    #set text(size: 8pt, font: font-sans)
     #if company != none [
       #if "business_owner" in company and company.business_owner != none [
         #company.business_owner · #company.address.street #company.address.house_number · #company.address.postal_code #company.address.city
@@ -111,7 +113,7 @@
 
   // Recipient or delivery address block
   block(height: 120pt)[
-    #set text(size: 12pt, font: "Helvetica")
+    #set text(size: 12pt, font: font-sans)
     
     // Use delivery address if present, otherwise fallback to recipient
     #if delivery_address != none [
