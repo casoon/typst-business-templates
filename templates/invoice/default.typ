@@ -1,14 +1,13 @@
 // Invoice Template (Rechnung) - CASOON Layout
 // Based on casoon-documents simple.typ template
 
-#import "../common/styles.typ": get-language, load-locale, logo-source
+#import "../common/styles.typ": load-locale, logo-source
 #import "../common/invoice-profile.typ": invoice-presentation, invoice-money, invoice-price, invoice-date, invoice-party, invoice-reference, invoice-sums, invoice-unit, invoice-dollar
 #import "../common/footers.typ": accounting-footer
-#import "../common/formatting.typ": format_german_date, format_money, document-metadata
+#import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
-#import "../common/accounting-header.typ": accounting-header, invoice-metadata
-#import "../common/unit-formatter.typ": format-unit
-#import "../common/totals-summary.typ": invoice-totals, vat-exemption-note, check-totals
+#import "../common/accounting-header.typ": accounting-header
+#import "../common/totals-summary.typ": vat-exemption-note, check-totals
 
 /// Renders the document. `data` is described by schema/invoice.schema.json,
 /// `company` that of company.json.
@@ -51,7 +50,7 @@
 
 #if choice.layout == "din" {
   accounting-header(company: company, contact-label: labels.contact, logo-placeholder: none,
-    metadata_content: invoice-reference(data, labels, texts.common, date))
+    metadata_content: invoice-reference(data, labels, date, due-date: false))
   din5008-address-block(company: company, recipient: data.recipient, address-width: 250pt)
 } else [
   #if company.at("logo", default: none) != none [
@@ -60,7 +59,7 @@
   ]
   #grid(columns: (1fr, 1fr), column-gutter: 20pt,
     [#invoice-party(company, format-locale: choice.format_locale)],
-    [#invoice-reference(data, labels, texts.common, date)],
+    [#invoice-reference(data, labels, date)],
   )
   #v(16pt)
   #invoice-party(data.recipient, format-locale: choice.format_locale)
@@ -107,13 +106,15 @@
 // ITEMS TABLE SECTION (7-column layout)
 // ============================================================================
 
+// Fixed column widths of the CASOON layout (480pt of the 500pt text width)
+#let item-columns = (35pt, 170pt, 45pt, 45pt, 45pt, 70pt, 70pt)
+
 // Table header
 #block[
   #set text(size: 8pt, font: "Helvetica")
 
   #grid(
-    columns: (32pt, 1fr, 36pt, 36pt, 44pt, 62pt, 62pt),
-    column-gutter: 4pt,
+    columns: item-columns,
     align: (center, left, center, center, center, right, right),
     row-gutter: 8pt,
 
@@ -137,8 +138,7 @@
     #set text(size: 8pt, font: "Helvetica")
 
     #grid(
-      columns: (32pt, 1fr, 36pt, 36pt, 44pt, 62pt, 62pt),
-    column-gutter: 4pt,
+      columns: item-columns,
       align: (center, left, center, center, center, right, right),
       row-gutter: 5pt,
 
@@ -204,53 +204,32 @@
 
   #for note in data.at("notes", default: ()) [#block(above: 4pt, below: 4pt)[#note]]
 
-  // With bank details the payment block names the due date shown in the header instead.
-  #let due-in-header = "bank_account" in data.payment and data.metadata.at("due_date", default: none) != none
-  #if due-in-header [] else if data.payment.at("due_date", default: none) != none [
+  #if data.payment.at("due_date", default: none) != none [
     #labels.payable_by #date(data.payment.due_date).
   ] else if data.payment.at("payment_terms", default: none) != none [
     #data.payment.payment_terms
   ]
 
-  // Payment details, retention of title and regards are three separate blocks;
-  // hairlines divide them.
-  #let divider = block(above: 7pt, below: 7pt, line(length: 100%, stroke: 0.3pt + luma(170)))
-
-  #if "bank_account" in data.payment [
-    #let account = data.payment.bank_account
-    #let details = ()
-    #for (key, label) in (
-      ("account_holder", labels.account_holder),
-      ("iban", labels.iban),
-      ("bic", labels.bic),
-      ("routing_number", labels.at("routing_number", default: none)),
-      ("account_number", labels.at("account_number", default: none)),
-    ) {
-      if account.at(key, default: none) != none {
-        details.push(text(weight: "bold")[#label:])
-        details.push([#account.at(key)])
-      }
-    }
-    #v(4pt)
-    #block(breakable: false, stack(spacing: 8pt,
-      text(weight: "bold")[#labels.payment_info],
-      [#labels.payment_request],
-      grid(columns: (auto, 1fr), column-gutter: 16pt, row-gutter: 4pt, ..details),
-    ))
-  ]
   #for field in data.at("profile_fields", default: ()) [
     #block(above: 4pt, below: 4pt)[*#field.label:* #field.value]
   ]
 
+  #v(8pt)
+
   #if not sales-tax [
-    #divider
-    #text(size: 8pt)[#labels.retention_of_title]
+    #labels.retention_of_title
+
+    #v(12pt)
   ]
 
-  #divider
-  #block(breakable: false, stack(spacing: 22pt,
-    [#labels.regards],
-    [#if "business_owner" in company and company.business_owner != none [#company.business_owner] else [#company.name]],
-  ))
+  #labels.regards
+
+  #v(20pt)
+
+  #if "business_owner" in company and company.business_owner != none [
+    #company.business_owner
+  ] else [
+    #company.name
+  ]
 ]
 ]

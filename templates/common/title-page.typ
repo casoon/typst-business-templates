@@ -5,10 +5,12 @@
 #import "styles.typ": *
 
 /// Title on a title page: centered, narrower than the text area, ragged lines
-/// without hyphenation, so long titles break between words.
+/// without hyphenation, so long titles break between words. Hyphenated words and
+/// domains such as "satower-mosterei.de" stay on one line.
 #let centered-title(title, size) = align(center, block(width: 80%, {
   set par(justify: false)
   set text(hyphenate: false)
+  show regex("\S+-\S+"): box
   text(size: size, weight: "bold", title)
 }))
 

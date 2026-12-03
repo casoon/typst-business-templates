@@ -92,15 +92,19 @@
   #party.address.at("country", default: party.address.at("country_code", default: ""))
 ]
 
-#let invoice-reference(data, labels, common, date) = [
+// Reference block beside the address: number, customer number, date, period. The DIN
+// layout leaves the due date out; the closing sentence names it.
+#let invoice-reference(data, labels, date, due-date: true) = [
   *#labels.invoice_number:* #data.metadata.invoice_number#linebreak()
+  #if "customer_number" in data.metadata [*#labels.customer_number:* #data.metadata.customer_number#linebreak()]
   *#labels.invoice_date:* #date(data.metadata.invoice_date)#linebreak()
-  #if "customer_number" in data.metadata [*#common.customer_number:* #data.metadata.customer_number#linebreak()]
   #if "performance_period" in data.metadata [*#labels.performance_period:* #data.metadata.performance_period#linebreak()]
   #if "delivery_date" in data.metadata [*#labels.delivery_date:* #date(data.metadata.delivery_date)#linebreak()]
-  #if "due_date" in data.metadata [*#labels.due_date:* #date(data.metadata.due_date)]
+  #if due-date and "due_date" in data.metadata [*#labels.due_date:* #date(data.metadata.due_date)]
 ]
 
+// Totals right-aligned under the table: net amount and tax rows at 10pt, the total in
+// bold at 11pt. Labels are right-aligned, so the label column can size to its content.
 #let invoice-sums(data, labels, money, currency) = {
   let rows = ()
   let sales-tax = data.at("tax_model", default: "vat") == "sales-tax"
@@ -112,8 +116,9 @@
     let amount = if sales-tax { vat.amount } else { vat.amount.amount }
     rows.push([#label (#pct%):]); rows.push([#money(amount) #currency])
   }
-  rows.push(strong[#labels.total:]); rows.push(strong[#money(data.totals.total.amount) #currency])
-  align(right, grid(columns: (auto, auto), column-gutter: 16pt, row-gutter: 8pt, align: right, ..rows))
+  rows.push(text(size: 11pt, weight: "bold")[#labels.total:])
+  rows.push(text(size: 11pt, weight: "bold")[#money(data.totals.total.amount) #currency])
+  align(right, grid(columns: (auto, 80pt), row-gutter: 10pt, align: right, ..rows))
 }
 
 #let invoice-unit(item, labels) = {
