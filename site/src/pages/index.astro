@@ -5,20 +5,21 @@ import {
   Badges,
   BuildOutput,
   Button,
-  Callout,
   CodeBlock,
-  Facts,
   Faq,
   Features,
   Hero,
   Quickstart,
   ReleaseHighlights,
+  Section,
+  StatBand,
+  Tradeoffs,
 } from '@casoon/pages-theme/components';
 import Base from '@casoon/pages-theme/layouts/Base.astro';
 import config from 'virtual:casoon-pages/config';
 import { parseChangelog } from '@casoon/pages-theme/lib/changelog';
 import { url } from '@casoon/pages-theme/lib/url';
-import { example } from '../showcase';
+import { example, examples } from '../showcase';
 import toolVersions from '../../../tool-versions.json';
 import catalog from '../../../profiles/catalog.json';
 
@@ -30,24 +31,56 @@ const latestRelease = config.changelog
   : undefined;
 
 // brochure shares publication/default.typ rather than having its own folder.
-const templateCount = Object.keys(import.meta.glob('../../../templates/*/default.typ', { query: '?raw' })).length + 1;
+const templateCount =
+  Object.keys(import.meta.glob('../../../templates/*/default.typ', { query: '?raw' })).length + 1;
 const schemaCount = Object.keys(import.meta.glob('../../../schema/*.schema.json')).length;
-const invoiceGallery = ['invoice-de', 'invoice-en', 'invoice-fr', 'invoice-es', 'invoice-it', 'invoice-nl', 'invoice-pt', 'invoice-us'].map(example);
-const gallery = ['publication-guide', 'publication-intake', 'publication-brochure', 'credentials', 'concept', 'diagram-roadmap'].map(example);
+
+// Three portrait PDFs shown immediately above the fold in the hero output frame.
+const heroPreviews = ['invoice-en', 'publication-guide', 'concept'].map(example);
+
+// Curated 8-item showcase (4x2 on desktop, 2x4 on mobile) demonstrating template breadth.
+const gallery = [
+  'invoice-de',
+  'invoice-us',
+  'offer',
+  'publication-guide',
+  'publication-intake',
+  'publication-brochure',
+  'credentials',
+  'concept',
+].map(example);
 
 // Invoice cases from the profile catalog, so this table cannot drift from what the package ships.
 const caseLabels: Record<string, { title: string; basis: string }> = {
   'de-standard': { title: 'Domestic sale, standard or reduced rate', basis: '§ 12 UStG' },
   'de-small-business': { title: 'Small business (Kleinunternehmer)', basis: '§ 19 UStG' },
-  'de-eu-services-b2b': { title: 'Service to a business in another EU state (reverse charge)', basis: '§ 3a, § 14a UStG' },
-  'de-eu-goods-b2b': { title: 'Goods to a business in another EU state', basis: '§ 4 Nr. 1b, § 6a UStG' },
-  'de-third-country-export': { title: 'Export to a non-EU country', basis: '§ 4 Nr. 1a, § 6 UStG' },
-  'de-zero-rate-section-12-3': { title: '0 % rate for photovoltaic systems', basis: '§ 12 Abs. 3 UStG' },
+  'de-eu-services-b2b': {
+    title: 'Service to a business in another EU state (reverse charge)',
+    basis: '§ 3a, § 14a UStG',
+  },
+  'de-eu-goods-b2b': {
+    title: 'Goods to a business in another EU state',
+    basis: '§ 4 Nr. 1b, § 6a UStG',
+  },
+  'de-third-country-export': {
+    title: 'Export to a non-EU country',
+    basis: '§ 4 Nr. 1a, § 6 UStG',
+  },
+  'de-zero-rate-section-12-3': {
+    title: '0 % rate for photovoltaic systems',
+    basis: '§ 12 Abs. 3 UStG',
+  },
   'de-exempt-section-4': { title: 'Tax-exempt supply', basis: '§ 4 UStG' },
   'de-domestic-reverse-charge': { title: 'Domestic reverse charge', basis: '§ 13b UStG' },
   'de-eu-b2c-oss': { title: 'Consumer in another EU state (OSS)', basis: '§ 18j UStG' },
-  'de-eu-small-business': { title: 'Small business selling in another EU state', basis: '§ 19a UStG' },
-  'fr-domestic-standard': { title: 'France: domestic sale between businesses', basis: 'French VAT rules' },
+  'de-eu-small-business': {
+    title: 'Small business selling in another EU state',
+    basis: '§ 19a UStG',
+  },
+  'fr-domestic-standard': {
+    title: 'France: domestic sale between businesses',
+    basis: 'French VAT rules',
+  },
 };
 const invoiceCases = catalog.profiles
   .filter((p) => p.status === 'released' || p.status === 'draft')
@@ -56,195 +89,106 @@ const invoiceCases = catalog.profiles
     released: p.status === 'released',
     ...(caseLabels[p.id] ?? { title: p.id, basis: '' }),
   }))
-  .sort((a, b) => Number(b.released) - Number(a.released) || Number(a.id.startsWith('fr-')) - Number(b.id.startsWith('fr-')));
+  .sort(
+    (a, b) =>
+      Number(b.released) - Number(a.released) ||
+      Number(a.id.startsWith('fr-')) - Number(b.id.startsWith('fr-'))
+  );
+
+const releasedCount = invoiceCases.filter((c) => c.released).length;
+const draftCount = invoiceCases.length - releasedCount;
 
 const quickstart = `cargo install typstgen --version ${toolVersions.typstgen} --locked
-git clone --branch templates-v0.5.0 https://github.com/casoon/typst-business-templates
+git clone --branch templates-v${config.version} https://github.com/casoon/typst-business-templates
 cd typst-business-templates && ./scripts/install-package.sh
 python3 examples/invoice-languages/build.py`;
 ---
 
 <Base>
   <Hero
-    layout="editorial"
+    layout="split"
     title="Deterministic PDFs from JSON and Typst."
-    lead="Use structured JSON data and reusable Typst templates to generate standardized business PDFs. Fix the data, templates, fonts, assets, compiler version and build timestamp for reproducible output."
+    lead="Generate invoices, contracts, guides, forms and brochures from structured JSON and reusable Typst templates — with fixed build inputs for reproducible output."
   >
     <div class="hero-actions">
-      <Button href={url('showcase/')}>View PDF examples</Button>
-      <Button href={url('docs/guides/json-documents/')} variant="secondary">Start with JSON</Button>
+      <Button href={url('showcase/')}>View all {examples.length} examples</Button>
+      <Button href={url('docs/getting-started/installation/')} variant="secondary">Install package</Button>
     </div>
     <Badges>
       <Badge>MIT</Badge>
-      <Badge>{config.version} template package</Badge>
+      <Badge>v{config.version}</Badge>
+      <Badge>typstgen {toolVersions.typstgen}</Badge>
     </Badges>
-    <figure slot="output" class="workflow">
-      <picture class="workflow-light">
-        <source media="(max-width: 640px)" srcset={url('diagrams/document-build-narrow-light.svg')} width="360" height="420" />
-        <img src={url('diagrams/document-build-wide-light.svg')} width="900" height="320"
-          alt="JSON data and a reusable Typst template, with fixed build inputs, are compiled by typstgen into a standardized PDF."
-          fetchpriority="high" />
-      </picture>
-      <picture class="workflow-dark">
-        <source media="(max-width: 640px)" srcset={url('diagrams/document-build-narrow-dark.svg')} width="360" height="420" />
-        <img src={url('diagrams/document-build-wide-dark.svg')} width="900" height="320"
-          alt="JSON data and a reusable Typst template, with fixed build inputs, are compiled by typstgen into a standardized PDF." />
-      </picture>
-      <figcaption>
-        Pin the data, templates, fonts, assets, compiler and timestamp to reproduce a build.
-      </figcaption>
-    </figure>
+    <div slot="output" class="hero-previews">
+      {
+        heroPreviews.map((doc) => (
+          <a href={url(`showcase/${doc.slug}/`)} class="hero-card">
+            <img
+              src={url(`showcase/${doc.slug}.webp`)}
+              width={doc.size.width}
+              height={doc.size.height}
+              alt={doc.alt}
+              fetchpriority="high"
+            />
+            <span>{doc.title}</span>
+          </a>
+        ))
+      }
+    </div>
+    <Fragment slot="caption">
+      Real PDFs compiled from committed sources · <a href={url('showcase/')}>Inspect inputs and full PDFs →</a>
+    </Fragment>
   </Hero>
 
-  <div class="facts-gap">
-  <Facts
+  <StatBand
     items={[
-      { value: String(templateCount), label: 'document templates' },
-      { value: String(schemaCount), label: 'JSON schemas for structured input' },
-      { value: 'JSON + Typst', label: 'data and layout kept in versionable files' },
+      { value: String(templateCount), label: 'document templates for accounting, projects and print' },
+      { value: String(schemaCount), label: 'JSON schemas for validated structured input' },
+      { value: '7', label: 'invoice languages, A4 and US Letter' },
+      { value: 'PDF + XML', label: 'Factur-X, XRechnung and Peppol from the same data' },
     ]}
   />
-  </div>
-
-  <section class="notice" aria-label="Notice about tax and legal correctness">
-    <Callout type="caution" title="Templates, not tax advice">
-      <p>The invoice and tax-case profiles are templates. They have <strong>not been reviewed by a tax
-        adviser or accountant</strong> and may need adjusting to your situation and country. Have them
-        checked before you issue real invoices. The German cases are released as bounded templates; the
-        French case is a draft you must select explicitly. Company details, accounts and rates in the examples are fictional.</p>
-    </Callout>
-  </section>
 
   <Features
     layout="grid"
     heading="What you can use it for"
     items={[
-      { icon: 'INV', title: 'Invoices', body: 'VAT or sales-tax invoices with calculated totals in seven languages, A4 or US Letter. The same data can also produce Factur-X, XRechnung and Peppol files.' },
-      { icon: 'OFR', title: 'Offers and accounting documents', body: 'Offers, credit notes, payment reminders, delivery notes, order confirmations, quotation requests, time sheets and business letters from JSON data.' },
-      { icon: 'DOC', title: 'Contracts and project documents', body: 'Concepts, contracts, documentation, proposals, meeting minutes, SLAs, specifications and task lists, written in Typst.' },
-      { icon: 'PUB', title: 'Guides, forms and brochures', body: 'Compact A4 guides, printable intake forms and checklists, and landscape brochures built from reusable components.' },
-      { icon: 'KEY', title: 'Access credentials', body: 'A confidential sheet per service, with optional masking of passwords. The source file still holds the original values.' },
-      { icon: 'MCP', title: 'AI-assisted editing', body: 'Connect an MCP-compatible assistant that checks, previews and compiles the document while you edit the inputs.' },
-    ]}
-  />
-
-  <section class="cases" aria-labelledby="cases-title">
-    <h2 id="cases-title">Which invoice cases are covered</h2>
-    <p>Each case is a profile with its own prerequisites, notes and checks. You confirm the facts; the package does not decide which case applies to you.</p>
-    <div class="cases-table" role="region" aria-label="Invoice cases" tabindex="0">
-      <table>
-        <thead><tr><th scope="col">Case</th><th scope="col">Basis</th><th scope="col">State</th></tr></thead>
-        <tbody>
-          {invoiceCases.map((c) => (
-            <tr>
-              <th scope="row">{c.title}</th>
-              <td>{c.basis}</td>
-              <td><span class:list={['state', c.released ? 'released' : 'draft']}>{c.released ? 'Released' : 'Draft'}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="cases-note"><strong>Released</strong> means a bounded case, not a tax opinion: <strong>a tax adviser or accountant has not reviewed these cases</strong>, so have them checked before you issue real invoices. A <strong>draft</strong> is a preview you opt into and have checked. Chain and triangular transactions, new vehicles and other schemes are not supported.{' '}
-      <a href={url('docs/guides/invoice-profiles/')}>Prerequisites for each case</a></p>
-  </section>
-
-  <section class="readiness" aria-label="Package version and compatibility">
-    <p>
-      Template package {config.version}. Use the matching source release and documented compiler to rebuild the examples.{' '}
-      <a href={url('docs/getting-started/installation/')}>Setup guide</a>{' · '}
-      <a href={url('docs/reference/project-status/')}>What is supported</a>
-    </p>
-  </section>
-
-  <section class="toolchain" aria-labelledby="toolchain-title">
-    <h2 id="toolchain-title">The templates and the compiler</h2>
-    <div class="toolchain-roles">
-      <div>
-        <h3>business-templates: this repository</h3>
-        <p>Reusable Typst layouts, JSON schemas, translations and editable examples.
-          Your data and these templates define the document.</p>
-        <a href={url('docs/reference/package/')}>Explore the template package →</a>
-      </div>
-      <div>
-        <h3>typstgen: a separate project</h3>
-        <p>The PDF builder, with the Typst compiler embedded. Use its CLI, Rust library
-          or MCP server to compile your documents. Since 0.6.0 it also
-          prepares configured invoices, calculates their totals and writes XRechnung/Peppol files.</p>
-        <a href="https://casoon.github.io/typstgen/">Explore typstgen →</a>{' · '}
-        <a href="https://github.com/casoon/typstgen">GitHub repository</a>
-      </div>
-    </div>
-    <p class="toolchain-setup">Install it with{' '}
-      <code>cargo install typstgen --version {toolVersions.typstgen} --locked</code>; the{' '}
-      <a href={url('docs/getting-started/installation/')}>setup guide</a> has the remaining two steps.</p>
-  </section>
-
-  <div class="features-three">
-  <Features
-    items={[
       {
-        title: 'One layout, standardized documents',
-        body: 'Define the document in a reusable Typst template and load structured content and company data from JSON. Version the source files and repeat the same build for each document.',
+        icon: 'INV',
+        title: 'Invoices & e-invoices',
+        body: 'VAT or sales-tax invoices with calculated decimal totals in seven languages, A4 or US Letter. VAT data also writes Factur-X, XRechnung and Peppol files.',
       },
       {
-        title: 'Invoice in the language your client reads',
-        body: 'Choose from seven invoice languages, A4 or US Letter, and separate currency and number formats. Supply your own descriptions and notes; translated labels come from the package.',
+        icon: 'OFR',
+        title: 'Offers & accounting',
+        body: 'Offers, credit notes, payment reminders, delivery notes, order confirmations, quotation requests, time sheets and DIN 5008 business letters from JSON.',
       },
       {
-        title: 'Keep invoice amounts consistent',
-        body: 'Calculate line amounts and tax totals from the rates you configure, and check any totals you supply. VAT invoices use the same values for the PDF and for Factur-X, XRechnung and Peppol files; sales-tax invoices are rendered as PDF.',
+        icon: 'DOC',
+        title: 'Contracts, concepts & dossiers',
+        body: 'Contracts, proposals, concepts, documentation, protocols, SLAs, specifications, task lists and client dossiers authored directly in Typst.',
       },
       {
-        title: 'Guides, forms and project documents',
-        body: `Use ${templateCount} templates for business correspondence and project work. Assemble compact guides, printable intake forms and landscape brochures with reusable Typst components.`,
+        icon: 'PUB',
+        title: 'Guides, forms & brochures',
+        body: 'Compact A4 guides, printable intake forms and checklists, and landscape brochures assembled from reusable Typst components.',
       },
       {
-        title: 'Fit document generation into your project',
-        body: 'Keep JSON data and Typst sources in Git. Compile with the CLI or integrate through Rust. Add chartlet diagrams when your documents need them.',
+        icon: 'KEY',
+        title: 'Access credentials & diagrams',
+        body: 'Confidential credential handovers with optional password masking, plus embedded vector diagrams generated with chartlet.',
+      },
+      {
+        icon: 'MCP',
+        title: 'AI-assisted editing',
+        body: 'Connect an MCP-compatible assistant to typstgen to check Typst sources, inspect rendered page previews and compile PDFs while you edit.',
       },
     ]}
   />
-  </div>
-
-  <section class="toolchain agent-workflow" aria-labelledby="agent-title">
-    <h2 id="agent-title">Let your AI assistant check the document it builds</h2>
-    <p>Connect an MCP-compatible assistant to typstgen’s local Model Context Protocol server.
-      The assistant edits your JSON or Typst files using its editor tools, then asks typstgen
-      to check the source, show a page preview and write the PDF.</p>
-    <ol class="agent-steps">
-      <li><h3>Check</h3><p>Get compiler errors and warnings with file and line references.</p></li>
-      <li><h3>Preview</h3><p>Inspect a rendered page to spot table overflow and awkward page breaks.</p></li>
-      <li><h3>Compile</h3><p>Save the PDF using the same templates, data and fixed build inputs.</p></li>
-    </ol>
-    <blockquote>“Check the letter, show me the first page, then save the PDF with a fixed build timestamp.”</blockquote>
-    <p>The model proposes edits; the Typst compiler renders the result. Review the data and preview
-      before using the final document.</p>
-    <a href={url('docs/guides/ai-agents/')}>Set up MCP with these templates →</a>{' · '}
-    <a href="https://casoon.github.io/typstgen/docs/guides/ai-agents/#in-practice">Watch typstgen’s MCP walkthrough</a>
-  </section>
 
   <BuildOutput
-    heading="Seven invoice languages, plus a US variant"
-    caption="Eight real invoice PDFs from one shared template, each with editable configuration, invoice data and a fictional SVG logo. Seven-language labels apply to invoices; other templates have their own language support. Tax rates and company details are illustrative, not national tax presets."
-    file="examples/invoice-languages/"
-  >
-    <ul class="gallery">
-      {invoiceGallery.map((doc) => (
-        <li>
-          <a href={url(`showcase/${doc.slug}/`)}>
-            <img src={url(`showcase/${doc.slug}.webp`)} width={doc.size.width} height={doc.size.height}
-              alt={doc.alt} loading="lazy" decoding="async" />
-            <span>{doc.title}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </BuildOutput>
-
-  <BuildOutput
-    heading="Guides, forms and other documents"
-    caption="Outputs from the example projects: compact publications, printable forms, landscape brochures, credentials, concepts and chartlet diagrams. Each entry includes its source and full PDF."
+    heading="Built from the example projects"
+    caption="A selection across the suite: multilingual and US invoices, offers, compact guides, printable forms, landscape brochures, credentials and Typst documents. Every entry links to its source and full PDF."
     file="examples/"
   >
     <ul class="gallery">
@@ -268,17 +212,145 @@ python3 examples/invoice-languages/build.py`;
     </ul>
   </BuildOutput>
 
+  <Section
+    id="workflow"
+    eyebrow="Architecture"
+    title="How a build works"
+    lead="Keep data and templates as ordinary files in Git. Pin the data, templates, fonts, assets, compiler version and build timestamp to reproduce the exact same PDF."
+    links={[
+      { label: 'Explore the template package', href: url('docs/reference/package/') },
+      { label: 'Explore typstgen', href: 'https://casoon.github.io/typstgen/' },
+      { label: 'AI assistants with MCP', href: url('docs/guides/ai-agents/') },
+    ]}
+  >
+    <figure class="workflow">
+      <picture class="workflow-light">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/document-build-narrow-light.svg')}
+          width="360"
+          height="420"
+        />
+        <img
+          src={url('diagrams/document-build-wide-light.svg')}
+          width="900"
+          height="320"
+          alt="JSON data and a reusable Typst template, with fixed build inputs, are compiled by typstgen into a standardized PDF."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <picture class="workflow-dark">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/document-build-narrow-dark.svg')}
+          width="360"
+          height="420"
+        />
+        <img
+          src={url('diagrams/document-build-wide-dark.svg')}
+          width="900"
+          height="320"
+          alt="JSON data and a reusable Typst template, with fixed build inputs, are compiled by typstgen into a standardized PDF."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </figure>
+
+    <div class="toolchain-roles">
+      <div>
+        <h3>business-templates (this repository)</h3>
+        <p>
+          Reusable Typst layouts, JSON schemas, translations and editable examples. Your data and
+          these templates define the document.
+        </p>
+      </div>
+      <div>
+        <h3>typstgen (separate compiler)</h3>
+        <p>
+          CLI, Rust library and MCP server with the Typst compiler embedded. Prepares configured
+          invoices with exact decimal arithmetic, checks totals and writes Factur-X, XRechnung and
+          Peppol files.
+        </p>
+      </div>
+    </div>
+  </Section>
+
   <Quickstart
     title="Make an example your own"
-    lead="Start with a letter, project document or invoice in the showcase. Follow the setup guide to install typstgen and the template package. The command below rebuilds the invoice demos."
+    lead="Pick any document in the showcase, install typstgen and the local template package, then replace the sample company details and content."
     steps={[
       'Choose a PDF example and open its linked Typst source or JSON data.',
       'Replace the sample company details, logo and content. For invoices, also configure taxes, language and paper.',
-      'Build with the CLI or ask your MCP-connected assistant to check, preview and compile. Keep the inputs and build settings with your project.',
+      'Compile with the CLI or ask an MCP-connected assistant to check, preview and build with pinned inputs.',
     ]}
   >
     <CodeBlock code={quickstart} lang="shell" title="terminal" label="Shell" />
   </Quickstart>
+
+  <Tradeoffs
+    eyebrow="Scope and limits"
+    title="Templates, not tax advice"
+    lead="Honest boundaries before you issue real documents. All example companies, accounts and tax rates are fictional."
+    items={[
+      '**No tax-adviser review:** Invoice and tax-case profiles have not been reviewed by a tax adviser or accountant. Have them checked before issuing real invoices.',
+      '**No legal inference:** Selecting a country or language does not determine applicable law, tax rates, nexus or national delivery obligations.',
+      '**No network transmission:** Writes Factur-X, XRechnung and Peppol files, but does not send them over Peppol or national portals.',
+      '**Documents only:** Invoice numbering, accounting, payment tracking and client management stay outside this package.',
+    ]}
+  />
+
+  <Section
+    id="invoice-cases"
+    size="sub"
+    title="Invoice tax-case profiles"
+    lead="Each profile defines explicit prerequisites, statutory notes and checks. You confirm the facts; the package does not decide which case applies."
+    links={[
+      { label: 'Prerequisites for each case', href: url('docs/guides/invoice-profiles/') },
+      { label: 'Capabilities and limits', href: url('docs/reference/project-status/') },
+    ]}
+  >
+    <details class="cases-disclosure">
+      <summary>
+        <span>
+          Show all {invoiceCases.length} profiles ({releasedCount} released DE cases, {draftCount} FR draft)
+        </span>
+      </summary>
+      <div class="cases-table" role="region" aria-label="Invoice cases" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Case</th>
+              <th scope="col">Basis</th>
+              <th scope="col">State</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              invoiceCases.map((c) => (
+                <tr>
+                  <th scope="row">{c.title}</th>
+                  <td>{c.basis}</td>
+                  <td>
+                    <span class:list={['state', c.released ? 'released' : 'draft']}>
+                      {c.released ? 'Released' : 'Draft'}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="cases-note">
+        <strong>Released</strong> means a bounded template case, not a tax opinion — have it checked
+        by a tax adviser or accountant before issuing real invoices. A <strong>draft</strong> is an
+        opt-in preview. Chain and triangular transactions, new vehicles and other schemes are not
+        supported.
+      </p>
+    </details>
+  </Section>
 
   {latestRelease && <ReleaseHighlights release={latestRelease} />}
 
@@ -286,15 +358,11 @@ python3 examples/invoice-languages/build.py`;
     items={[
       {
         q: 'Is business-templates published on Typst Universe?',
-        a: 'No. It is distributed as a source release tag (currently templates-v0.5.0) and installed locally as @local/business-templates; clone the tagged repository rather than fetching a package.',
+        a: `No. It is distributed as a source release tag (currently templates-v${config.version}) and installed locally as @local/business-templates; clone the tagged repository and run scripts/install-package.sh.`,
       },
       {
         q: 'Do I need typstgen to use these templates?',
         a: 'Yes. This repository holds only the Typst package, JSON schemas and examples; typstgen is the separate project that provides the CLI, Rust library and MCP server with the Typst compiler embedded.',
-      },
-      {
-        q: 'Have the invoice cases been reviewed by a tax adviser?',
-        a: 'No. The profiles are templates built from the statutes and standards named in their sources; nobody has certified them for your situation. Released cases are bounded, drafts must be selected explicitly, and you confirm the facts. Have a tax adviser or accountant check them before you issue real invoices.',
       },
       {
         q: 'Can I send XRechnung or Peppol files with it?',
@@ -302,15 +370,15 @@ python3 examples/invoice-languages/build.py`;
       },
       {
         q: 'Are the example tax rates and company details usable as-is?',
-        a: 'No. The businesses, accounts and tax rates in the language demos are fictional, and a language demo is not a reviewed national tax preset. Optional reviewed profiles exist separately for cases that need them.',
-      },
-      {
-        q: 'What happened to the old docgen CLI and Rust crate?',
-        a: 'They are discontinued. This repository is now the standalone Typst package, and client/project management, numbering and the former --encrypt option were not carried over. Historical tags keep their original meaning.',
+        a: 'No. The businesses, accounts and tax rates in the language demos are fictional, and a language demo is not a reviewed national tax preset. Optional profiles exist separately for bounded cases.',
       },
       {
         q: 'Can an AI assistant check and compile the documents for me?',
         a: 'Yes, through MCP. Connect an MCP-compatible assistant to typstgen’s local server so it can check the Typst source, inspect a page preview and compile the PDF while you edit the JSON or Typst inputs.',
+      },
+      {
+        q: 'What happened to the old docgen CLI and Rust crate?',
+        a: 'They are discontinued. This repository is now the standalone Typst package, and client/project management, numbering and the former --encrypt option were not carried over. Historical tags keep their original meaning.',
       },
     ]}
   />
@@ -325,142 +393,68 @@ python3 examples/invoice-languages/build.py`;
     width: 100%;
   }
 
-  .notice {
-    max-width: var(--max);
-    margin: 0 auto;
-    padding: 0 24px;
-  }
-  .notice :global(.callout) { margin: 8px 0 32px; }
-  .notice :global(p) { margin: 0; }
-  .features-three :global(.features ul) { grid-template-columns: repeat(3, 1fr); }
-  @media (max-width: 900px) { .features-three :global(.features ul) { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); } }
-  .facts-gap { padding-top: clamp(32px, 6vw, 64px); }
-
-  .cases {
-    max-width: var(--max);
-    margin: 0 auto;
-    padding: 0 24px 64px;
-  }
-  .cases h2 { margin: 0 0 12px; color: var(--heading); font-size: 28px; }
-  .cases p { max-width: 78ch; font-size: 14.5px; line-height: 1.65; }
-  .cases a { color: var(--heading); text-decoration: underline; }
-  .cases-table {
-    margin: 24px 0 16px;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
-  .cases-table table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  .cases-table th, .cases-table td { padding: 12px 16px; text-align: left; vertical-align: top; }
-  .cases-table thead th { color: var(--muted); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--border); }
-  .cases-table tbody tr + tr > * { border-top: 1px solid var(--border); }
-  .cases-table tbody th { color: var(--heading); font-weight: 500; }
-  .cases-table td { color: var(--muted); }
-  .cases-table td:last-child { white-space: nowrap; }
-  .state {
-    display: inline-block;
-    padding: 2px 10px;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .state.released { background: var(--accent-soft); color: var(--heading); }
-  .state.draft { background: var(--bg-deep); color: var(--heading); }
-  .cases-note { color: var(--muted); }
-  @media (max-width: 640px) {
-    .cases-table thead { display: none; }
-    .cases-table tbody tr {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 4px 12px;
-      padding: 12px 14px;
-    }
-    .cases-table tbody tr + tr { border-top: 1px solid var(--border); }
-    .cases-table tbody tr + tr > * { border-top: 0; }
-    .cases-table th, .cases-table td { padding: 0; }
-    .cases-table tbody th { grid-column: 1 / -1; }
-  }
-
-  .readiness {
-    max-width: var(--max);
-    margin: -36px auto 48px;
-    padding: 0 24px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.65;
-  }
-  .readiness a { color: var(--heading); text-decoration: underline; }
-
-  .toolchain {
-    max-width: var(--max);
-    margin: 0 auto;
-    padding: 0 24px 80px;
-  }
-  .toolchain h2 { margin: 0 0 24px; color: var(--heading); font-size: 28px; }
-  .toolchain-roles {
+  /* 3-up real PDF preview strip inside Hero split's output frame. */
+  .hero-previews {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 28px 48px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 18px;
+    background: var(--bg);
   }
-  .toolchain-roles > div { border-top: 1px solid var(--border); padding-top: 20px; }
-  .toolchain h3 { margin: 0 0 8px; color: var(--heading); font-size: 17px; }
-  .toolchain p { font-size: 14.5px; line-height: 1.65; }
-  .toolchain-roles p { margin: 0 0 12px; }
-  .toolchain a { color: var(--heading); text-decoration: underline; }
-  .toolchain-roles a { font-size: 14.5px; }
-  .toolchain-setup { margin: 24px 0 0; color: var(--muted); }
-  .agent-workflow > p { max-width: 78ch; }
-  .agent-steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-    gap: 28px 48px;
-    padding: 0;
-    margin: 28px 0;
-    list-style-position: inside;
-  }
-  .agent-steps li { border-top: 1px solid var(--border); padding-top: 20px; }
-  .agent-steps h3 { display: inline; }
-  .agent-steps p { margin: 8px 0 0; }
-  .agent-workflow blockquote {
-    margin: 28px 0;
+  .hero-card {
+    display: block;
     color: var(--heading);
-    font-size: 20px;
-    line-height: 1.5;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
   }
-
-  .workflow {
-    margin: 0;
-  }
-  .workflow picture {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-  }
-  .workflow-light { display: block; }
-  .workflow-dark { display: none; }
-  :global(:root[data-theme='dark']) .workflow-light { display: none; }
-  :global(:root[data-theme='dark']) .workflow-dark { display: block; }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .workflow-light { display: none; }
-    :global(:root:not([data-theme='light'])) .workflow-dark { display: block; }
-  }
-  .workflow img {
+  .hero-card img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 900 / 320;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
   }
-  .workflow figcaption {
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.6;
+  .hero-card:hover img {
+    transform: translateY(-2px);
   }
-  @media (max-width: 640px) {
-    .workflow img { aspect-ratio: 360 / 420; }
+  .hero-card span {
+    display: block;
+    margin-top: 8px;
+    line-height: 1.3;
+  }
+  .hero-card:hover span {
+    text-decoration: underline;
+  }
+  @media (max-width: 520px) {
+    .hero-previews {
+      gap: 10px;
+      padding: 12px;
+    }
+    .hero-card {
+      font-size: 12px;
+    }
+  }
+
+  /* 4x2 desktop, 2x4 tablet/mobile — balanced rows without orphans. */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    margin: 0;
+    padding: 24px;
+    list-style: none;
+  }
+  @media (max-width: 820px) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px;
+    }
   }
   .gallery img {
     display: block;
@@ -470,15 +464,6 @@ python3 examples/invoice-languages/build.py`;
     border-radius: 6px;
     background: #fff;
     box-shadow: var(--shadow);
-  }
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
-    align-items: start;
-    gap: 24px;
-    margin: 0;
-    padding: 24px;
-    list-style: none;
   }
   .gallery a {
     display: block;
@@ -493,5 +478,178 @@ python3 examples/invoice-languages/build.py`;
   }
   .gallery a:hover span {
     text-decoration: underline;
+  }
+
+  .workflow {
+    margin: 0;
+  }
+  .workflow picture {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .workflow-light {
+    display: block;
+  }
+  .workflow-dark {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .workflow-light {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .workflow-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .workflow-light {
+      display: none;
+    }
+    :global(:root:not([data-theme='light'])) .workflow-dark {
+      display: block;
+    }
+  }
+  .workflow img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 320;
+  }
+  @media (max-width: 640px) {
+    .workflow img {
+      aspect-ratio: 360 / 420;
+    }
+  }
+
+  .toolchain-roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 24px 48px;
+  }
+  .toolchain-roles > div {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+  .toolchain-roles h3 {
+    margin: 0 0 8px;
+    color: var(--heading);
+    font-size: 17px;
+  }
+  .toolchain-roles p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .cases-disclosure {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 4px 20px;
+  }
+  .cases-disclosure summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    color: var(--heading);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .cases-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+  .cases-disclosure summary::after {
+    content: '+';
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .cases-disclosure[open] summary::after {
+    content: '−';
+  }
+  .cases-table {
+    margin: 4px 0 14px;
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+  }
+  .cases-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cases-table th,
+  .cases-table td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .cases-table thead th {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .cases-table tbody tr + tr > * {
+    border-top: 1px solid var(--border);
+  }
+  .cases-table tbody th {
+    color: var(--heading);
+    font-weight: 500;
+  }
+  .cases-table td {
+    color: var(--muted);
+  }
+  .cases-table td:last-child {
+    white-space: nowrap;
+  }
+  .state {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .state.released {
+    background: var(--accent-soft);
+    color: var(--heading);
+  }
+  .state.draft {
+    background: var(--bg-deep);
+    color: var(--heading);
+  }
+  .cases-note {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  @media (max-width: 640px) {
+    .cases-table thead {
+      display: none;
+    }
+    .cases-table tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 10px 0;
+    }
+    .cases-table tbody tr + tr {
+      border-top: 1px solid var(--border);
+    }
+    .cases-table tbody tr + tr > * {
+      border-top: 0;
+    }
+    .cases-table th,
+    .cases-table td {
+      padding: 0;
+    }
+    .cases-table tbody th {
+      grid-column: 1 / -1;
+    }
   }
 </style>

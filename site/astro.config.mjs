@@ -1,7 +1,13 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import casoonPages from '@casoon/pages-theme';
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
+
+// Read package version directly from templates/typst.toml so the site never drifts from releases.
+const typstToml = readFileSync(new URL('../templates/typst.toml', import.meta.url), 'utf8');
+const packageVersion = typstToml.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+if (!packageVersion) throw new Error('Could not read package version from templates/typst.toml');
 
 // Project-owned styles for notices in the docs; the vendored theme stays untouched.
 /** @type {import('astro').AstroIntegration} */
@@ -26,7 +32,7 @@ export default defineConfig({
         'Generate standardized business PDFs from JSON data and reusable Typst templates, with fixed build inputs for reproducible output.',
       tagline: 'Deterministic documents with Typst',
       repo: 'casoon/typst-business-templates',
-      version: '0.4.1',
+      version: packageVersion,
       license: 'MIT',
       packages: [
         { label: 'typstgen', href: 'https://github.com/casoon/typstgen' },
