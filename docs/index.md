@@ -4,8 +4,8 @@ description: Configurable invoices, business documents, publications and the bou
 order: 0
 ---
 
-`business-templates` is a Typst package with 21 document templates. It combines JSON-driven
-accounting documents with Typst-authored contracts, concepts, documentation, compact guides,
+`business-templates` is a Typst package with 22 document templates. It combines JSON-driven
+accounting documents with Typst-authored contracts, concepts, dossiers, documentation, compact guides,
 printable forms and landscape brochures. Company data and content remain ordinary files.
 
 ## Choose a workflow

@@ -1,6 +1,6 @@
 ---
 title: Document types
-description: The 21 templates, grouped by layout, with the function to call, how it takes its content and the schema of its data.
+description: The 22 templates, grouped by layout, with the function to call, how it takes its content and the schema of its data.
 order: 2
 ---
 
@@ -68,6 +68,12 @@ labels follow `company.json`. Most have an optional table of contents (`show_toc
 | Function | Document | Call | Contents |
 | --- | --- | --- | --- |
 | `handout` | Teaching handout | show rule | Teacher sheet followed by student material; helpers `aufgabe`, `hinweis`, `wichtig`, `kriterium`, `antwortfeld`, `textblock`; German labels |
+
+## Dossier
+
+| Function | Document | Call | Contents |
+| --- | --- | --- | --- |
+| `dossier` | Personal client dossier | show rule | Freely structured offer pages for approaching a prospective client: cover (`dossier-cover`), personal letter (`dossier-letter`), technical check (`dossier-audit` + `dossier-finding`), scope (`dossier-scope`), pricing (`price-panel`), QR code (`qr-panel`) and exact/maximum page count checks |
 
 ## Display options
 
