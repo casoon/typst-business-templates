@@ -9,7 +9,7 @@
 // letter, scope, audit; perspective with website sketches is optional);
 // `dossier-page` builds any other page with the same header and footer.
 //
-//   #import "@local/business-templates:0.5.0": dossier, dossier-cover, dossier-letter,
+//   #import "@local/business-templates:0.5.1": dossier, dossier-cover, dossier-letter,
 //     dossier-audit, dossier-perspective
 //   #show: dossier.with(company: company, title: "…", max-pages: 4)
 //   #dossier-cover(…)

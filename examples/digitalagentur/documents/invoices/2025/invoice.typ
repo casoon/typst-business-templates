@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.5.0": invoice
+#import "@local/business-templates:0.5.1": invoice
 
 #invoice(
   data: json("invoice.json"),

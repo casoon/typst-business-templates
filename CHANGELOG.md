@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-04
+
 ### Added
 
 - **Examples:** A synthetic four-page `dossier` example (cover, letter, technical check, scope) with showcase PDF and preview, checked by `scripts/check.sh`. Details: [Documents](https://casoon.github.io/typst-business-templates/docs/catalogue/documents/#dossier).

@@ -3,7 +3,7 @@
 // Based on casoon-documents structure
 //
 // USAGE (Package Import):
-//   #import "@local/business-templates:0.5.0": documentation
+//   #import "@local/business-templates:0.5.1": documentation
 //   #let company = json("/data/company.json")
 //   #show: documentation.with(
 //     title: "My Documentation",
