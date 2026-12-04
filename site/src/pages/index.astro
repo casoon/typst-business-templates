@@ -236,6 +236,49 @@ python3 examples/invoice-languages/build.py`;
   />
 
   <Section
+    id="company-stack"
+    eyebrow="Outlook"
+    size="sub"
+    title="Where it fits in your company"
+    lead="Start with plain JSON files in Git today. Whenever you grow into a database, CRM or ERP inventory system, the same templates and compiler stay in place as your deterministic document layer."
+  >
+    <figure class="workflow workflow-stack">
+      <picture class="workflow-light">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/company-stack-narrow-light.svg')}
+          width="400"
+          height="480"
+        />
+        <img
+          src={url('diagrams/company-stack-wide-light.svg')}
+          width="900"
+          height="340"
+          alt="JSON and Git files today, or an optional database, CRM or ERP system later, feed business-templates and typstgen as a deterministic document layer that produces client communication and structured e-invoices."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <picture class="workflow-dark">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/company-stack-narrow-dark.svg')}
+          width="400"
+          height="480"
+        />
+        <img
+          src={url('diagrams/company-stack-wide-dark.svg')}
+          width="900"
+          height="340"
+          alt="JSON and Git files today, or an optional database, CRM or ERP system later, feed business-templates and typstgen as a deterministic document layer that produces client communication and structured e-invoices."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </figure>
+  </Section>
+
+  <Section
     id="workflow"
     eyebrow="Architecture"
     title="How a build works"
@@ -539,9 +582,15 @@ python3 examples/invoice-languages/build.py`;
     height: auto;
     aspect-ratio: 900 / 320;
   }
+  .workflow-stack img {
+    aspect-ratio: 900 / 340;
+  }
   @media (max-width: 640px) {
     .workflow img {
       aspect-ratio: 360 / 420;
+    }
+    .workflow-stack img {
+      aspect-ratio: 400 / 480;
     }
   }
 

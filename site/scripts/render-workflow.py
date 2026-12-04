@@ -18,6 +18,7 @@ if not binary:
     parser.error('chartlet not found; pass --chartlet /path/to/chartlet')
 
 spec = json.loads((REPO / 'site/diagrams/document-build.json').read_text())
+stack_spec = json.loads((REPO / 'site/diagrams/company-stack.json').read_text())
 output = REPO / 'site/public/diagrams'
 output.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='document-workflow-') as temporary:
@@ -38,3 +39,19 @@ with tempfile.TemporaryDirectory(prefix='document-workflow-') as temporary:
         for theme in ['light', 'dark']:
             subprocess.run([binary, 'render', str(source), '--theme', theme, '--strict',
                             '-o', str(output / f'document-build-{layout}-{theme}.svg')], check=True)
+
+    for layout in ['wide', 'narrow']:
+        variant = json.loads(json.dumps(stack_spec))
+        if layout == 'narrow':
+            variant.update(width=400, height=480)
+            variant['flow']['orientation'] = 'portrait'
+            for node in variant['flow']['nodes']:
+                if node['id'] == 'einvoice':
+                    node['sublabel'] = 'ZUGFeRD / XRechnung'
+                elif node['id'] == 'engine':
+                    node['sublabel'] = 'document layer'
+        source = Path(temporary) / (f'company-stack-{layout}.json')
+        source.write_text(json.dumps(variant))
+        for theme in ['light', 'dark']:
+            subprocess.run([binary, 'render', str(source), '--theme', theme, '--strict',
+                            '-o', str(output / f'company-stack-{layout}-{theme}.svg')], check=True)

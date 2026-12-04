@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "type": "flow",
+  "title": "Where it fits in your company",
+  "description": "Start with plain JSON and Typst files in Git today, or connect a database, CRM or ERP inventory system later. business-templates and typstgen sit as the deterministic document layer in the middle, producing client documents and structured e-invoices (ZUGFeRD, XRechnung, Peppol).",
+  "width": 900,
+  "height": 340,
+  "flow": {
+    "orientation": "landscape",
+    "nodes": [
+      {
+        "id": "files",
+        "label": "JSON & Git",
+        "sublabel": "start with plain files",
+        "kind": "io"
+      },
+      {
+        "id": "backend",
+        "label": "DB / CRM / ERP",
+        "sublabel": "optional future stage",
+        "kind": "io"
+      },
+      {
+        "id": "engine",
+        "label": "Templates + typstgen",
+        "sublabel": "deterministic document layer"
+      },
+      {
+        "id": "clients",
+        "label": "Client communication",
+        "sublabel": "offers, contracts, guides",
+        "kind": "end"
+      },
+      {
+        "id": "einvoice",
+        "label": "Billing & e-invoices",
+        "sublabel": "ZUGFeRD, XRechnung, Peppol",
+        "kind": "end"
+      }
+    ],
+    "edges": [
+      {
+        "from": "files",
+        "to": "engine",
+        "label": "today"
+      },
+      {
+        "from": "backend",
+        "to": "engine",
+        "label": "next stage",
+        "dash": "dashed"
+      },
+      {
+        "from": "engine",
+        "to": "clients"
+      },
+      {
+        "from": "engine",
+        "to": "einvoice"
+      }
+    ],
+    "mainPath": [
+      "files",
+      "engine",
+      "einvoice"
+    ]
+  }
+}
