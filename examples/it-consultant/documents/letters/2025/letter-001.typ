@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.5.0": letter
+#import "@local/business-templates:0.5.1": letter
 
 #letter(
   data: json("letter-001.json"),
