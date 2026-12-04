@@ -1,6 +1,7 @@
 ---
 import { readFile } from 'node:fs/promises';
 import {
+  AudienceList,
   Badge,
   Badges,
   BuildOutput,
@@ -211,6 +212,28 @@ python3 examples/invoice-languages/build.py`;
       }
     </ul>
   </BuildOutput>
+
+  <AudienceList
+    heading="Why build documents this way"
+    items={[
+      {
+        title: 'Lightweight client communication',
+        body: 'A focused tool for everyday client documents — invoices, offers, contracts, letters and handovers generated from plain files, saving you from heavy office suites and sprawling business software.',
+      },
+      {
+        title: 'Close to the document, deterministic by design',
+        body: 'Layout and content stay right in front of you as readable Typst and JSON files. With fixed build inputs, the same source reproduces the exact same PDF without layout drift or cloud lock-in.',
+      },
+      {
+        title: 'No expensive licences required',
+        body: 'MIT-licensed open source built on Typst and open e-invoicing standards (ZUGFeRD / Factur-X, XRechnung, Peppol). Keep full control over your templates, fonts and business data without recurring seat fees.',
+      },
+      {
+        title: 'Ready to grow into a full backend',
+        body: 'Start with simple JSON files in Git today, and plug in a database, CRM, inventory or ERP system whenever you outgrow static files — the same JSON schemas and typstgen CLI/Rust library drive both.',
+      },
+    ]}
+  />
 
   <Section
     id="workflow"
