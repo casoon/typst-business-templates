@@ -65,16 +65,9 @@
   },
   "offer": {
     "title": "Orçamento",
-    "offer_number": "N° do orçamento",
+    "offer_number": "N.º do orçamento",
     "offer_date": "Data do orçamento",
     "valid_until": "Válido até",
-    "position": "Pos.",
-    "description": "Descrição",
-    "quantity": "Qtd.",
-    "unit_price": "Preço unitário",
-    "total": "Total",
-    "subtotal": "Subtotal",
-    "grand_total": "Valor total",
     "conditions": "Condições",
     "validity": "Validade",
     "payment_terms": "Condições de pagamento",
@@ -82,7 +75,10 @@
     "greeting": "Exmo(a). Senhor(a),",
     "intro": "Agradecemos o seu interesse nos nossos serviços. Temos o prazer de apresentar o seguinte orçamento:",
     "closing": "Ficamos ao dispor para qualquer esclarecimento e aguardamos a sua resposta.",
-    "regards": "Com os melhores cumprimentos"
+    "regards": "Com os melhores cumprimentos",
+    "project": "Projeto",
+    "net_suffix": "líquido",
+    "terms_title": "Condições Gerais"
   },
   "concept": {
     "title": "Conceito",
@@ -134,5 +130,138 @@
     "medium": "Média",
     "low": "Baixa",
     "title": "Lista de tarefas"
+  },
+  "accounting": {
+    "logo_placeholder": "Adicionar logótipo em company.json",
+    "greeting": "Exmos. Senhores,",
+    "unit_words": {
+      "stueck": {
+        "one": "un.",
+        "other": "un."
+      },
+      "stunde": {
+        "one": "h",
+        "other": "h"
+      },
+      "tag": {
+        "one": "dia",
+        "other": "dias"
+      },
+      "monat": {
+        "one": "mês",
+        "other": "meses"
+      },
+      "jahr": {
+        "one": "ano",
+        "other": "anos"
+      },
+      "pauschale": {
+        "one": "montante fixo",
+        "other": "montante fixo"
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "caixa",
+        "other": "caixas"
+      },
+      "palette": {
+        "one": "palete",
+        "other": "paletes"
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Nota de Crédito",
+    "credit_note_number": "N.º da nota de crédito",
+    "invoice_reference": "Referente à fatura",
+    "date": "Data",
+    "reason": "Motivo",
+    "note": "O valor creditado será lançado a crédito na sua conta."
+  },
+  "order_confirmation": {
+    "title": "Confirmação de Encomenda",
+    "confirmation_number": "N.º da confirmação",
+    "order_number": "N.º da encomenda",
+    "date": "Data",
+    "expected_delivery": "Entrega prevista",
+    "article_description": "Artigo / Descrição",
+    "article_number": "N.º do artigo",
+    "payment_terms": "Condições de pagamento",
+    "delivery_terms": "Condições de entrega",
+    "introduction": "agradecemos a sua encomenda, que confirmamos nos seguintes termos:"
+  },
+  "delivery_note": {
+    "title": "Guia de Remessa",
+    "delivery_note_number": "N.º da guia de remessa",
+    "order_reference": "N.º da encomenda",
+    "delivery_date": "Data de entrega",
+    "delivery_time": "Hora de entrega",
+    "article_description": "Artigo / Descrição",
+    "article_number": "N.º do artigo",
+    "unit_header": "Unidade",
+    "remark": "Observação",
+    "notes_title": "Notas",
+    "shipping_method": "Modo de expedição",
+    "tracking_number": "N.º de seguimento",
+    "signature_supplier": "Local, data e assinatura do fornecedor",
+    "signature_recipient": "Local, data e assinatura do destinatário"
+  },
+  "reminder": {
+    "title_first": "Aviso de Pagamento",
+    "title_level": "Aviso de pagamento n.º {level}",
+    "reminder_number": "N.º do aviso",
+    "reminder_level": "Nível do aviso",
+    "date": "Data",
+    "introduction": "apesar de ter sido ultrapassada a data de vencimento, ainda não recebemos o pagamento. Solicitamos-lhe o favor de liquidar o seguinte montante em dívida:",
+    "invoice": "Fatura",
+    "invoice_date": "Data",
+    "amount": "Valor",
+    "outstanding": "Em dívida",
+    "total_outstanding": "Total em dívida",
+    "reminder_fee": "Taxa de aviso",
+    "total_due": "Total a pagar",
+    "pay_by": "Solicitamos que transfira o montante em dívida para a nossa conta até {date}.",
+    "already_paid": "Caso já tenha efetuado o pagamento, queira desconsiderar esta carta."
+  },
+  "quotation_request": {
+    "title": "Pedido de Orçamento",
+    "request_number": "N.º do pedido",
+    "date": "Data",
+    "response_deadline": "Resposta até",
+    "project": "Projeto",
+    "introduction": "solicitamos-lhe o envio de um orçamento para os seguintes serviços/produtos:",
+    "description_header": "Descrição",
+    "unit_header": "Unidade",
+    "specification": "Especificação",
+    "requirements": "Requisitos",
+    "delivery_terms": "Condições de entrega",
+    "delivery_deadline": "Data de entrega pretendida",
+    "payment_terms": "Condições de pagamento",
+    "quality_requirements": "Requisitos de qualidade",
+    "further_notes": "Outras indicações",
+    "should_contain": "O seu orçamento deve incluir",
+    "requirement_1": "Cálculo de preços detalhado",
+    "requirement_2": "Prazos e condições de entrega",
+    "requirement_3": "Condições de pagamento",
+    "requirement_4": "Prazo de validade do orçamento",
+    "requirement_5": "Referências (opcional)",
+    "respond_by": "Agradecemos o envio do seu orçamento até {date}.",
+    "closing": "Ficamos ao dispor para qualquer esclarecimento.",
+    "attachments": "Anexos"
   }
 }

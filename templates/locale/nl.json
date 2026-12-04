@@ -68,13 +68,6 @@
     "offer_number": "Offertenummer",
     "offer_date": "Offertedatum",
     "valid_until": "Geldig tot",
-    "position": "Pos.",
-    "description": "Omschrijving",
-    "quantity": "Aantal",
-    "unit_price": "Stukprijs",
-    "total": "Totaal",
-    "subtotal": "Subtotaal",
-    "grand_total": "Totaalbedrag",
     "conditions": "Voorwaarden",
     "validity": "Geldigheid",
     "payment_terms": "Betalingsvoorwaarden",
@@ -82,7 +75,10 @@
     "greeting": "Geachte heer/mevrouw,",
     "intro": "Bedankt voor uw interesse in onze diensten. Graag bieden wij u de volgende offerte aan:",
     "closing": "Wij staan tot uw beschikking voor eventuele vragen en zien uw reactie met belangstelling tegemoet.",
-    "regards": "Met vriendelijke groet"
+    "regards": "Met vriendelijke groet",
+    "project": "Project",
+    "net_suffix": "netto",
+    "terms_title": "Algemene voorwaarden"
   },
   "concept": {
     "title": "Concept",
@@ -134,5 +130,138 @@
     "medium": "Gemiddeld",
     "low": "Laag",
     "title": "Takenlijst"
+  },
+  "accounting": {
+    "logo_placeholder": "Logo toevoegen in company.json",
+    "greeting": "Geachte heer/mevrouw,",
+    "unit_words": {
+      "stueck": {
+        "one": "st.",
+        "other": "st."
+      },
+      "stunde": {
+        "one": "u",
+        "other": "u"
+      },
+      "tag": {
+        "one": "dag",
+        "other": "dagen"
+      },
+      "monat": {
+        "one": "maand",
+        "other": "maanden"
+      },
+      "jahr": {
+        "one": "jaar",
+        "other": "jaren"
+      },
+      "pauschale": {
+        "one": "forfait",
+        "other": "forfait"
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "doos",
+        "other": "dozen"
+      },
+      "palette": {
+        "one": "pallet",
+        "other": "pallets"
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Creditnota",
+    "credit_note_number": "Creditnotanummer",
+    "invoice_reference": "Betreft factuur",
+    "date": "Datum",
+    "reason": "Reden",
+    "note": "Het creditbedrag wordt aan uw rekening gecrediteerd."
+  },
+  "order_confirmation": {
+    "title": "Orderbevestiging",
+    "confirmation_number": "Bevestigingsnummer",
+    "order_number": "Ordernummer",
+    "date": "Datum",
+    "expected_delivery": "Verwachte levering",
+    "article_description": "Artikel / Omschrijving",
+    "article_number": "Artikelnr.",
+    "payment_terms": "Betalingsvoorwaarden",
+    "delivery_terms": "Leveringsvoorwaarden",
+    "introduction": "hartelijk dank voor uw bestelling. Wij bevestigen uw order als volgt:"
+  },
+  "delivery_note": {
+    "title": "Pakbon",
+    "delivery_note_number": "Pakbonnummer",
+    "order_reference": "Ordernummer",
+    "delivery_date": "Leveringsdatum",
+    "delivery_time": "Leveringstijd",
+    "article_description": "Artikel / Omschrijving",
+    "article_number": "Artikelnr.",
+    "unit_header": "Eenheid",
+    "remark": "Opmerking",
+    "notes_title": "Opmerkingen",
+    "shipping_method": "Verzendwijze",
+    "tracking_number": "Trackingnummer",
+    "signature_supplier": "Plaats, datum, handtekening leverancier",
+    "signature_recipient": "Plaats, datum, handtekening ontvanger"
+  },
+  "reminder": {
+    "title_first": "Betalingsherinnering",
+    "title_level": "Aanmaning {level}",
+    "reminder_number": "Aanmaningsnummer",
+    "reminder_level": "Aanmaningsniveau",
+    "date": "Datum",
+    "introduction": "ondanks de verstreken betaaltermijn hebben wij nog geen betaling van u ontvangen. Wij verzoeken u vriendelijk het onderstaande openstaande bedrag te voldoen:",
+    "invoice": "Factuur",
+    "invoice_date": "Datum",
+    "amount": "Bedrag",
+    "outstanding": "Openstaand",
+    "total_outstanding": "Totaal openstaand",
+    "reminder_fee": "Aanmaningskosten",
+    "total_due": "Totaal te betalen",
+    "pay_by": "Wij verzoeken u het openstaande bedrag uiterlijk {date} op onze rekening over te maken.",
+    "already_paid": "Indien u reeds betaald heeft, kunt u deze brief als niet verzonden beschouwen."
+  },
+  "quotation_request": {
+    "title": "Offerteaanvraag",
+    "request_number": "Aanvraagnummer",
+    "date": "Datum",
+    "response_deadline": "Reactie uiterlijk",
+    "project": "Project",
+    "introduction": "wij verzoeken u vriendelijk om een offerte voor de volgende diensten/producten:",
+    "description_header": "Omschrijving",
+    "unit_header": "Eenheid",
+    "specification": "Specificatie",
+    "requirements": "Eisen",
+    "delivery_terms": "Leveringsvoorwaarden",
+    "delivery_deadline": "Gewenste leverdatum",
+    "payment_terms": "Betalingsvoorwaarden",
+    "quality_requirements": "Kwaliteitseisen",
+    "further_notes": "Overige opmerkingen",
+    "should_contain": "Uw offerte dient te bevatten",
+    "requirement_1": "Gedetailleerde prijsopbouw",
+    "requirement_2": "Levertijden en leveringsvoorwaarden",
+    "requirement_3": "Betalingsvoorwaarden",
+    "requirement_4": "Geldigheidsduur van de offerte",
+    "requirement_5": "Referenties (optioneel)",
+    "respond_by": "Wij ontvangen uw offerte graag uiterlijk {date}.",
+    "closing": "Voor eventuele vragen staan wij graag tot uw beschikking.",
+    "attachments": "Bijlagen"
   }
 }

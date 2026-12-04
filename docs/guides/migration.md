@@ -51,6 +51,17 @@ branches or labels with incompatible types. Known branch/leaf type conflicts fai
 locale field path. An unsupported language fails explicitly; there is no silent language switch.
 Language is only text selection and does not change invoicing rules.
 
+## Accounting documents in other languages
+
+`offer`, `order-confirmation`, `delivery-note`, `reminder`, `credit-note` and `quotation-request`
+accept the invoice's `profile:` and `locale:`. Without a profile nothing changes: German labels,
+DD.MM.YY dates, A4 and DIN 5008. A profile selects language, format locale, paper size and layout
+for the whole workflow, so an offer, order confirmation, delivery note, invoice and reminder can
+share one profile. The currency of the document data must match `profile.currency`; the
+templates do not convert amounts. Your own text (salutation, notes, terms) is never translated.
+Unit codes of the older German vocabulary (`stueck`, `stunde`, …) are translated, other values are
+printed as given. The footer now shows the tax number, as on the invoice.
+
 ## Credential masking
 
 Pass `mask: true` to `credentials(data:, company:, ...)` to replace each nonempty password with

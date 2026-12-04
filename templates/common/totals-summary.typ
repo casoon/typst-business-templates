@@ -27,21 +27,26 @@
   total: none,
   locale: none,
   net: false,
+  // Optional: labels (subtotal, vat, total, net_suffix) and `cur`, a function that formats an
+  // amount with its currency. Without them: German labels and EUR.
+  labels: none,
+  cur: none,
 ) = {
+  let cur = if cur == none { amount => format_money(amount) + " EUR" } else { cur }
   // Locale strings with fallbacks
-  let l-subtotal = if locale != none and "common" in locale and "subtotal" in locale.common {
+  let l-subtotal = if labels != none { labels.subtotal } else if locale != none and "common" in locale and "subtotal" in locale.common {
     locale.common.subtotal
   } else {
     "Nettobetrag"
   }
   
-  let l-vat = if locale != none and "common" in locale and "vat" in locale.common {
+  let l-vat = if labels != none { labels.vat } else if locale != none and "common" in locale and "vat" in locale.common {
     locale.common.vat
   } else {
     "MwSt."
   }
   
-  let l-total = if locale != none and "common" in locale and "total_amount" in locale.common {
+  let l-total = if labels != none { labels.total } else if locale != none and "common" in locale and "total_amount" in locale.common {
     locale.common.total_amount
   } else {
     "Gesamtbetrag"
@@ -56,21 +61,21 @@
       
       // Subtotal
       if vat_breakdown.len() > 0 {
-        rows.push(([#l-subtotal:], [#format_money(subtotal.amount) EUR]))
+        rows.push(([#l-subtotal:], [#cur(subtotal.amount)]))
       }
       
       // VAT breakdown
       for vat in vat_breakdown {
         // rate is (percentage: 19) or a plain number
         let pct = if type(vat.rate) == dictionary { vat.rate.percentage } else { vat.rate }
-        rows.push(([#l-vat (#pct%):], [#format_money(vat.amount.amount) EUR]))
+        rows.push(([#l-vat (#pct%):], [#cur(vat.amount.amount)]))
       }
       
       // Total; without VAT rows an offer's total is net
-      let label = if net and vat_breakdown.len() == 0 { l-total + " (netto)" } else { l-total }
+      let label = if net and vat_breakdown.len() == 0 { l-total + " (" + if labels != none { labels.net_suffix } else { "netto" } + ")" } else { l-total }
       rows.push((
         [#text(weight: "bold", size: 11pt)[#label:]],
-        [#text(weight: "bold", size: 11pt)[#format_money(total.amount) EUR]]
+        [#text(weight: "bold", size: 11pt)[#cur(total.amount)]]
       ))
       
       grid(
@@ -173,7 +178,7 @@
     "Stundensatz"
   }
   
-  let l-total = if locale != none and "common" in locale and "total_amount" in locale.common {
+  let l-total = if labels != none { labels.total } else if locale != none and "common" in locale and "total_amount" in locale.common {
     locale.common.total_amount
   } else {
     "Gesamtbetrag"

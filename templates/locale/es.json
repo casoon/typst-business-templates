@@ -68,13 +68,6 @@
     "offer_number": "N° de presupuesto",
     "offer_date": "Fecha del presupuesto",
     "valid_until": "Válido hasta",
-    "position": "Pos.",
-    "description": "Descripción",
-    "quantity": "Cant.",
-    "unit_price": "Precio unitario",
-    "total": "Total",
-    "subtotal": "Subtotal",
-    "grand_total": "Importe total",
     "conditions": "Condiciones",
     "validity": "Validez",
     "payment_terms": "Condiciones de pago",
@@ -82,7 +75,10 @@
     "greeting": "Estimado/a cliente,",
     "intro": "Gracias por su interés en nuestros servicios. Nos complace presentarle el siguiente presupuesto:",
     "closing": "Quedamos a su disposición para cualquier consulta y esperamos su respuesta.",
-    "regards": "Atentamente"
+    "regards": "Atentamente",
+    "project": "Proyecto",
+    "net_suffix": "neto",
+    "terms_title": "Condiciones generales"
   },
   "concept": {
     "title": "Concepto",
@@ -134,5 +130,138 @@
     "medium": "Media",
     "low": "Baja",
     "title": "Lista de tareas"
+  },
+  "accounting": {
+    "logo_placeholder": "Añada el logotipo en company.json",
+    "greeting": "Estimados señores:",
+    "unit_words": {
+      "stueck": {
+        "one": "uds.",
+        "other": "uds."
+      },
+      "stunde": {
+        "one": "h",
+        "other": "h"
+      },
+      "tag": {
+        "one": "día",
+        "other": "días"
+      },
+      "monat": {
+        "one": "mes",
+        "other": "meses"
+      },
+      "jahr": {
+        "one": "año",
+        "other": "años"
+      },
+      "pauschale": {
+        "one": "importe global",
+        "other": "importe global"
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "caja",
+        "other": "cajas"
+      },
+      "palette": {
+        "one": "palé",
+        "other": "palés"
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Nota de abono",
+    "credit_note_number": "N.º de nota de abono",
+    "invoice_reference": "Factura de referencia",
+    "date": "Fecha",
+    "reason": "Motivo",
+    "note": "El importe abonado se acreditará en su cuenta."
+  },
+  "order_confirmation": {
+    "title": "Confirmación de pedido",
+    "confirmation_number": "N.º de confirmación",
+    "order_number": "N.º de pedido",
+    "date": "Fecha",
+    "expected_delivery": "Entrega prevista",
+    "article_description": "Artículo / Descripción",
+    "article_number": "N.º de artículo",
+    "payment_terms": "Condiciones de pago",
+    "delivery_terms": "Condiciones de entrega",
+    "introduction": "les agradecemos su pedido, que confirmamos por la presente en los siguientes términos:"
+  },
+  "delivery_note": {
+    "title": "Albarán de entrega",
+    "delivery_note_number": "N.º de albarán",
+    "order_reference": "N.º de pedido",
+    "delivery_date": "Fecha de entrega",
+    "delivery_time": "Hora de entrega",
+    "article_description": "Artículo / Descripción",
+    "article_number": "N.º de artículo",
+    "unit_header": "Unidad",
+    "remark": "Observación",
+    "notes_title": "Notas",
+    "shipping_method": "Método de envío",
+    "tracking_number": "Número de seguimiento",
+    "signature_supplier": "Lugar, fecha y firma del proveedor",
+    "signature_recipient": "Lugar, fecha y firma del destinatario"
+  },
+  "reminder": {
+    "title_first": "Recordatorio de pago",
+    "title_level": "Reclamación de pago n.º {level}",
+    "reminder_number": "N.º de reclamación",
+    "reminder_level": "Nivel de reclamación",
+    "date": "Fecha",
+    "introduction": "a pesar de haber vencido el plazo, aún no hemos recibido el pago. Les rogamos que abonen el siguiente importe pendiente:",
+    "invoice": "Factura",
+    "invoice_date": "Fecha",
+    "amount": "Importe",
+    "outstanding": "Pendiente",
+    "total_outstanding": "Total pendiente",
+    "reminder_fee": "Gastos de reclamación",
+    "total_due": "Importe total a pagar",
+    "pay_by": "Les rogamos que transfieran el importe pendiente a nuestra cuenta antes del {date}.",
+    "already_paid": "Si ya han realizado el pago, consideren sin efecto la presente carta."
+  },
+  "quotation_request": {
+    "title": "Solicitud de presupuesto",
+    "request_number": "N.º de solicitud",
+    "date": "Fecha",
+    "response_deadline": "Respuesta antes del",
+    "project": "Proyecto",
+    "introduction": "les rogamos que nos remitan un presupuesto para los siguientes servicios o productos:",
+    "description_header": "Descripción",
+    "unit_header": "Unidad",
+    "specification": "Especificación",
+    "requirements": "Requisitos",
+    "delivery_terms": "Condiciones de entrega",
+    "delivery_deadline": "Fecha de entrega solicitada",
+    "payment_terms": "Condiciones de pago",
+    "quality_requirements": "Requisitos de calidad",
+    "further_notes": "Observaciones adicionales",
+    "should_contain": "Su presupuesto debe incluir",
+    "requirement_1": "Cálculo detallado de precios",
+    "requirement_2": "Plazos y condiciones de entrega",
+    "requirement_3": "Condiciones de pago",
+    "requirement_4": "Plazo de validez del presupuesto",
+    "requirement_5": "Referencias (opcional)",
+    "respond_by": "Les rogamos que nos envíen su presupuesto antes del {date}.",
+    "closing": "Quedamos a su disposición para cualquier consulta.",
+    "attachments": "Anexos"
   }
 }

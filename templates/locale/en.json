@@ -65,16 +65,9 @@
   },
   "offer": {
     "title": "Quotation",
-    "offer_number": "Quote Number",
+    "offer_number": "Quote No.",
     "offer_date": "Quote Date",
     "valid_until": "Valid Until",
-    "position": "Pos.",
-    "description": "Description",
-    "quantity": "Qty",
-    "unit_price": "Unit Price",
-    "total": "Total",
-    "subtotal": "Subtotal",
-    "grand_total": "Grand Total",
     "conditions": "Terms & Conditions",
     "validity": "Validity",
     "payment_terms": "Payment Terms",
@@ -82,7 +75,10 @@
     "greeting": "Dear Sir or Madam,",
     "intro": "Thank you for your interest in our services. We are pleased to submit the following quotation:",
     "closing": "We look forward to your response and are happy to answer any questions.",
-    "regards": "Best regards"
+    "regards": "Best regards",
+    "project": "Project",
+    "net_suffix": "net",
+    "terms_title": "General Terms and Conditions"
   },
   "concept": {
     "title": "CONCEPT",
@@ -134,5 +130,138 @@
     "medium": "Medium",
     "low": "Low",
     "title": "Task list"
+  },
+  "accounting": {
+    "logo_placeholder": "Add logo in company.json",
+    "greeting": "Dear Sir or Madam,",
+    "unit_words": {
+      "stueck": {
+        "one": "pcs.",
+        "other": "pcs."
+      },
+      "stunde": {
+        "one": "h",
+        "other": "h"
+      },
+      "tag": {
+        "one": "day",
+        "other": "days"
+      },
+      "monat": {
+        "one": "month",
+        "other": "months"
+      },
+      "jahr": {
+        "one": "year",
+        "other": "years"
+      },
+      "pauschale": {
+        "one": "lump sum",
+        "other": "lump sum"
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "carton",
+        "other": "cartons"
+      },
+      "palette": {
+        "one": "pallet",
+        "other": "pallets"
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Credit Note",
+    "credit_note_number": "Credit Note No.",
+    "invoice_reference": "Invoice reference",
+    "date": "Date",
+    "reason": "Reason",
+    "note": "The credit amount will be credited to your account."
+  },
+  "order_confirmation": {
+    "title": "Order Confirmation",
+    "confirmation_number": "Confirmation No.",
+    "order_number": "Order No.",
+    "date": "Date",
+    "expected_delivery": "Expected delivery",
+    "article_description": "Item / Description",
+    "article_number": "Item no.",
+    "payment_terms": "Payment Terms",
+    "delivery_terms": "Delivery Terms",
+    "introduction": "thank you for your order. We hereby confirm the order as follows:"
+  },
+  "delivery_note": {
+    "title": "Delivery Note",
+    "delivery_note_number": "Delivery Note No.",
+    "order_reference": "Order No.",
+    "delivery_date": "Delivery date",
+    "delivery_time": "Delivery time",
+    "article_description": "Item / Description",
+    "article_number": "Item no.",
+    "unit_header": "Unit",
+    "remark": "Remark",
+    "notes_title": "Notes",
+    "shipping_method": "Shipping method",
+    "tracking_number": "Tracking number",
+    "signature_supplier": "Place, date, signature of supplier",
+    "signature_recipient": "Place, date, signature of recipient"
+  },
+  "reminder": {
+    "title_first": "Payment Reminder",
+    "title_level": "Reminder No. {level}",
+    "reminder_number": "Reminder No.",
+    "reminder_level": "Reminder level",
+    "date": "Date",
+    "introduction": "despite the due date, we have not yet received payment. We kindly ask you to settle the following outstanding amount:",
+    "invoice": "Invoice",
+    "invoice_date": "Date",
+    "amount": "Amount",
+    "outstanding": "Outstanding",
+    "total_outstanding": "Total outstanding",
+    "reminder_fee": "Reminder fee",
+    "total_due": "Total amount due",
+    "pay_by": "Please transfer the outstanding amount to our account by {date}.",
+    "already_paid": "If you have already paid, please disregard this letter."
+  },
+  "quotation_request": {
+    "title": "Request for Quotation",
+    "request_number": "Request No.",
+    "date": "Date",
+    "response_deadline": "Please respond by",
+    "project": "Project",
+    "introduction": "we kindly ask you for a quotation for the following services/products:",
+    "description_header": "Description",
+    "unit_header": "Unit",
+    "specification": "Specification",
+    "requirements": "Requirements",
+    "delivery_terms": "Delivery Terms",
+    "delivery_deadline": "Requested delivery date",
+    "payment_terms": "Payment Terms",
+    "quality_requirements": "Quality requirements",
+    "further_notes": "Further notes",
+    "should_contain": "Your quotation should include",
+    "requirement_1": "Detailed price calculation",
+    "requirement_2": "Delivery times and conditions",
+    "requirement_3": "Payment terms",
+    "requirement_4": "Validity period of the quotation",
+    "requirement_5": "References (optional)",
+    "respond_by": "We kindly ask for your quotation by {date}.",
+    "closing": "We are happy to answer any questions.",
+    "attachments": "Attachments"
   }
 }

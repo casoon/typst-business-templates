@@ -18,17 +18,20 @@
   assert(choice.currency_display != "symbol" or choice.currency == "USD", message: "profile.currency_display: explicit symbols currently support USD")
   assert(choice.output_profile == "pdf-preview", message: "profile.output_profile: renderer only supports pdf-preview; request structured output through typstgen")
   assert(choice.currency.matches(regex("^[A-Z]{3}$")).len() == 1, message: "profile.currency: expected a three-letter currency code")
-  for item in data.items {
-    for money in (item.unit_price, item.total) {
-      assert(money.at("currency", default: "EUR") == choice.currency, message: "items: currency differs from profile.currency")
+  for item in data.at("items", default: ()) {
+    for key in ("unit_price", "total") {
+      if key in item {
+        assert(item.at(key).at("currency", default: "EUR") == choice.currency, message: "items: currency differs from profile.currency")
+      }
     }
   }
-  for key in ("subtotal", "vat_total", "tax_total", "total", "discount_total") {
-    if key in data.totals {
-      assert(data.totals.at(key).at("currency", default: "EUR") == choice.currency, message: "totals." + key + ": currency differs from profile.currency")
+  let totals = data.at("totals", default: (:))
+  for key in ("subtotal", "vat_total", "tax_total", "total", "discount_total", "total_outstanding", "reminder_fee", "total_due") {
+    if key in totals {
+      assert(totals.at(key).at("currency", default: "EUR") == choice.currency, message: "totals." + key + ": currency differs from profile.currency")
     }
   }
-  for group in data.totals.at("vat_breakdown", default: ()) {
+  for group in totals.at("vat_breakdown", default: ()) {
     for key in ("base", "amount") {
       if key in group and type(group.at(key)) == dictionary {
         assert(group.at(key).at("currency", default: "EUR") == choice.currency, message: "totals.vat_breakdown: currency differs from profile.currency")
@@ -37,6 +40,10 @@
   }
   choice
 }
+
+/// The same presentation choice for the other accounting documents (offer, credit note,
+/// order confirmation, delivery note, reminder, quotation request).
+#let accounting-presentation = invoice-presentation
 
 #let invoice-dollar(currency, format-locale, currency-display) = {
   currency == "USD" and (currency-display == "symbol" or (currency-display == "auto" and format-locale == "en-US"))

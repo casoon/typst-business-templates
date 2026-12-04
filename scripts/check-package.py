@@ -153,6 +153,38 @@ Synthetic document content.
     compile_source("publication-logo", locale_import + '#show: pkg.publication.with(title: "With logo", logo: image("logo.svg", height: 9mm, alt: "Example Studio"))\nBody', standard="ua-1")
     compile_source("dark-brochure", locale_import + '#show: pkg.brochure.with(title: "Dark page", foreground: white, background: rgb("#182C39"), accent: rgb("#C4E6FC"))\nBody', standard="ua-1")
 
+    # Accounting documents other than the invoice follow language, format, paper and layout of the profile.
+    examples = REPO / "examples/it-consultant"
+    shutil.copyfile(examples / "data/company.json", root / "company.json")
+    documents = {
+        "offer": ("offers/2025/offer", "offer", "title"),
+        "credit-note": ("credit-notes/2025/credit-note-001", "credit_note", "title"),
+        "order-confirmation": ("order-confirmations/2025/order-confirmation-001", "order_confirmation", "title"),
+        "delivery-note": ("delivery-notes/2025/delivery-note-001", "delivery_note", "title"),
+        "reminder": ("reminders/2025/reminder-001", "reminder", "title_first"),
+        "quotation-request": ("quotation-requests/2025/quotation-request-001", "quotation_request", "title"),
+    }
+    catalogs = {lang: json.loads((REPO / f"templates/locale/{lang}.json").read_text())
+                for lang in ("de", "en", "fr", "es", "it", "nl", "pt")}
+    for function, (path, section, title_key) in documents.items():
+        shutil.copyfile(examples / f"documents/{path}.json", root / f"{function}.json")
+        for language, format_locale, layout, paper in (
+            ("de", "de-DE", "din", "a4"), ("en", "en-GB", "din", "a4"), ("fr", "fr-FR", "din", "a4"),
+            ("es", "es-ES", "din", "a4"), ("it", "it-IT", "din", "a4"), ("nl", "nl-NL", "din", "a4"),
+            ("pt", "pt-PT", "din", "a4"), ("en", "en-US", "international", "us-letter"),
+        ):
+            reader = compile_source(f"accounting-{function}-{format_locale}", locale_import + f'''
+#pkg.{function}(data: json("{function}.json"), company: json("company.json"),
+  profile: (language: "{language}", format_locale: "{format_locale}", layout: "{layout}", paper: "{paper}"))
+''')
+            title = catalogs[language][section][title_key]
+            check(title in text(reader), f"{function} {format_locale}: translated title {title!r} missing")
+            width = float(reader.pages[0].mediabox.width)
+            check(abs(width - (612 if paper == "us-letter" else 595.3)) < 1, f"{function} {format_locale}: wrong paper width {width}")
+        compile_source(f"accounting-{function}-currency", locale_import + f'''
+#pkg.{function}(data: json("{function}.json"), company: json("company.json"), profile: (currency: "USD"))
+''', error="currency differs from profile.currency") if function not in ("delivery-note", "quotation-request") else None
+
 # README, guide and start page must list every selectable invoice case and carry the review notice.
 catalog = json.loads((REPO / "profiles/catalog.json").read_text())
 selectable = [p["id"] for p in catalog["profiles"] if p["status"] in ("released", "draft")]
@@ -167,4 +199,4 @@ check(listed == len(selectable), f"README lists {listed} invoice cases, the cata
 for name, text in [("README", readme), ("start page", start_page), ("invoice profile guide", guide)]:
     check("Templates, not tax advice" in text, f"{name} lacks the notice that the cases are not reviewed by a tax adviser")
 
-print("ok   package contracts (locales, masking, metadata, publications, PDF structure, case documentation)")
+print("ok   package contracts (locales, masking, metadata, publications, accounting documents in seven languages, PDF structure, case documentation)")
