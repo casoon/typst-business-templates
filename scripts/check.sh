@@ -51,6 +51,13 @@ else
   fail "handout/aufgabenblatt.typ"
 fi
 
+cd "$repo/examples/dossier"
+if typstgen compile dossier.typ -o "$tmp/out.pdf" >/dev/null 2>"$tmp/err"; then
+  echo "ok   dossier/dossier.typ"
+else
+  fail "dossier/dossier.typ"
+fi
+
 cd "$repo/examples/diagrams"
 for source in *.typ; do
   if typstgen compile "$source" -o "$tmp/out.pdf" >/dev/null 2>"$tmp/err"; then

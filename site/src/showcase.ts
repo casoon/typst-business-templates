@@ -14,6 +14,7 @@ const sources = import.meta.glob<string>(
     '../../examples/diagrams/*.json',
     '../../examples/invoice-languages/*/invoice-config.json',
     '../../examples/publication/*.typ',
+    '../../examples/dossier/*.typ',
   ],
   { query: '?raw', import: 'default', eager: true }
 );
@@ -244,6 +245,16 @@ const entries: Entry[] = [
     description: "Landscape publication using shared cards, steps and notes with explicit page breaks and caller-supplied content.",
     alt: "First page of a fictional landscape brochure with cards and numbered steps.",
     size: { width: 1100, height: 778 },
+  },
+  {
+    slug: "dossier",
+    group: "Project & client documents",
+    title: "Personal dossier",
+    file: "examples/dossier/dossier.typ",
+    tags: ["dossier", "offer", "4 pages"],
+    description: "A personal offer to a prospective client: cover with package price, letter, technical check with findings and basis, and scope.",
+    alt: "Cover page of a fictional personal dossier with key figures, a package price panel and a short checklist.",
+    size: portrait,
   },
   {
     slug: 'credentials',

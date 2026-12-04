@@ -1,6 +1,6 @@
 ---
 title: Documents with a title page
-description: Eight templates for concepts, contracts, minutes and more, written as Typst text after a show rule, with an example of each.
+description: Nine templates for concepts, contracts, minutes and more, written as Typst text after a show rule, with an example of each.
 order: 3
 ---
 
@@ -91,3 +91,14 @@ The one template here that is called as a function, not a show rule: you pass `c
 supported, too.
 
 **Suggestion:** keep the tasks in data and render the list for a sprint review or a client report.
+
+## Dossier
+
+<Sample slug="dossier" name="dossier" />
+
+A personal offer to a prospective client, called as a show rule with page builders in between:
+`dossier-cover` (with the offer in variant A, B or C), `dossier-letter`, `dossier-audit` with
+`finding` entries and their basis, and `dossier-scope`. `pages:` requires an exact page count,
+`max-pages:` a maximum; contradicting cover fields stop the build.
+
+**Suggestion:** keep the findings in data and fill the cover figures from them.

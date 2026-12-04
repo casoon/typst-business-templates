@@ -36,6 +36,7 @@ sources=(
   time-sheet=it-consultant/documents/time-sheets/2025/timesheet-001.typ
   task-list=digitalagentur/documents/task-lists/2025/task-list.typ
   handout=handout/aufgabenblatt.typ
+  dossier=dossier/dossier.typ
 )
 pdfs=()
 for entry in "${sources[@]}"; do
