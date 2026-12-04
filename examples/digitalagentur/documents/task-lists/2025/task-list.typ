@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.5.1": task-list
+#import "@local/business-templates:0.6.0": task-list
 
 // Einfaches Beispiel für eine Aufgabenliste
 #task-list(
