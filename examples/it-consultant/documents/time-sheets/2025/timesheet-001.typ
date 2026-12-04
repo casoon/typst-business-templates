@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.5.1": time-sheet
+#import "@local/business-templates:0.6.0": time-sheet
 
 #time-sheet(
   data: json("timesheet-001.json"),

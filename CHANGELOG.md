@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
 ### Added
 
 - **Accounting:** `offer`, `order-confirmation`, `delivery-note`, `reminder`, `credit-note` and `quotation-request` accept the invoice's `profile:` and `locale:` and are translated into all seven languages, with DIN/international layout and A4/US Letter; without a profile the output stays German. Details: [Migration](https://casoon.github.io/typst-business-templates/docs/guides/migration/#accounting-documents-in-other-languages).

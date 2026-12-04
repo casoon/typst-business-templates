@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.5.1": protocol
+#import "@local/business-templates:0.6.0": protocol
 
 #show: protocol.with(
   title: "Projekt Kick-off Meeting - API Migration",
