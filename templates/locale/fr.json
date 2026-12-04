@@ -68,13 +68,6 @@
     "offer_number": "N° de devis",
     "offer_date": "Date du devis",
     "valid_until": "Valable jusqu'au",
-    "position": "Pos.",
-    "description": "Description",
-    "quantity": "Qté",
-    "unit_price": "Prix unitaire",
-    "total": "Total",
-    "subtotal": "Sous-total",
-    "grand_total": "Montant total",
     "conditions": "Conditions",
     "validity": "Validité",
     "payment_terms": "Conditions de paiement",
@@ -82,7 +75,10 @@
     "greeting": "Madame, Monsieur,",
     "intro": "Nous vous remercions de l'intérêt que vous portez à nos services. Nous avons le plaisir de vous soumettre le devis suivant :",
     "closing": "Nous restons à votre disposition pour toute question et attendons votre retour avec intérêt.",
-    "regards": "Cordialement"
+    "regards": "Cordialement",
+    "project": "Projet",
+    "net_suffix": "HT",
+    "terms_title": "Conditions générales"
   },
   "concept": {
     "title": "Concept",
@@ -134,5 +130,138 @@
     "medium": "Moyenne",
     "low": "Basse",
     "title": "Liste de tâches"
+  },
+  "accounting": {
+    "logo_placeholder": "Ajouter le logo dans company.json",
+    "greeting": "Madame, Monsieur,",
+    "unit_words": {
+      "stueck": {
+        "one": "pièce",
+        "other": "pièces"
+      },
+      "stunde": {
+        "one": "h",
+        "other": "h"
+      },
+      "tag": {
+        "one": "jour",
+        "other": "jours"
+      },
+      "monat": {
+        "one": "mois",
+        "other": "mois"
+      },
+      "jahr": {
+        "one": "an",
+        "other": "ans"
+      },
+      "pauschale": {
+        "one": "forfait",
+        "other": "forfaits"
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "carton",
+        "other": "cartons"
+      },
+      "palette": {
+        "one": "palette",
+        "other": "palettes"
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Avoir",
+    "credit_note_number": "N° d'avoir",
+    "invoice_reference": "Facture de référence",
+    "date": "Date",
+    "reason": "Motif",
+    "note": "Le montant de l'avoir sera porté au crédit de votre compte."
+  },
+  "order_confirmation": {
+    "title": "Confirmation de commande",
+    "confirmation_number": "N° de confirmation",
+    "order_number": "N° de commande",
+    "date": "Date",
+    "expected_delivery": "Livraison prévue",
+    "article_description": "Article / Description",
+    "article_number": "N° d'article",
+    "payment_terms": "Conditions de paiement",
+    "delivery_terms": "Conditions de livraison",
+    "introduction": "nous vous remercions de votre commande et nous la confirmons comme suit :"
+  },
+  "delivery_note": {
+    "title": "Bon de livraison",
+    "delivery_note_number": "N° de bon de livraison",
+    "order_reference": "N° de commande",
+    "delivery_date": "Date de livraison",
+    "delivery_time": "Heure de livraison",
+    "article_description": "Article / Description",
+    "article_number": "N° d'article",
+    "unit_header": "Unité",
+    "remark": "Remarque",
+    "notes_title": "Remarques",
+    "shipping_method": "Mode d'expédition",
+    "tracking_number": "N° de suivi",
+    "signature_supplier": "Lieu, date, signature du fournisseur",
+    "signature_recipient": "Lieu, date, signature du destinataire"
+  },
+  "reminder": {
+    "title_first": "Rappel de paiement",
+    "title_level": "Rappel n° {level}",
+    "reminder_number": "N° de rappel",
+    "reminder_level": "Niveau de rappel",
+    "date": "Date",
+    "introduction": "malgré l'échéance dépassée, nous n'avons pas encore reçu votre paiement. Nous vous prions de bien vouloir régler le montant impayé suivant :",
+    "invoice": "Facture",
+    "invoice_date": "Date",
+    "amount": "Montant",
+    "outstanding": "Impayé",
+    "total_outstanding": "Total impayé",
+    "reminder_fee": "Frais de rappel",
+    "total_due": "Montant total dû",
+    "pay_by": "Nous vous prions de virer le montant impayé sur notre compte avant le {date}.",
+    "already_paid": "Si vous avez déjà effectué ce paiement, veuillez ne pas tenir compte de ce courrier."
+  },
+  "quotation_request": {
+    "title": "Demande de devis",
+    "request_number": "N° de demande",
+    "date": "Date",
+    "response_deadline": "Réponse souhaitée avant le",
+    "project": "Projet",
+    "introduction": "nous vous prions de bien vouloir nous remettre un devis pour les prestations/produits suivants :",
+    "description_header": "Description",
+    "unit_header": "Unité",
+    "specification": "Spécification",
+    "requirements": "Exigences",
+    "delivery_terms": "Conditions de livraison",
+    "delivery_deadline": "Date de livraison souhaitée",
+    "payment_terms": "Conditions de paiement",
+    "quality_requirements": "Exigences de qualité",
+    "further_notes": "Autres remarques",
+    "should_contain": "Votre devis doit comporter",
+    "requirement_1": "Calcul détaillé des prix",
+    "requirement_2": "Délais et conditions de livraison",
+    "requirement_3": "Conditions de paiement",
+    "requirement_4": "Durée de validité du devis",
+    "requirement_5": "Références (facultatif)",
+    "respond_by": "Nous vous prions de nous faire parvenir votre devis avant le {date}.",
+    "closing": "Nous restons à votre disposition pour toute question.",
+    "attachments": "Pièces jointes"
   }
 }

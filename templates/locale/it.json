@@ -68,13 +68,6 @@
     "offer_number": "N° preventivo",
     "offer_date": "Data preventivo",
     "valid_until": "Valido fino al",
-    "position": "Pos.",
-    "description": "Descrizione",
-    "quantity": "Qtà",
-    "unit_price": "Prezzo unitario",
-    "total": "Totale",
-    "subtotal": "Subtotale",
-    "grand_total": "Importo totale",
     "conditions": "Condizioni",
     "validity": "Validità",
     "payment_terms": "Condizioni di pagamento",
@@ -82,7 +75,10 @@
     "greeting": "Gentile cliente,",
     "intro": "La ringraziamo per l'interesse dimostrato nei nostri servizi. Siamo lieti di presentarle il seguente preventivo:",
     "closing": "Restiamo a disposizione per qualsiasi domanda e attendiamo un vostro cortese riscontro.",
-    "regards": "Cordiali saluti"
+    "regards": "Cordiali saluti",
+    "project": "Progetto",
+    "net_suffix": "netto",
+    "terms_title": "Condizioni generali di contratto"
   },
   "concept": {
     "title": "Concetto",
@@ -134,5 +130,138 @@
     "medium": "Media",
     "low": "Bassa",
     "title": "Elenco attività"
+  },
+  "accounting": {
+    "logo_placeholder": "Inserire il logo in company.json",
+    "greeting": "Gentili Signori,",
+    "unit_words": {
+      "stueck": {
+        "one": "pz.",
+        "other": "pz."
+      },
+      "stunde": {
+        "one": "h",
+        "other": "h"
+      },
+      "tag": {
+        "one": "giorno",
+        "other": "giorni"
+      },
+      "monat": {
+        "one": "mese",
+        "other": "mesi"
+      },
+      "jahr": {
+        "one": "anno",
+        "other": "anni"
+      },
+      "pauschale": {
+        "one": "forfait",
+        "other": "forfait"
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "cartone",
+        "other": "cartoni"
+      },
+      "palette": {
+        "one": "pallet",
+        "other": "pallet"
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Nota di credito",
+    "credit_note_number": "N° nota di credito",
+    "invoice_reference": "Riferimento fattura",
+    "date": "Data",
+    "reason": "Motivo",
+    "note": "L'importo a credito sarà accreditato sul Suo conto."
+  },
+  "order_confirmation": {
+    "title": "Conferma d'ordine",
+    "confirmation_number": "N° conferma",
+    "order_number": "N° ordine",
+    "date": "Data",
+    "expected_delivery": "Consegna prevista",
+    "article_description": "Articolo / Descrizione",
+    "article_number": "N° articolo",
+    "payment_terms": "Condizioni di pagamento",
+    "delivery_terms": "Condizioni di consegna",
+    "introduction": "la ringraziamo per il Suo ordine. Lo confermiamo come segue:"
+  },
+  "delivery_note": {
+    "title": "Documento di trasporto",
+    "delivery_note_number": "N° DDT",
+    "order_reference": "N° ordine",
+    "delivery_date": "Data di consegna",
+    "delivery_time": "Ora di consegna",
+    "article_description": "Articolo / Descrizione",
+    "article_number": "N° articolo",
+    "unit_header": "Unità",
+    "remark": "Osservazione",
+    "notes_title": "Note",
+    "shipping_method": "Modalità di spedizione",
+    "tracking_number": "Numero di tracciamento",
+    "signature_supplier": "Luogo, data, firma del fornitore",
+    "signature_recipient": "Luogo, data, firma del destinatario"
+  },
+  "reminder": {
+    "title_first": "Sollecito di pagamento",
+    "title_level": "Sollecito di pagamento n. {level}",
+    "reminder_number": "N° sollecito",
+    "reminder_level": "Livello di sollecito",
+    "date": "Data",
+    "introduction": "nonostante la scadenza, non abbiamo ancora ricevuto il pagamento. La preghiamo di saldare il seguente importo in sospeso:",
+    "invoice": "Fattura",
+    "invoice_date": "Data",
+    "amount": "Importo",
+    "outstanding": "In sospeso",
+    "total_outstanding": "Totale in sospeso",
+    "reminder_fee": "Spese di sollecito",
+    "total_due": "Importo totale dovuto",
+    "pay_by": "La preghiamo di versare l'importo in sospeso sul nostro conto entro il {date}.",
+    "already_paid": "Qualora abbia già provveduto al pagamento, consideri priva di effetto la presente."
+  },
+  "quotation_request": {
+    "title": "Richiesta di offerta",
+    "request_number": "N° richiesta",
+    "date": "Data",
+    "response_deadline": "Si prega di rispondere entro il",
+    "project": "Progetto",
+    "introduction": "le chiediamo cortesemente un'offerta per i seguenti servizi/prodotti:",
+    "description_header": "Descrizione",
+    "unit_header": "Unità",
+    "specification": "Specifica",
+    "requirements": "Requisiti",
+    "delivery_terms": "Condizioni di consegna",
+    "delivery_deadline": "Data di consegna richiesta",
+    "payment_terms": "Condizioni di pagamento",
+    "quality_requirements": "Requisiti di qualità",
+    "further_notes": "Ulteriori note",
+    "should_contain": "La Sua offerta dovrebbe includere",
+    "requirement_1": "Calcolo dettagliato dei prezzi",
+    "requirement_2": "Tempi e condizioni di consegna",
+    "requirement_3": "Condizioni di pagamento",
+    "requirement_4": "Periodo di validità dell'offerta",
+    "requirement_5": "Referenze (facoltativo)",
+    "respond_by": "Le chiediamo cortesemente di inviarci la Sua offerta entro il {date}.",
+    "closing": "Restiamo a disposizione per qualsiasi domanda.",
+    "attachments": "Allegati"
   }
 }

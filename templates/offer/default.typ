@@ -1,56 +1,51 @@
 // Offer Template (Angebot) - CASOON Layout
 // Based on invoice template layout
 
-#import "../common/styles.typ": get-language, font-sans
-#import "../common/formatting.typ": format_german_date, format_money, document-metadata
+#import "../common/styles.typ": font-sans
+#import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
-#import "../common/accounting-header.typ": accounting-header, offer-metadata
+#import "../common/accounting-header.typ": offer-metadata
+#import "../common/accounting-i18n.typ": accounting-context, accounting-head
 #import "../common/footers.typ": accounting-footer
-#import "../common/unit-formatter.typ": format-unit
 #import "../common/totals-summary.typ": invoice-totals, check-totals
 
 /// Renders the document. `data` is described by schema/offer.schema.json,
-/// `company` that of company.json.
-#let offer(data: none, company: none) = [
+/// `company` that of company.json. `profile` and `locale` as for the invoice: language, format
+/// locale, paper size and layout; without them German, A4, DIN 5008.
+#let offer(data: none, company: none, profile: none, locale: none) = [
 #check-totals(data)
+#let ctx = accounting-context("offer", profile, company, data, locale)
+#let labels = ctx.labels
 #set document(..document-metadata(company, data.metadata.at("offer_number", default: none), data.metadata.at("offer_date", default: none)))
 #let show-footer = if "metadata" in data and "show_footer" in data.metadata { data.metadata.show_footer } else { true }
 
 #set page(
-  paper: "a4",
+  paper: ctx.choice.paper,
   margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
-  footer: if show-footer { accounting-footer(company: company) }
+  footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
 #set text(
   font: font-sans,
   size: 10pt,
-  lang: get-language(company)
+  lang: ctx.choice.language
 )
 
 // ============================================================================
 // HEADER SECTION
 // ============================================================================
 
-#accounting-header(
-  company: company,
-  metadata_content: offer-metadata(
+#accounting-head(ctx, company, data.recipient,
+  offer-metadata(
     offer_number: data.metadata.offer_number,
     offer_date: data.metadata.offer_date,
     valid_until: if "valid_until" in data.metadata { data.metadata.valid_until } else { none },
     customer_number: if "customer_number" in data.metadata { data.metadata.customer_number } else { none },
     project_reference: data.metadata.at("project_reference", default: none),
-  )
-)
-
-// ============================================================================
-// RECIPIENT ADDRESS (DIN 5008 position at y=160)
-// ============================================================================
-
-#din5008-address-block(
-  company: company,
-  recipient: data.recipient,
-  company-first: true,
+    labels: labels,
+    date: ctx.date,
+  ),
+  din-address: din5008-address-block(company: company, recipient: data.recipient, company-first: true),
 )
 
 // ============================================================================
@@ -60,7 +55,7 @@
 #block[
   #set text(size: 10pt, font: font-sans)
 
-  #text(weight: "bold")[Angebot]
+  #text(weight: "bold")[#labels.title]
 
   #v(3pt)
 
@@ -88,12 +83,12 @@
     align: (center, left, center, center, right, right),
     row-gutter: 8pt,
 
-    text(weight: "bold")[Pos.],
-    text(weight: "bold")[Bezeichnung],
-    text(weight: "bold")[Menge],
-    text(weight: "bold")[Einh.],
-    text(weight: "bold")[Einzelpreis],
-    text(weight: "bold")[Summe],
+    text(weight: "bold")[#labels.position],
+    text(weight: "bold")[#labels.description],
+    text(weight: "bold")[#labels.quantity],
+    text(weight: "bold")[#labels.unit],
+    text(weight: "bold")[#labels.unit_price],
+    text(weight: "bold")[#labels.total_price],
   )
 
   #v(5pt)
@@ -117,9 +112,9 @@
         #item.description
       ],
       [#item.quantity],
-      [#format-unit(item.unit, quantity: item.quantity)],
-      [#format_money(item.unit_price.amount) EUR],
-      [#text(weight: "bold")[#format_money(item.total.amount) EUR]],
+      [#(ctx.unit)(item.unit, quantity: item.quantity)],
+      [#(ctx.cur)(item.unit_price.amount)],
+      [#text(weight: "bold")[#(ctx.cur)(item.total.amount)]],
     )
 
     // Sub-items as continuous text spanning all columns, aligned with description
@@ -159,6 +154,8 @@
   vat_breakdown: if "vat_breakdown" in data.totals { data.totals.vat_breakdown } else { () },
   total: data.totals.total,
   net: true,
+  labels: labels,
+  cur: ctx.cur,
 )
 
 #v(5pt)
@@ -176,18 +173,18 @@
   #v(8pt)
 
   #if "payment_terms" in data.terms and data.terms.payment_terms != none [
-    *Zahlungsbedingungen:* #data.terms.payment_terms
+    *#labels.payment_terms:* #data.terms.payment_terms
 
     #v(8pt)
   ]
 
   #if "delivery_terms" in data.terms and data.terms.delivery_terms != none [
-    *Lieferbedingungen:* #data.terms.delivery_terms
+    *#labels.delivery_terms:* #data.terms.delivery_terms
 
     #v(8pt)
   ]
 
-  Mit freundlichen Grüßen
+  #labels.regards
 
   #v(20pt)
 
@@ -209,7 +206,7 @@
 
   #v(20pt)
 
-  #text(size: 14pt, weight: "bold")[Allgemeine Geschäftsbedingungen]
+  #text(size: 14pt, weight: "bold")[#labels.terms_title]
 
   #v(15pt)
 

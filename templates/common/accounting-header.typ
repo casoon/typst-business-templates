@@ -116,143 +116,115 @@
   ]
 ]
 
+// The metadata helpers below take `labels` (the locale section of the document, merged with
+// the invoice section) and `date` (a function that formats a date). Without them they print the
+// German labels and DD.MM.YY dates, as before.
+
 /// Helper function to create metadata content for offers
-///
-/// Parameters:
-/// - offer_number: Offer number (required)
-/// - offer_date: Offer date object (required)
-/// - valid_until: Optional validity date object
-/// - customer_number: Optional customer number
-///
-/// Returns: Content block with formatted metadata
 #let offer-metadata(
   offer_number: none,
   offer_date: none,
   valid_until: none,
   customer_number: none,
   project_reference: none,
+  labels: (:),
+  date: format_german_date,
 ) = [
-  *Angebots-Nr.:* #offer_number\
+  *#labels.at("offer_number", default: "Angebots-Nr."):* #offer_number\
   #if customer_number != none [
-    *Kunden-Nr.:* #customer_number\
+    *#labels.at("customer_number", default: "Kunden-Nr."):* #customer_number\
   ]
-  *Angebotsdatum:* #format_german_date(offer_date)\
+  *#labels.at("offer_date", default: "Angebotsdatum"):* #date(offer_date)\
   #if valid_until != none [
-    *Gültig bis:* #format_german_date(valid_until)\
+    *#labels.at("valid_until", default: "Gültig bis"):* #date(valid_until)\
   ]
   #if project_reference != none [
-    *Projekt:* #project_reference\
+    *#labels.at("project", default: "Projekt"):* #project_reference\
   ]
 ]
 
 /// Helper function to create metadata content for credit notes
-///
-/// Parameters:
-/// - credit_note_number: Credit note number (required)
-/// - date: Credit note date object (required)
-/// - invoice_reference: Optional reference to original invoice
-///
-/// Returns: Content block with formatted metadata
 #let credit-note-metadata(
   credit_note_number: none,
   date: none,
   invoice_reference: none,
+  labels: (:),
+  format: format_german_date,
 ) = [
-  *Gutschrift-Nr.:* #credit_note_number\
+  *#labels.at("credit_note_number", default: "Gutschrift-Nr."):* #credit_note_number\
   #if invoice_reference != none [
-    *Bezug Rechnung:* #invoice_reference\
+    *#labels.at("invoice_reference", default: "Bezug Rechnung"):* #invoice_reference\
   ]
-  *Datum:* #format_german_date(date)\
+  *#labels.at("date", default: "Datum"):* #format(date)\
 ]
 
 /// Helper function to create metadata content for delivery notes
-///
-/// Parameters:
-/// - delivery_note_number: Delivery note number (required)
-/// - delivery_date: Delivery date object (required)
-/// - order_reference: Optional order reference
-/// - delivery_time: Optional delivery time string
-///
-/// Returns: Content block with formatted metadata
 #let delivery-note-metadata(
   delivery_note_number: none,
   delivery_date: none,
   order_reference: none,
   delivery_time: none,
+  labels: (:),
+  date: format_german_date,
 ) = [
-  *Lieferschein-Nr.:* #delivery_note_number\
+  *#labels.at("delivery_note_number", default: "Lieferschein-Nr."):* #delivery_note_number\
   #if order_reference != none [
-    *Bestell-Nr.:* #order_reference\
+    *#labels.at("order_reference", default: "Bestell-Nr."):* #order_reference\
   ]
-  *Lieferdatum:* #format_german_date(delivery_date)\
+  *#labels.at("delivery_date", default: "Lieferdatum"):* #date(delivery_date)\
   #if delivery_time != none [
-    *Lieferzeit:* #delivery_time\
+    *#labels.at("delivery_time", default: "Lieferzeit"):* #delivery_time\
   ]
 ]
 
 /// Helper function to create metadata content for order confirmations
-///
-/// Parameters:
-/// - confirmation_number: Order confirmation number (required)
-/// - confirmation_date: Confirmation date object (required)
-/// - order_number: Optional customer order number
-/// - expected_delivery: Optional expected delivery date object
-///
-/// Returns: Content block with formatted metadata
 #let order-confirmation-metadata(
   confirmation_number: none,
   confirmation_date: none,
   order_number: none,
   expected_delivery: none,
+  labels: (:),
+  date: format_german_date,
 ) = [
-  *Bestätigungs-Nr.:* #confirmation_number\
+  *#labels.at("confirmation_number", default: "Bestätigungs-Nr."):* #confirmation_number\
   #if order_number != none [
-    *Bestellnummer:* #order_number\
+    *#labels.at("order_number", default: "Bestellnummer"):* #order_number\
   ]
-  *Datum:* #format_german_date(confirmation_date)\
+  *#labels.at("date", default: "Datum"):* #date(confirmation_date)\
   #if expected_delivery != none [
-    *Voraussichtl. Lieferung:* #format_german_date(expected_delivery)\
+    *#labels.at("expected_delivery", default: "Voraussichtl. Lieferung"):* #date(expected_delivery)\
   ]
 ]
 
 /// Helper function to create metadata content for quotation requests
-///
-/// Parameters:
-/// - request_number: Request number (required)
-/// - request_date: Request date object (required)
-/// - response_deadline: Optional response deadline date object
-///
-/// Returns: Content block with formatted metadata
 #let quotation-request-metadata(
   request_number: none,
   request_date: none,
   response_deadline: none,
+  labels: (:),
+  date: format_german_date,
 ) = [
-  *Anfrage-Nr.:* #request_number\
-  *Datum:* #format_german_date(request_date)\
+  *#labels.at("request_number", default: "Anfrage-Nr."):* #request_number\
+  *#labels.at("date", default: "Datum"):* #date(request_date)\
   #if response_deadline != none [
-    *Antwort erbeten bis:* #format_german_date(response_deadline)\
+    *#labels.at("response_deadline", default: "Antwort erbeten bis"):* #date(response_deadline)\
   ]
 ]
 
 /// Helper function to create metadata content for reminders
-///
-/// Parameters:
-/// - reminder_number: Reminder number (required)
-/// - reminder_date: Reminder date object (required)
-/// - reminder_level: Reminder level (e.g., "1. Mahnung", "2. Mahnung")
-///
-/// Returns: Content block with formatted metadata
+/// `reminder_level` is the number or a ready-made label.
 #let reminder-metadata(
   reminder_number: none,
   reminder_date: none,
   reminder_level: none,
+  labels: (:),
+  date: format_german_date,
 ) = [
-  *Mahnungs-Nr.:* #reminder_number\
+  *#labels.at("reminder_number", default: "Mahnungs-Nr."):* #reminder_number\
   #if reminder_level != none [
-    *Mahnstufe:* #reminder_level\
+    *#labels.at("reminder_level", default: "Mahnstufe"):* #reminder_level\
   ]
-  *Datum:* #format_german_date(reminder_date)\
+  *#labels.at("date", default: "Datum"):* #date(reminder_date)\
 ]
 
 /// Helper function to create metadata content for time sheets

@@ -1,54 +1,54 @@
 // Quotation Request Template (Angebotsanfrage) - Accounting Layout
 // Request for quotations from suppliers/vendors
 
-#import "../common/styles.typ": get-language, font-sans
+#import "../common/styles.typ": font-sans
 #import "../common/footers.typ": accounting-footer
-#import "../common/formatting.typ": format_german_date, document-metadata
+#import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
+#import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
-#import "../common/accounting-header.typ": accounting-header, quotation-request-metadata
+#import "../common/accounting-header.typ": quotation-request-metadata
 
 /// Renders the document. `data` is described by schema/quotation-request.schema.json,
-/// `company` that of company.json.
-#let quotation-request(data: none, company: none) = [
+/// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
+/// locale, paper size, layout); without them German, A4, DIN 5008.
+#let quotation-request(data: none, company: none, profile: none, locale: none) = [
+#let ctx = accounting-context("quotation_request", profile, company, data, locale)
+#let labels = ctx.labels
 #set document(..document-metadata(company, data.metadata.at("request_number", default: none), data.metadata.at("date", default: none)))
 #let show-footer = if "metadata" in data and "show_footer" in data.metadata { data.metadata.show_footer } else { true }
 
 #set page(
-  paper: "a4",
+  paper: ctx.choice.paper,
   margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
-  footer: if show-footer { accounting-footer(company: company) }
+  footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
 
-// Header with logo and metadata
-#accounting-header(
-  company: company,
-  metadata_content: {
+// Header with logo, metadata and supplier address (DIN 5008)
+#let supplier = if "supplier" in data { data.supplier } else { none }
+#accounting-head(ctx, company, supplier, {
     quotation-request-metadata(
       request_number: data.metadata.request_number,
       request_date: data.metadata.date,
       response_deadline: if "response_deadline" in data.metadata { data.metadata.response_deadline } else { none },
+      labels: labels,
+      date: ctx.date,
     )
-    
+
     // Add project reference if present
     if "project_reference" in data.metadata and data.metadata.project_reference != none [
-      *Projekt:* #data.metadata.project_reference\
+      *#labels.project:* #data.metadata.project_reference\
     ]
-  }
-)
-
-// DIN 5008 address block
-#din5008-address-block(
-  company: company,
-  recipient: if "supplier" in data { data.supplier } else { none },
+  },
+  din-address: din5008-address-block(company: company, recipient: supplier),
 )
 
 // Title and intro
 #block[
   #set text(size: 10pt, font: font-sans)
 
-  #text(weight: "bold", size: 12pt)[Angebotsanfrage]
+  #text(weight: "bold", size: 12pt)[#labels.title]
 
   #v(8pt)
 
@@ -59,9 +59,9 @@
       #data.salutation.introduction
     ]
   ] else [
-    Sehr geehrte Damen und Herren,\
+    #ctx.texts.accounting.greeting\
     #v(3pt)
-    wir bitten Sie um ein Angebot für folgende Leistungen/Produkte:
+    #labels.introduction
   ]
 
   #v(8pt)
@@ -76,11 +76,11 @@
     align: (center, left, center, center, left),
     row-gutter: 8pt,
 
-    text(weight: "bold")[Pos.],
-    text(weight: "bold")[Beschreibung],
-    text(weight: "bold")[Menge],
-    text(weight: "bold")[Einheit],
-    text(weight: "bold")[Spezifikation],
+    text(weight: "bold")[#labels.position],
+    text(weight: "bold")[#labels.description_header],
+    text(weight: "bold")[#labels.quantity],
+    text(weight: "bold")[#labels.unit_header],
+    text(weight: "bold")[#labels.specification],
   )
 
   #v(5pt)
@@ -105,15 +105,7 @@
         ]
       ],
       [#item.quantity],
-      {
-        if item.unit == "stueck" [Stk.]
-        else if item.unit == "stunde" [Std.]
-        else if item.unit == "tag" [Tag]
-        else if item.unit == "monat" [Monat]
-        else if item.unit == "kg" [kg]
-        else if item.unit == "liter" [l]
-        else [#item.unit]
-      },
+      [#(ctx.unit)(item.unit, quantity: item.quantity)],
       [#if "specification" in item and item.specification != none [#item.specification]],
     )
 
@@ -124,7 +116,7 @@
         #block[
           #set text(size: 7pt, font: font-sans)
           #set par(leading: 0.5em)
-          #text(weight: "bold")[Anforderungen:]\
+          #text(weight: "bold")[#labels.requirements:]\
           #for req in item.requirements [
             - #req
           ]
@@ -146,31 +138,31 @@
   #set par(justify: true)
 
   #if "delivery_terms" in data.terms and data.terms.delivery_terms != none [
-    *Lieferbedingungen:* #data.terms.delivery_terms
+    *#labels.delivery_terms:* #data.terms.delivery_terms
 
     #v(8pt)
   ]
 
   #if "delivery_deadline" in data.terms and data.terms.delivery_deadline != none [
-    *Gewünschter Liefertermin:* #format_german_date(data.terms.delivery_deadline)
+    *#labels.delivery_deadline:* #(ctx.date)(data.terms.delivery_deadline)
 
     #v(8pt)
   ]
 
   #if "payment_terms" in data.terms and data.terms.payment_terms != none [
-    *Zahlungsbedingungen:* #data.terms.payment_terms
+    *#labels.payment_terms:* #data.terms.payment_terms
 
     #v(8pt)
   ]
 
   #if "quality_requirements" in data.terms and data.terms.quality_requirements != none [
-    *Qualitätsanforderungen:* #data.terms.quality_requirements
+    *#labels.quality_requirements:* #data.terms.quality_requirements
 
     #v(8pt)
   ]
 
   #if "additional_notes" in data and data.additional_notes != none [
-    *Weitere Hinweise:*\
+    *#labels.further_notes:*\
     #data.additional_notes
 
     #v(8pt)
@@ -183,7 +175,7 @@
 #block[
   #set text(size: 10pt, font: font-sans)
   
-  #text(weight: "bold")[Ihr Angebot sollte enthalten:]
+  #text(weight: "bold")[#labels.should_contain:]
   
   #v(5pt)
   
@@ -192,17 +184,15 @@
       - #req
     ]
   ] else [
-    - Detaillierte Preiskalkulation
-    - Lieferzeiten und -konditionen
-    - Zahlungsbedingungen
-    - Gültigkeitsdauer des Angebots
-    - Referenzen (optional)
+    #for key in ("requirement_1", "requirement_2", "requirement_3", "requirement_4", "requirement_5") [
+      - #labels.at(key)
+    ]
   ]
 
   #v(8pt)
 
   #if "response_deadline" in data.metadata and data.metadata.response_deadline != none [
-    Wir bitten um Ihr Angebot bis zum *#format_german_date(data.metadata.response_deadline)*.
+    #sentence-with-date(labels.respond_by, (ctx.date)(data.metadata.response_deadline))
   ]
 ]
 
@@ -215,12 +205,12 @@
   #if "custom_closing" in data and data.custom_closing != none [
     #data.custom_closing
   ] else [
-    Für Rückfragen stehen wir Ihnen gerne zur Verfügung.
+    #labels.closing
   ]
 
   #v(8pt)
 
-  Mit freundlichen Grüßen
+  #labels.regards
 
   #v(20pt)
 
@@ -234,7 +224,7 @@
 // Attachments
 #if "attachments" in data and data.attachments.len() > 0 [
   #v(15pt)
-  #text(weight: "bold")[Anlagen:]
+  #text(weight: "bold")[#labels.attachments:]
   #v(3pt)
   #for attachment in data.attachments [
     - #attachment

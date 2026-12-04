@@ -1,56 +1,55 @@
 // Credit Note Template (Gutschrift) - CASOON Layout
 // Based on invoice template - for refunds and corrections
 
-#import "../common/styles.typ": get-language, font-sans
-#import "../common/formatting.typ": format_german_date, format_money, document-metadata
+#import "../common/styles.typ": font-sans
+#import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
-#import "../common/accounting-header.typ": accounting-header, credit-note-metadata
+#import "../common/accounting-header.typ": credit-note-metadata
 #import "../common/footers.typ": accounting-footer
-#import "../common/unit-formatter.typ": format-unit
+#import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
 #import "../common/totals-summary.typ": invoice-totals, vat-exemption-note, check-totals
 
 /// Renders the document. `data` is described by schema/credit-note.schema.json,
-/// `company` that of company.json.
-#let credit-note(data: none, company: none) = [
+/// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
+/// locale, paper size, layout); without them German, A4, DIN 5008.
+#let credit-note(data: none, company: none, profile: none, locale: none) = [
+#let ctx = accounting-context("credit_note", profile, company, data, locale)
+#let labels = ctx.labels
 #check-totals(data)
 #set document(..document-metadata(company, data.metadata.at("credit_note_number", default: none), data.metadata.at("date", default: none)))
 #let show-footer = if "metadata" in data and "show_footer" in data.metadata { data.metadata.show_footer } else { true }
 
 #set page(
-  paper: "a4",
+  paper: ctx.choice.paper,
   margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
 
-  footer: if show-footer { accounting-footer(company: company) }
+  footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
 
-// Logo and metadata header
-#accounting-header(
-  company: company,
-  metadata_content: credit-note-metadata(
+// Logo, metadata and recipient address (DIN 5008)
+#accounting-head(ctx, company, data.recipient,
+  credit-note-metadata(
     credit_note_number: data.metadata.credit_note_number,
     date: data.metadata.date,
     invoice_reference: if "invoice_reference" in data.metadata { data.metadata.invoice_reference } else { none },
-  )
-)
-
-// Recipient address - DIN 5008
-#din5008-address-block(
-  company: company,
-  recipient: data.recipient,
+    labels: labels,
+    format: ctx.date,
+  ),
+  din-address: din5008-address-block(company: company, recipient: data.recipient),
 )
 
 // Title and intro
 #block[
   #set text(size: 10pt, font: font-sans)
 
-  #text(weight: "bold")[Gutschrift]
+  #text(weight: "bold")[#labels.title]
 
   #v(3pt)
 
   #if "reason" in data.metadata and data.metadata.reason != none [
-    Grund: #data.metadata.reason
+    #labels.reason: #data.metadata.reason
     #v(3pt)
   ]
 
@@ -74,13 +73,13 @@
     align: (center, left, center, center, center, right, right),
     row-gutter: 8pt,
 
-    text(weight: "bold")[Pos.],
-    text(weight: "bold")[Bezeichnung],
-    text(weight: "bold")[Menge],
-    text(weight: "bold")[Einh.],
-    text(weight: "bold")[MwSt.],
-    text(weight: "bold")[Einzelpreis],
-    text(weight: "bold")[Summe],
+    text(weight: "bold")[#labels.position],
+    text(weight: "bold")[#labels.description],
+    text(weight: "bold")[#labels.quantity],
+    text(weight: "bold")[#labels.unit],
+    text(weight: "bold")[#labels.vat],
+    text(weight: "bold")[#labels.unit_price],
+    text(weight: "bold")[#labels.total_price],
   )
 
   #v(5pt)
@@ -100,10 +99,10 @@
       [#item.position],
       [#item.description],
       [#item.quantity],
-      [#format-unit(item.unit, quantity: item.quantity)],
+      [#(ctx.unit)(item.unit, quantity: item.quantity)],
       [#item.vat_rate.percentage%],
-      [#format_money(item.unit_price.amount)],
-      [#text(weight: "bold")[#format_money(item.total.amount)]],
+      [#(ctx.price)(item.unit_price.amount)],
+      [#text(weight: "bold")[#(ctx.money)(item.total.amount)]],
     )
 
     #v(5pt)
@@ -119,6 +118,8 @@
   subtotal: data.totals.subtotal,
   vat_breakdown: data.totals.vat_breakdown,
   total: data.totals.total,
+  labels: labels,
+  cur: ctx.cur,
 )
 
 #v(5pt)
@@ -134,11 +135,11 @@
     #v(8pt)
   ]
 
-  Der Gutschriftsbetrag wird Ihrem Konto gutgeschrieben.
+  #labels.note
 
   #v(12pt)
 
-  Mit freundlichen Grüßen
+  #labels.regards
 
   #v(20pt)
 

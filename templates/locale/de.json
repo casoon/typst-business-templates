@@ -65,16 +65,9 @@
   },
   "offer": {
     "title": "Angebot",
-    "offer_number": "Angebotsnummer",
+    "offer_number": "Angebots-Nr.",
     "offer_date": "Angebotsdatum",
     "valid_until": "Gültig bis",
-    "position": "Pos.",
-    "description": "Beschreibung",
-    "quantity": "Menge",
-    "unit_price": "Einzelpreis",
-    "total": "Gesamt",
-    "subtotal": "Zwischensumme",
-    "grand_total": "Gesamtbetrag",
     "conditions": "Konditionen",
     "validity": "Gültigkeit",
     "payment_terms": "Zahlungsbedingungen",
@@ -82,7 +75,10 @@
     "greeting": "Sehr geehrte Damen und Herren,",
     "intro": "vielen Dank für Ihr Interesse an unseren Leistungen. Gerne unterbreiten wir Ihnen folgendes Angebot:",
     "closing": "Wir freuen uns auf Ihre Rückmeldung und stehen für Rückfragen gerne zur Verfügung.",
-    "regards": "Mit freundlichen Grüßen"
+    "regards": "Mit freundlichen Grüßen",
+    "project": "Projekt",
+    "net_suffix": "netto",
+    "terms_title": "Allgemeine Geschäftsbedingungen"
   },
   "concept": {
     "title": "KONZEPT",
@@ -134,5 +130,138 @@
     "medium": "Mittel",
     "low": "Niedrig",
     "title": "Aufgabenliste"
+  },
+  "accounting": {
+    "logo_placeholder": "Logo hinzufügen in company.json",
+    "greeting": "Sehr geehrte Damen und Herren,",
+    "unit_words": {
+      "stueck": {
+        "one": "Stk.",
+        "other": "Stk."
+      },
+      "stunde": {
+        "one": "Std.",
+        "other": "Std."
+      },
+      "tag": {
+        "one": "Tag",
+        "other": "Tage"
+      },
+      "monat": {
+        "one": "Monat",
+        "other": "Monate"
+      },
+      "jahr": {
+        "one": "Jahr",
+        "other": "Jahre"
+      },
+      "pauschale": {
+        "one": "Psch.",
+        "other": "Psch."
+      },
+      "kg": {
+        "one": "kg",
+        "other": "kg"
+      },
+      "meter": {
+        "one": "m",
+        "other": "m"
+      },
+      "kilometer": {
+        "one": "km",
+        "other": "km"
+      },
+      "liter": {
+        "one": "l",
+        "other": "l"
+      },
+      "karton": {
+        "one": "Ktn.",
+        "other": "Ktn."
+      },
+      "palette": {
+        "one": "Pal.",
+        "other": "Pal."
+      }
+    }
+  },
+  "credit_note": {
+    "title": "Gutschrift",
+    "credit_note_number": "Gutschrift-Nr.",
+    "invoice_reference": "Bezug Rechnung",
+    "date": "Datum",
+    "reason": "Grund",
+    "note": "Der Gutschriftsbetrag wird Ihrem Konto gutgeschrieben."
+  },
+  "order_confirmation": {
+    "title": "Auftragsbestätigung",
+    "confirmation_number": "Bestätigungs-Nr.",
+    "order_number": "Bestellnummer",
+    "date": "Datum",
+    "expected_delivery": "Voraussichtl. Lieferung",
+    "article_description": "Artikel / Beschreibung",
+    "article_number": "Art.-Nr.",
+    "payment_terms": "Zahlungsbedingungen",
+    "delivery_terms": "Lieferbedingungen",
+    "introduction": "vielen Dank für Ihre Bestellung. Hiermit bestätigen wir den Auftrag wie folgt:"
+  },
+  "delivery_note": {
+    "title": "Lieferschein",
+    "delivery_note_number": "Lieferschein-Nr.",
+    "order_reference": "Bestell-Nr.",
+    "delivery_date": "Lieferdatum",
+    "delivery_time": "Lieferzeit",
+    "article_description": "Artikel / Beschreibung",
+    "article_number": "Art.-Nr.",
+    "unit_header": "Einheit",
+    "remark": "Bemerkung",
+    "notes_title": "Hinweise",
+    "shipping_method": "Versandart",
+    "tracking_number": "Sendungsnummer",
+    "signature_supplier": "Ort, Datum, Unterschrift Lieferant",
+    "signature_recipient": "Ort, Datum, Unterschrift Empfänger"
+  },
+  "reminder": {
+    "title_first": "Zahlungserinnerung",
+    "title_level": "{level}. Mahnung",
+    "reminder_number": "Mahnungs-Nr.",
+    "reminder_level": "Mahnstufe",
+    "date": "Datum",
+    "introduction": "trotz Fälligkeit haben wir bisher keinen Zahlungseingang feststellen können. Wir bitten Sie höflich, den folgenden offenen Betrag zu begleichen:",
+    "invoice": "Rechnung",
+    "invoice_date": "Datum",
+    "amount": "Betrag",
+    "outstanding": "Offen",
+    "total_outstanding": "Offener Gesamtbetrag",
+    "reminder_fee": "Mahngebühr",
+    "total_due": "Zahlbetrag gesamt",
+    "pay_by": "Wir bitten Sie, den offenen Betrag bis zum {date} auf unser Konto zu überweisen.",
+    "already_paid": "Falls Sie bereits gezahlt haben, betrachten Sie dieses Schreiben bitte als gegenstandslos."
+  },
+  "quotation_request": {
+    "title": "Angebotsanfrage",
+    "request_number": "Anfrage-Nr.",
+    "date": "Datum",
+    "response_deadline": "Antwort erbeten bis",
+    "project": "Projekt",
+    "introduction": "wir bitten Sie um ein Angebot für folgende Leistungen/Produkte:",
+    "description_header": "Beschreibung",
+    "unit_header": "Einheit",
+    "specification": "Spezifikation",
+    "requirements": "Anforderungen",
+    "delivery_terms": "Lieferbedingungen",
+    "delivery_deadline": "Gewünschter Liefertermin",
+    "payment_terms": "Zahlungsbedingungen",
+    "quality_requirements": "Qualitätsanforderungen",
+    "further_notes": "Weitere Hinweise",
+    "should_contain": "Ihr Angebot sollte enthalten",
+    "requirement_1": "Detaillierte Preiskalkulation",
+    "requirement_2": "Lieferzeiten und -konditionen",
+    "requirement_3": "Zahlungsbedingungen",
+    "requirement_4": "Gültigkeitsdauer des Angebots",
+    "requirement_5": "Referenzen (optional)",
+    "respond_by": "Wir bitten um Ihr Angebot bis zum {date}.",
+    "closing": "Für Rückfragen stehen wir Ihnen gerne zur Verfügung.",
+    "attachments": "Anlagen"
   }
 }

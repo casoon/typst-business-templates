@@ -1,44 +1,44 @@
 // Reminder Template (Zahlungserinnerung/Mahnung) - CASOON Layout
 // Multi-level payment reminder system
 
-#import "../common/styles.typ": get-language, font-sans
+#import "../common/styles.typ": font-sans
 #import "../common/footers.typ": accounting-footer
-#import "../common/formatting.typ": format_german_date, format_money, document-metadata
+#import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
+#import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
-#import "../common/accounting-header.typ": accounting-header, reminder-metadata
+#import "../common/accounting-header.typ": reminder-metadata
 
 /// Renders the document. `data` is described by schema/reminder.schema.json,
-/// `company` that of company.json.
-#let reminder(data: none, company: none) = [
+/// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
+/// locale, paper size, layout); without them German, A4, DIN 5008.
+#let reminder(data: none, company: none, profile: none, locale: none) = [
+#let ctx = accounting-context("reminder", profile, company, data, locale)
+#let labels = ctx.labels
 #set document(..document-metadata(company, data.metadata.at("reminder_number", default: none), data.metadata.at("date", default: none)))
 #let show-footer = if "metadata" in data and "show_footer" in data.metadata { data.metadata.show_footer } else { true }
 
 #set page(
-  paper: "a4",
+  paper: ctx.choice.paper,
   margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
 
-  footer: if show-footer { accounting-footer(company: company) }
+  footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: get-language(company))
+#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
 
 // Logo and Metadata
 // "1", 1 or missing: first reminder
 #let reminder-level = str(data.metadata.at("reminder_level", default: "1"))
 
-#accounting-header(
-  company: company,
-  metadata_content: reminder-metadata(
+#accounting-head(ctx, company, data.recipient,
+  reminder-metadata(
     reminder_number: data.metadata.reminder_number,
     reminder_date: data.metadata.date,
     reminder_level: reminder-level,
-  )
-)
-
-// Recipient address - DIN 5008
-#din5008-address-block(
-  company: company,
-  recipient: data.recipient,
+    labels: labels,
+    date: ctx.date,
+  ),
+  din-address: din5008-address-block(company: company, recipient: data.recipient),
 )
 
 // Title
@@ -47,9 +47,9 @@
 
   #text(weight: "bold", size: 12pt)[
     #if reminder-level == "1" [
-      Zahlungserinnerung
+      #labels.title_first
     ] else [
-      #reminder-level. Mahnung
+      #labels.title_level.replace("{level}", reminder-level)
     ]
   ]
 
@@ -58,7 +58,7 @@
   #if "salutation" in data and data.salutation != none [
     #data.salutation\
   ] else [
-    Sehr geehrte Damen und Herren,
+    #ctx.texts.accounting.greeting
   ]
 
   #v(8pt)
@@ -66,7 +66,7 @@
   #if "introduction" in data and data.introduction != none [
     #data.introduction
   ] else [
-    trotz Fälligkeit haben wir bisher keinen Zahlungseingang feststellen können. Wir bitten Sie höflich, den folgenden offenen Betrag zu begleichen:
+    #labels.introduction
   ]
 
   #v(8pt)
@@ -82,14 +82,14 @@
     stroke: 0.5pt,
     inset: 8pt,
 
-    [*Rechnung*], [*Datum*], [*Fällig am*], [*Betrag*], [*Offen*],
+    [*#labels.invoice*], [*#labels.invoice_date*], [*#labels.due_date*], [*#labels.amount*], [*#labels.outstanding*],
 
     ..data.outstanding_invoices.map(inv => (
       [#inv.invoice_number],
-      [#format_german_date(inv.invoice_date)],
-      [#format_german_date(inv.due_date)],
-      [#format_money(inv.amount.amount) EUR],
-      [#format_money(inv.outstanding.amount) EUR],
+      [#(ctx.date)(inv.invoice_date)],
+      [#(ctx.date)(inv.due_date)],
+      [#(ctx.cur)(inv.amount.amount)],
+      [#(ctx.cur)(inv.outstanding.amount)],
     )).flatten()
   )
 ]
@@ -105,15 +105,15 @@
     align: (right, right),
     row-gutter: 8pt,
 
-    [#text(weight: "bold")[Offener Gesamtbetrag:]], 
-    [#text(weight: "bold")[#format_money(data.totals.total_outstanding.amount) EUR]],
+    [#text(weight: "bold")[#labels.total_outstanding:]], 
+    [#text(weight: "bold")[#(ctx.cur)(data.totals.total_outstanding.amount)]],
 
     ..if "reminder_fee" in data.totals and float(data.totals.reminder_fee.amount) > 0 {
       (
-        [Mahngebühr:],
-        [#format_money(data.totals.reminder_fee.amount) EUR],
-        [#text(weight: "bold")[Zahlbetrag gesamt:]],
-        [#text(weight: "bold")[#format_money(data.totals.total_due.amount) EUR]]
+        [#labels.reminder_fee:],
+        [#(ctx.cur)(data.totals.reminder_fee.amount)],
+        [#text(weight: "bold")[#labels.total_due:]],
+        [#text(weight: "bold")[#(ctx.cur)(data.totals.total_due.amount)]]
       )
     } else { () }
   )
@@ -127,7 +127,7 @@
   #set par(justify: true)
 
   #if "payment_deadline" in data.metadata [
-    Wir bitten Sie, den offenen Betrag bis zum *#format_german_date(data.metadata.payment_deadline)* auf unser Konto zu überweisen.
+    #sentence-with-date(labels.pay_by, (ctx.date)(data.metadata.payment_deadline))
 
     #v(8pt)
   ]
@@ -138,11 +138,11 @@
     #v(8pt)
   ]
 
-  Falls Sie bereits gezahlt haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.
+  #labels.already_paid
 
   #v(12pt)
 
-  Mit freundlichen Grüßen
+  #labels.regards
 
   #v(20pt)
 

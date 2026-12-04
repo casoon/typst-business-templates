@@ -22,12 +22,12 @@ The package is installed locally, see [Installation](../../getting-started/insta
 
 ```typst
 invoice(data: none, company: none, profile: none, locale: none)
-offer(data: none, company: none)
-credit-note(data: none, company: none)
-reminder(data: none, company: none)
-delivery-note(data: none, company: none)
-order-confirmation(data: none, company: none)
-quotation-request(data: none, company: none)
+offer(data: none, company: none, profile: none, locale: none)
+credit-note(data: none, company: none, profile: none, locale: none)
+reminder(data: none, company: none, profile: none, locale: none)
+delivery-note(data: none, company: none, profile: none, locale: none)
+order-confirmation(data: none, company: none, profile: none, locale: none)
+quotation-request(data: none, company: none, profile: none, locale: none)
 time-sheet(data: none, company: none)
 letter(data: none, company: none, [body])
 credentials(data: none, company: (:), locale: none, mask: false)
@@ -37,7 +37,8 @@ credentials(data: none, company: (:), locale: none, mask: false)
 | --- | --- | --- |
 | `data` | dictionary | the document, usually `json("…")`; shape per [schema](#json-schemas) |
 | `company` | dictionary | `company.json`; `company.logo` may be replaced by image bytes |
-| `locale` | dictionary | `invoice`/`credentials`: partial overrides over the selected package catalog |
+| `profile` | dictionary | accounting documents except `time-sheet`/`letter`: `language`, `format_locale`, `layout` (`din`/`international`), `paper` (`a4`/`us-letter`), `currency`, `currency_display`; see [Invoice profiles](../../guides/invoice-profiles/); default German, A4, DIN 5008, EUR |
+| `locale` | dictionary | accounting documents (except `time-sheet`/`letter`) and `credentials`: partial overrides over the selected package catalog |
 | body | content | `letter` only, optional: the letter text with headings, lists and tables, after `data.content` |
 
 `company.language` defaults to `de`. `invoice`, `offer`, `credit-note` and
