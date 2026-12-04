@@ -103,9 +103,14 @@ const quickstart = `cargo install typstgen --version ${toolVersions.typstgen} --
 git clone --branch templates-v${config.version} https://github.com/casoon/typst-business-templates
 cd typst-business-templates && ./scripts/install-package.sh
 python3 examples/invoice-languages/build.py`;
+
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
 ---
 
-<Base>
+<Base lang="en" alternates={alternates}>
   <Hero
     layout="split"
     title="Deterministic PDFs from JSON and Typst."

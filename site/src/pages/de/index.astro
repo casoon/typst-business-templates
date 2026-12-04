@@ -1,0 +1,740 @@
+---
+import { readFile } from 'node:fs/promises';
+import {
+  AudienceList,
+  Badge,
+  Badges,
+  BuildOutput,
+  Button,
+  CodeBlock,
+  Faq,
+  Features,
+  Hero,
+  Quickstart,
+  ReleaseHighlights,
+  Section,
+  StatBand,
+  Tradeoffs,
+} from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import config from 'virtual:casoon-pages/config';
+import { parseChangelog } from '@casoon/pages-theme/lib/changelog';
+import { url } from '@casoon/pages-theme/lib/url';
+import { example, examples } from '../../showcase';
+import toolVersions from '../../../../tool-versions.json';
+import catalog from '../../../../profiles/catalog.json';
+
+const latestRelease = config.changelog
+  ? parseChangelog(await readFile(config.changelog, 'utf8')).find(
+      (r) => r.version.toLowerCase() !== 'unreleased'
+    )
+  : undefined;
+
+// brochure teilt sich publication/default.typ statt einen eigenen Ordner zu haben.
+const templateCount =
+  Object.keys(import.meta.glob('../../../../templates/*/default.typ', { query: '?raw' })).length + 1;
+const schemaCount = Object.keys(import.meta.glob('../../../../schema/*.schema.json')).length;
+
+const heroPreviews = [
+  { ...example('invoice-de'), label: 'Rechnung · Deutsch' },
+  { ...example('publication-guide'), label: 'Kompakt-Leitfaden' },
+  { ...example('concept'), label: 'Konzept (.typ)' },
+];
+
+const gallery = [
+  { ...example('invoice-zugferd'), label: 'Rechnung · ZUGFeRD / Factur-X' },
+  { ...example('invoice-us'), label: 'Rechnung · Englisch (US)' },
+  { ...example('offer'), label: 'Angebot' },
+  { ...example('publication-guide'), label: 'Kompakt-Leitfaden' },
+  { ...example('publication-intake'), label: 'Druckbares Formular' },
+  { ...example('publication-brochure'), label: 'Querformat-Broschüre' },
+  { ...example('credentials'), label: 'Zugangsdaten' },
+  { ...example('concept'), label: 'Konzept (.typ)' },
+];
+
+const caseLabels: Record<string, { title: string; basis: string }> = {
+  'de-standard': { title: 'Inlandsumsatz, Regel- oder ermäßigter Steuersatz', basis: '§ 12 UStG' },
+  'de-small-business': { title: 'Kleinunternehmer', basis: '§ 19 UStG' },
+  'de-eu-services-b2b': {
+    title: 'Sonstige Leistung an EU-Unternehmen (Reverse Charge)',
+    basis: '§ 3a, § 14a UStG',
+  },
+  'de-eu-goods-b2b': {
+    title: 'Innergemeinschaftliche Lieferung an EU-Unternehmen',
+    basis: '§ 4 Nr. 1b, § 6a UStG',
+  },
+  'de-third-country-export': {
+    title: 'Ausfuhrlieferung in ein Drittland',
+    basis: '§ 4 Nr. 1a, § 6 UStG',
+  },
+  'de-zero-rate-section-12-3': {
+    title: 'Nullsteuersatz für Photovoltaikanlagen',
+    basis: '§ 12 Abs. 3 UStG',
+  },
+  'de-exempt-section-4': { title: 'Steuerfreie Leistung', basis: '§ 4 UStG' },
+  'de-domestic-reverse-charge': { title: 'Inländisches Reverse Charge', basis: '§ 13b UStG' },
+  'de-eu-b2c-oss': { title: 'Privatkunde in anderem EU-Staat (OSS)', basis: '§ 18j UStG' },
+  'de-eu-small-business': {
+    title: 'Kleinunternehmer mit Verkauf in anderem EU-Staat',
+    basis: '§ 19a UStG',
+  },
+  'fr-domestic-standard': {
+    title: 'Frankreich: Inlandsgeschäft zwischen Unternehmen',
+    basis: 'Franz. USt-Regeln',
+  },
+};
+const invoiceCases = catalog.profiles
+  .filter((p) => p.status === 'released' || p.status === 'draft')
+  .map((p) => ({
+    id: p.id,
+    released: p.status === 'released',
+    ...(caseLabels[p.id] ?? { title: p.id, basis: '' }),
+  }))
+  .sort(
+    (a, b) =>
+      Number(b.released) - Number(a.released) ||
+      Number(a.id.startsWith('fr-')) - Number(b.id.startsWith('fr-'))
+  );
+
+const releasedCount = invoiceCases.filter((c) => c.released).length;
+const draftCount = invoiceCases.length - releasedCount;
+
+const quickstart = `cargo install typstgen --version ${toolVersions.typstgen} --locked
+git clone --branch templates-v${config.version} https://github.com/casoon/typst-business-templates
+cd typst-business-templates && ./scripts/install-package.sh
+python3 examples/invoice-languages/build.py`;
+
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
+---
+
+<Base
+  lang="de"
+  alternates={alternates}
+  description="Deterministische Geschäftsdokumente als PDF und E-Rechnung aus JSON-Daten und Open-Source-Typst-Vorlagen – mehrsprachig für Europa, die USA und darüber hinaus."
+>
+  <Hero
+    lang="de"
+    layout="split"
+    title="Deterministische PDFs aus JSON und Typst."
+    lead="Mehrsprachige Geschäftsvorlagen für Europa, die USA und darüber hinaus – Rechnungen, Verträge, Leitfäden, Formulare und Broschüren aus strukturiertem JSON und Open-Source-Typst-Layouts."
+  >
+    <div class="hero-actions">
+      <Button href={url('showcase/')}>Alle {examples.length} Beispiele ansehen</Button>
+      <Button href={url('docs/getting-started/installation/')} variant="secondary">Paket installieren</Button>
+    </div>
+    <Badges>
+      <Badge>MIT</Badge>
+      <Badge>v{config.version}</Badge>
+      <Badge>typstgen {toolVersions.typstgen}</Badge>
+    </Badges>
+    <div slot="output" class="hero-previews">
+      {
+        heroPreviews.map((doc) => (
+          <a href={url(`showcase/${doc.slug}/`)} class="hero-card">
+            <img
+              src={url(`showcase/${doc.slug}.webp`)}
+              width={doc.size.width}
+              height={doc.size.height}
+              alt={doc.alt}
+              fetchpriority="high"
+            />
+            <span>{doc.label}</span>
+          </a>
+        ))
+      }
+    </div>
+    <Fragment slot="caption">
+      Echte PDFs aus eingecheckten Quellen · <a href={url('showcase/')}>Eingaben und PDFs prüfen →</a>
+    </Fragment>
+  </Hero>
+
+  <StatBand
+    lang="de"
+    items={[
+      { value: String(templateCount), label: 'Dokumentvorlagen für Buchhaltung, Projekte und Print' },
+      { value: String(schemaCount), label: 'JSON-Schemas für validierte Eingabedaten' },
+      { value: '7', label: 'Rechnungssprachen, A4 und US Letter' },
+      { value: 'PDF + XML', label: 'ZUGFeRD / Factur-X, XRechnung und Peppol aus denselben Daten' },
+    ]}
+  />
+
+  <Features
+    layout="grid"
+    heading="Wofür du es einsetzen kannst"
+    items={[
+      {
+        icon: 'INV',
+        title: 'Rechnungen & E-Rechnungen',
+        body: 'USt.- oder Sales-Tax-Rechnungen mit berechneten Dezimalsummen in sieben Sprachen, A4 oder US Letter. USt.-Daten erzeugen zusätzlich ZUGFeRD / Factur-X (PDF/A-3b), XRechnung und Peppol.',
+      },
+      {
+        icon: 'OFR',
+        title: 'Angebote & Buchhaltung',
+        body: 'Angebote, Gutschriften, Mahnungen, Lieferscheine, Auftragsbestätigungen, Angebotsanfragen, Stundennachweise und DIN-5008-Geschäftsbriefe aus JSON.',
+      },
+      {
+        icon: 'DOC',
+        title: 'Verträge, Konzepte & Dossiers',
+        body: 'Verträge, Projektvorschläge, Konzepte, Dokumentationen, Protokolle, SLAs, Spezifikationen, Aufgabenlisten und Kundendossiers direkt in Typst.',
+      },
+      {
+        icon: 'PUB',
+        title: 'Leitfäden, Formulare & Broschüren',
+        body: 'Kompakte A4-Leitfäden, druckbare Aufnahmeformulare und Checklisten sowie Querformat-Broschüren aus wiederverwendbaren Typst-Bausteinen.',
+      },
+      {
+        icon: 'KEY',
+        title: 'Zugangsdaten & Diagramme',
+        body: 'Vertrauliche Zugangsdaten-Übergaben mit optionaler Passwort-Maskierung sowie eingebettete Vektordiagramme aus chartlet.',
+      },
+      {
+        icon: 'MCP',
+        title: 'KI-gestütztes Arbeiten',
+        body: 'Verbinde einen MCP-fähigen Assistenten mit typstgen, um Typst-Quellen zu prüfen, Seiten-Vorschauen anzusehen und PDFs reproduzierbar zu bauen.',
+      },
+    ]}
+  />
+
+  <BuildOutput
+    lang="de"
+    heading="Direkt aus den Beispielprojekten gebaut"
+    caption="Eine Auswahl quer durch das Paket: ZUGFeRD- und US-Rechnung, Angebot, Kompakt-Leitfaden, druckbares Formular, Querformat-Broschüre, Zugangsdaten und Typst-Dokumente. Jeder Eintrag verlinkt auf Quelle und vollständiges PDF."
+    file="examples/"
+  >
+    <ul class="gallery">
+      {
+        gallery.map((doc) => (
+          <li>
+            <a href={url(`showcase/${doc.slug}/`)}>
+              <img
+                src={url(`showcase/${doc.slug}.webp`)}
+                width={doc.size.width}
+                height={doc.size.height}
+                alt={doc.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              <span>{doc.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </BuildOutput>
+
+  <AudienceList
+    heading="Warum Dokumente so bauen"
+    items={[
+      {
+        title: 'Schlanke Kundenkommunikation',
+        body: 'Ein kleines, fokussiertes Werkzeug für den täglichen Kontakt mit Kunden – Rechnungen, Angebote, Verträge, Briefe und Übergaben direkt aus Dateien, das dir schwerfällige Office-Suiten und ausufernde Unternehmenssoftware erspart.',
+      },
+      {
+        title: 'Dicht am Dokument, deterministisch gebaut',
+        body: 'Layout und Daten liegen als lesbare Typst- und JSON-Dateien direkt vor dir. Mit festgelegten Build-Eingaben erzeugt derselbe Stand exakt dasselbe PDF – ohne Layout-Drift und ohne Cloud-Lock-in.',
+      },
+      {
+        title: 'Keine teuren Lizenzen mehr nötig',
+        body: 'Open Source unter MIT-Lizenz, aufgebaut auf Typst und offenen E-Rechnungs-Standards (ZUGFeRD / Factur-X, XRechnung, Peppol). Vorlagen, Schriften und Geschäftsdaten bleiben ohne laufende Lizenzkosten in deiner Hand.',
+      },
+      {
+        title: 'Bereit für die nächste Ausbaustufe',
+        body: 'Starte heute mit einfachen JSON-Dateien in Git und hänge bei Bedarf eine Datenbank, ein CRM oder eine Warenwirtschaft an – dieselben JSON-Schemas und die typstgen-CLI bzw. Rust-Bibliothek treiben beides an.',
+      },
+    ]}
+  />
+
+  <Section
+    id="company-stack"
+    eyebrow="Ausblick"
+    size="sub"
+    title="Wo sich das Werkzeug im Unternehmen einordnet"
+    lead="Heute startest du mit schlichten JSON-Dateien in Git. Wenn dein Unternehmen später eine Datenbank, ein CRM oder eine Warenwirtschaft anbindet, bleiben Vorlagen und Compiler als deterministische Dokumentenschicht unverändert an ihrem Platz."
+  >
+    <figure class="workflow workflow-stack">
+      <picture class="workflow-light">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/company-stack-narrow-light.svg')}
+          width="400"
+          height="480"
+        />
+        <img
+          src={url('diagrams/company-stack-wide-light.svg')}
+          width="900"
+          height="340"
+          alt="JSON- und Git-Dateien heute oder eine optionale Datenbank, CRM oder Warenwirtschaft später speisen business-templates und typstgen als deterministische Dokumentenschicht für Kundenkommunikation und strukturierte E-Rechnungen."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <picture class="workflow-dark">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/company-stack-narrow-dark.svg')}
+          width="400"
+          height="480"
+        />
+        <img
+          src={url('diagrams/company-stack-wide-dark.svg')}
+          width="900"
+          height="340"
+          alt="JSON- und Git-Dateien heute oder eine optionale Datenbank, CRM oder Warenwirtschaft später speisen business-templates und typstgen als deterministische Dokumentenschicht für Kundenkommunikation und strukturierte E-Rechnungen."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </figure>
+  </Section>
+
+  <Section
+    id="workflow"
+    eyebrow="Architektur"
+    title="So läuft ein Build ab"
+    lead="Daten und Vorlagen liegen als gewöhnliche Dateien in Git. Wenn Daten, Vorlagen, Schriften, Assets, Compiler-Version und Zeitstempel feststehen, entsteht exakt dasselbe PDF."
+    links={[
+      { label: 'Paket-Referenz (EN)', href: url('docs/reference/package/') },
+      { label: 'typstgen ansehen', href: 'https://casoon.github.io/typstgen/' },
+      { label: 'KI-Assistenten mit MCP (EN)', href: url('docs/guides/ai-agents/') },
+    ]}
+  >
+    <figure class="workflow">
+      <picture class="workflow-light">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/document-build-narrow-light.svg')}
+          width="360"
+          height="420"
+        />
+        <img
+          src={url('diagrams/document-build-wide-light.svg')}
+          width="900"
+          height="320"
+          alt="JSON-Daten und eine wiederverwendbare Typst-Vorlage werden mit festen Build-Eingaben von typstgen zu einem standardisierten PDF kompiliert."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <picture class="workflow-dark">
+        <source
+          media="(max-width: 640px)"
+          srcset={url('diagrams/document-build-narrow-dark.svg')}
+          width="360"
+          height="420"
+        />
+        <img
+          src={url('diagrams/document-build-wide-dark.svg')}
+          width="900"
+          height="320"
+          alt="JSON-Daten und eine wiederverwendbare Typst-Vorlage werden mit festen Build-Eingaben von typstgen zu einem standardisierten PDF kompiliert."
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </figure>
+
+    <div class="toolchain-roles">
+      <div>
+        <h3>business-templates (dieses Repository)</h3>
+        <p>
+          Wiederverwendbare Typst-Layouts, JSON-Schemas, Übersetzungen und editierbare Beispiele.
+          Deine Daten und diese Vorlagen definieren das Dokument.
+        </p>
+      </div>
+      <div>
+        <h3>typstgen (separater Compiler)</h3>
+        <p>
+          CLI, Rust-Bibliothek und MCP-Server mit eingebettetem Typst-Compiler. Bereitet
+          konfigurierte Rechnungen mit exakter Dezimalarithmetik auf, prüft Summen und schreibt
+          ZUGFeRD / Factur-X, XRechnung und Peppol.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Quickstart
+    lang="de"
+    title="Ein Beispiel zu deinem eigenen machen"
+    lead="Wähle ein Dokument im Showcase, installiere typstgen und das lokale Vorlagenpaket und ersetze anschließend Firmendaten und Inhalt."
+    steps={[
+      'Wähle ein PDF-Beispiel und öffne die verlinkte Typst-Quelle oder JSON-Datei.',
+      'Ersetze Beispieldaten, Logo und Inhalt. Für Rechnungen konfigurierst du zusätzlich Steuersätze, Sprache und Papierformat.',
+      'Kompiliere per CLI oder lass deinen MCP-Assistenten mit festen Eingaben prüfen, voransichten und bauen.',
+    ]}
+  >
+    <CodeBlock code={quickstart} lang="shell" title="terminal" label="Shell" />
+  </Quickstart>
+
+  <Tradeoffs
+    eyebrow="Grenzen & Hinweise"
+    title="Vorlagen, keine Steuerberatung"
+    lead="Klare Grenzen, bevor du echte Dokumente verschickst. Alle Firmen, Konten und Steuersätze in den Beispielen sind fiktiv."
+    items={[
+      '**Keine steuerliche Prüfung:** Die Rechnungs- und Steuerfall-Profile wurden weder von einer Steuerberatung noch einer Wirtschaftsprüfung abgenommen. Lass sie vor dem Versand echter Rechnungen prüfen.',
+      '**Keine rechtliche Einordnung:** Die Wahl eines Landes oder einer Sprache bestimmt weder anwendbares Recht noch Steuersätze, Nexus oder Meldepflichten.',
+      '**Kein Netzwerkversand:** Schreibt ZUGFeRD / Factur-X, XRechnung und Peppol, überträgt aber nicht über das Peppol-Netzwerk oder Portale.',
+      '**Fokus auf Dokumente:** Rechnungsnummernkreise, Buchhaltung, Zahlungsabgleich und Kundenverwaltung liegen außerhalb dieses Pakets.',
+    ]}
+  />
+
+  <Section
+    id="invoice-cases"
+    size="sub"
+    title="Regionen, Sprachen und Steuerfall-Profile"
+    lead="Konfigurierbar für Europa, die USA und den internationalen Einsatz (sieben Sprachen, A4 oder US Letter, USt. und US Sales Tax) und unter MIT-Lizenz für jedes Land anpassbar. Fertige Profile gibt es derzeit für Deutschland sowie als Entwurf für Frankreich; andere Länder nutzen deine eigene `invoice-config.json`."
+    links={[
+      { label: 'Rechnungskonfiguration (beliebiges Land, EN)', href: url('docs/guides/invoice-configuration/') },
+      { label: 'Voraussetzungen je Profil (EN)', href: url('docs/guides/invoice-profiles/') },
+      { label: 'Dokumentenkatalog (Deutsch)', href: url('docs/katalog/') },
+    ]}
+  >
+    <details class="cases-disclosure">
+      <summary>
+        <span>
+          Alle {invoiceCases.length} Profile anzeigen ({releasedCount} freigegebene DE-Fälle, {draftCount} FR-Entwurf)
+        </span>
+      </summary>
+      <div class="cases-table" role="region" aria-label="Steuerfall-Profile" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Fall</th>
+              <th scope="col">Grundlage</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              invoiceCases.map((c) => (
+                <tr>
+                  <th scope="row">{c.title}</th>
+                  <td>{c.basis}</td>
+                  <td>
+                    <span class:list={['state', c.released ? 'released' : 'draft']}>
+                      {c.released ? 'Freigegeben' : 'Entwurf'}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="cases-note">
+        <strong>Freigegeben</strong> bedeutet ein abgegrenzter Vorlagenfall, keine steuerliche
+        Einschätzung – bitte vor dem Einsatz durch eine Steuerberatung prüfen lassen. Ein
+        <strong>Entwurf</strong> muss explizit gewählt werden. Reihen- und Dreiecksgeschäfte,
+        Neufahrzeuge und weitere Sonderregelungen werden nicht unterstützt.
+      </p>
+    </details>
+  </Section>
+
+  {latestRelease && <ReleaseHighlights lang="de" release={latestRelease} />}
+
+  <Faq
+    lang="de"
+    items={[
+      {
+        q: 'Ist business-templates auf Typst Universe veröffentlicht?',
+        a: `Nein. Das Paket wird als Quell-Release-Tag (aktuell templates-v${config.version}) verteilt und lokal als @local/business-templates installiert: Repository klonen und scripts/install-package.sh ausführen.`,
+      },
+      {
+        q: 'Brauche ich typstgen für diese Vorlagen?',
+        a: 'Ja. Dieses Repository enthält nur das Typst-Paket, die JSON-Schemas und Beispiele; typstgen ist das separate Projekt mit CLI, Rust-Bibliothek, MCP-Server und eingebettetem Typst-Compiler.',
+      },
+      {
+        q: 'Kann ich damit ZUGFeRD-, XRechnung- oder Peppol-Dateien versenden?',
+        a: 'Es erzeugt die Dateien, und die getesteten Beispiele bestehen die dokumentierten Validatoren (Mustang, veraPDF, KoSIT). Der eigentliche Versand über das Peppol-Netzwerk oder Portale liegt außerhalb des Pakets.',
+      },
+      {
+        q: 'Kann ich die Beispiel-Steuersätze und Firmendaten direkt übernehmen?',
+        a: 'Nein. Firmen, Konten und Steuersätze in den Sprachdemos sind fiktiv, und eine Sprachdemo ist kein geprüftes nationales Steuerpreset.',
+      },
+      {
+        q: 'Kann ein KI-Assistent Dokumente für mich prüfen und bauen?',
+        a: 'Ja, über MCP. Verbinde einen MCP-fähigen Assistenten mit dem lokalen typstgen-Server, damit er Typst-Quellen prüft, Seiten-Vorschauen anzeigt und das PDF kompiliert, während du JSON oder Typst bearbeitest.',
+      },
+      {
+        q: 'Was ist aus der alten docgen-CLI und Rust-Crate geworden?',
+        a: 'Sie wurden eingestellt. Dieses Repository ist jetzt das eigenständige Typst-Paket; Kunden-/Projektverwaltung, Nummernkreise und --encrypt wurden nicht übernommen.',
+      },
+    ]}
+  />
+</Base>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    width: 100%;
+  }
+
+  .hero-previews {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 18px;
+    background: var(--bg);
+  }
+  .hero-card {
+    display: block;
+    color: var(--heading);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .hero-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+  }
+  .hero-card:hover img {
+    transform: translateY(-2px);
+  }
+  .hero-card span {
+    display: block;
+    margin-top: 8px;
+    line-height: 1.3;
+  }
+  .hero-card:hover span {
+    text-decoration: underline;
+  }
+  @media (max-width: 520px) {
+    .hero-previews {
+      gap: 10px;
+      padding: 12px;
+    }
+    .hero-card {
+      font-size: 12px;
+    }
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    margin: 0;
+    padding: 24px;
+    list-style: none;
+  }
+  @media (max-width: 820px) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px;
+    }
+  }
+  .gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .gallery a {
+    display: block;
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .gallery span {
+    display: block;
+    margin-top: 10px;
+  }
+  .gallery a:hover span {
+    text-decoration: underline;
+  }
+
+  .workflow {
+    margin: 0;
+  }
+  .workflow picture {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .workflow-light {
+    display: block;
+  }
+  .workflow-dark {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .workflow-light {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .workflow-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .workflow-light {
+      display: none;
+    }
+    :global(:root:not([data-theme='light'])) .workflow-dark {
+      display: block;
+    }
+  }
+  .workflow img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 320;
+  }
+  .workflow-stack img {
+    aspect-ratio: 900 / 340;
+  }
+  @media (max-width: 640px) {
+    .workflow img {
+      aspect-ratio: 360 / 420;
+    }
+    .workflow-stack img {
+      aspect-ratio: 400 / 480;
+    }
+  }
+
+  .toolchain-roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 24px 48px;
+  }
+  .toolchain-roles > div {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+  .toolchain-roles h3 {
+    margin: 0 0 8px;
+    color: var(--heading);
+    font-size: 17px;
+  }
+  .toolchain-roles p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .cases-disclosure {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 4px 20px;
+  }
+  .cases-disclosure summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    color: var(--heading);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .cases-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+  .cases-disclosure summary::after {
+    content: '+';
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .cases-disclosure[open] summary::after {
+    content: '−';
+  }
+  .cases-table {
+    margin: 4px 0 14px;
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+  }
+  .cases-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cases-table th,
+  .cases-table td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .cases-table thead th {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .cases-table tbody tr + tr > * {
+    border-top: 1px solid var(--border);
+  }
+  .cases-table tbody th {
+    color: var(--heading);
+    font-weight: 500;
+  }
+  .cases-table td {
+    color: var(--muted);
+  }
+  .cases-table td:last-child {
+    white-space: nowrap;
+  }
+  .state {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .state.released {
+    background: var(--accent-soft);
+    color: var(--heading);
+  }
+  .state.draft {
+    background: var(--bg-deep);
+    color: var(--heading);
+  }
+  .cases-note {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  @media (max-width: 640px) {
+    .cases-table thead {
+      display: none;
+    }
+    .cases-table tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 10px 0;
+    }
+    .cases-table tbody tr + tr {
+      border-top: 1px solid var(--border);
+    }
+    .cases-table tbody tr + tr > * {
+      border-top: 0;
+    }
+    .cases-table th,
+    .cases-table td {
+      padding: 0;
+    }
+    .cases-table tbody th {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
