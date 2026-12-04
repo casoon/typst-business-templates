@@ -7,6 +7,10 @@ is archived separately.
 
 ## [Unreleased]
 
+### Added
+
+- **Examples:** A synthetic four-page `dossier` example (cover, letter, technical check, scope) with showcase PDF and preview, checked by `scripts/check.sh`. Details: [Documents](https://casoon.github.io/typst-business-templates/docs/catalogue/documents/#dossier).
+
 ### Fixed
 
 - **Fonts:** Documents set in Helvetica take →, ✓, ☐/☑ and ⸻ from Source Sans 3 instead of Libertinus Serif, a system font or an emoji font; text Helvetica can set looks the same. Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/).
