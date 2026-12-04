@@ -185,6 +185,13 @@ Synthetic document content.
 #pkg.{function}(data: json("{function}.json"), company: json("company.json"), profile: (currency: "USD"))
 ''', error="currency differs from profile.currency") if function not in ("delivery-note", "quotation-request") else None
 
+# The English and German catalogue pages are mirrors: each pair must show the same examples.
+import re
+for english, german in (("documents", "dokumente"), ("accounting", "buchhaltung"), ("handouts-and-diagrams", "handouts-und-diagramme"), ("index", "index")):
+    slugs = lambda path: re.findall(r'<Sample slug="([^"]+)"', (REPO / path).read_text())
+    check(slugs(f"docs/catalogue/{english}.mdx") == slugs(f"docs/katalog/{german}.mdx"),
+          f"catalogue/{english} and katalog/{german} show different examples")
+
 # README, guide and start page must list every selectable invoice case and carry the review notice.
 catalog = json.loads((REPO / "profiles/catalog.json").read_text())
 selectable = [p["id"] for p in catalog["profiles"] if p["status"] in ("released", "draft")]
