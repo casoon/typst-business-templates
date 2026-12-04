@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "type": "flow",
+  "title": "Einordnung im Unternehmen",
+  "description": "Starte heute mit einfachen JSON- und Typst-Dateien in Git oder binde später eine Datenbank, ein CRM oder eine Warenwirtschaft an. business-templates und typstgen bilden die deterministische Dokumentenschicht dazwischen und erzeugen Kundenkommunikation sowie strukturierte E-Rechnungen (ZUGFeRD, XRechnung, Peppol).",
+  "width": 900,
+  "height": 340,
+  "flow": {
+    "orientation": "landscape",
+    "nodes": [
+      {
+        "id": "files",
+        "label": "JSON & Git",
+        "sublabel": "Start mit Dateien",
+        "kind": "io"
+      },
+      {
+        "id": "backend",
+        "label": "DB / CRM / WaWi",
+        "sublabel": "optionale Ausbaustufe",
+        "kind": "io"
+      },
+      {
+        "id": "engine",
+        "label": "Vorlagen + typstgen",
+        "sublabel": "Dokumentenschicht"
+      },
+      {
+        "id": "clients",
+        "label": "Kundenkommunikation",
+        "sublabel": "Angebote, Verträge, Briefe",
+        "kind": "end"
+      },
+      {
+        "id": "einvoice",
+        "label": "Abrechnung & E-Rechnung",
+        "sublabel": "ZUGFeRD, XRechnung, Peppol",
+        "kind": "end"
+      }
+    ],
+    "edges": [
+      {
+        "from": "files",
+        "to": "engine",
+        "label": "heute"
+      },
+      {
+        "from": "backend",
+        "to": "engine",
+        "label": "Ausbaustufe",
+        "dash": "dashed"
+      },
+      {
+        "from": "engine",
+        "to": "clients"
+      },
+      {
+        "from": "engine",
+        "to": "einvoice"
+      }
+    ],
+    "mainPath": [
+      "files",
+      "engine",
+      "einvoice"
+    ]
+  }
+}

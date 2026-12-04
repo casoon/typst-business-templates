@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "type": "flow",
+  "title": "Ein reproduzierbarer Dokument-Build",
+  "description": "Strukturiertes JSON liefert Inhalt und Firmendaten. Eine wiederverwendbare Typst-Vorlage definiert das Layout. Feste Compiler-, Schrift-, Asset- und Zeitstempel-Eingaben machen den typstgen-Build reproduzierbar. Das Ergebnis ist ein standardisiertes Geschäfts-PDF.",
+  "width": 900,
+  "height": 320,
+  "flow": {
+    "orientation": "landscape",
+    "nodes": [
+      {
+        "id": "data",
+        "label": "JSON-Daten",
+        "sublabel": "Inhalt + Firmendaten",
+        "kind": "io"
+      },
+      {
+        "id": "template",
+        "label": "Typst-Vorlage",
+        "sublabel": "Vorlagen-Layout"
+      },
+      {
+        "id": "inputs",
+        "label": "Feste Eingaben",
+        "sublabel": "Schriften, Assets, Zeit"
+      },
+      {
+        "id": "compile",
+        "label": "typstgen",
+        "sublabel": "fixierte Typst-Engine"
+      },
+      {
+        "id": "pdf",
+        "label": "Geschäfts-PDF",
+        "sublabel": "standardisierte Ausgabe",
+        "kind": "end"
+      }
+    ],
+    "edges": [
+      {
+        "from": "data",
+        "to": "compile"
+      },
+      {
+        "from": "template",
+        "to": "compile"
+      },
+      {
+        "from": "inputs",
+        "to": "compile"
+      },
+      {
+        "from": "compile",
+        "to": "pdf"
+      }
+    ],
+    "mainPath": [
+      "data",
+      "compile",
+      "pdf"
+    ]
+  }
+}
