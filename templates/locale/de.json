@@ -40,6 +40,7 @@
     "contact": "Rückfragen an:",
     "delivery_date": "Leistungsdatum",
     "payable_by": "Zahlbar ohne Abzug bis zum",
+    "pay_by_qr": "Mit der Banking-App zahlen (SEPA-QR-Code, GiroCode)",
     "retention_of_title": "Gelieferte Waren bleiben bis zur vollständigen Bezahlung unser Eigentum.",
     "business_owner": "Geschäftsinhaber",
     "vat_id": "USt-IdNr.",

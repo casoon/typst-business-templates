@@ -122,6 +122,25 @@ Sources: § 4, § 9, § 12, § 13b, § 14a, § 18j, § 19a, § 3a, § 3c UStG, c
 deadlines, registrations and reports (OSS returns, quarterly small-business reports), destination-state
 invoice rules. These are bounded previews, not tax advice.
 
+## Payment QR code: SEPA (GiroCode)
+
+Set `payment.epc_qr` to `true` and the invoice prints a QR code that banking apps scan to prefill a
+SEPA credit transfer (EPC069-12 version 002, UTF-8, error correction level M, as used in
+Germany, Austria, the Netherlands and Belgium). It is a payment convenience only: nothing changes
+in the e-invoice file, and without the flag the output is unchanged.
+
+```json
+"payment": { "due_date": { "date": "2025-02-21" }, "epc_qr": true }
+```
+
+- **Creditor and account:** `payment.bank_account` if present, otherwise `company.bank_account`
+  (IBAN required, BIC optional); account holder, else `company.name` (cut to 70 characters).
+- **Amount and reference:** `totals.total` and the invoice number (the reference text). The currency
+  must be EUR; the template stops with an error for any other currency or a missing IBAN.
+- **Encoder:** the QR code is generated inside the package, in plain Typst, as a single vector
+  image (versions 1-13, up to 331 bytes, which is the EPC limit). No Typst Universe package is needed.
+- **Not covered:** a structured creditor reference (RF/ISO 11649), purpose codes and the Swiss QR-bill.
+
 ## Responsibilities and normalized contract
 
 The package owns the catalog, schema and rendering. Typstgen owns deterministic resolution,
