@@ -19,7 +19,8 @@ python3 examples/invoice-languages/build.py --output-dir /tmp/invoice-demos
 ```
 
 After step 2, any project can `#import "@local/business-templates:0.6.0": invoice`; step 3 is
-optional. You need [Rust and Cargo](https://rustup.rs/) for step 1; other install options are in
+optional. `cargo install` needs [Rust and Cargo](https://rustup.rs/); without Rust, use the
+[prebuilt binary](#without-rust-prebuilt-typstgen) below. Other install options are in
 the [typstgen documentation](https://casoon.github.io/typstgen/). The version pair that this
 package is checked with is recorded in `tool-versions.json`: **typstgen 0.6.2**, which provides
 invoice configuration (`prepare-invoice`), profile checks, ZUGFeRD/Factur-X and the XRechnung/Peppol
@@ -27,6 +28,26 @@ writer (`e-invoice`). Plain-template documents also compile with typstgen 0.5.0.
 
 See [Invoice configuration](../../guides/invoice-configuration/) and the
 [eight PDF demos](../../../showcase/) for the practical path.
+
+## Without Rust: prebuilt typstgen
+
+From typstgen 0.6.3 on, each [release](https://github.com/casoon/typstgen/releases) carries
+archives for macOS (Apple silicon, Intel), Linux (x86_64, aarch64; static musl builds) and
+Windows (x86_64). Replace the version and target in the file name as needed:
+
+```sh
+v=0.6.3; t=aarch64-apple-darwin   # or x86_64-apple-darwin, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl
+curl -LO https://github.com/casoon/typstgen/releases/download/v$v/typstgen-$v-$t.tar.gz
+curl -LO https://github.com/casoon/typstgen/releases/download/v$v/typstgen-$v-$t.tar.gz.sha256
+shasum -a 256 -c typstgen-$v-$t.tar.gz.sha256
+gh attestation verify typstgen-$v-$t.tar.gz --repo casoon/typstgen   # optional: build provenance
+tar -xzf typstgen-$v-$t.tar.gz   # then put the typstgen binary on your PATH
+```
+
+Windows uses the `.zip` archive. If you have [cargo-binstall](https://github.com/cargo-bins/cargo-binstall),
+`cargo binstall typstgen` fetches the same binary. Steps 2 and 3 above stay the same, and Rust is
+not needed anywhere. The compatibility pin in `tool-versions.json` (0.6.2) is the version the
+checks run with; 0.6.3 only adds the binaries and dependency updates.
 
 ## chartlet (optional)
 
