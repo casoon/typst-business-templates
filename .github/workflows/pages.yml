@@ -8,6 +8,7 @@ on:
       - docs/**
       - examples/**
       - schema/**
+      - tool-versions.json
       - CHANGELOG.md
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -43,6 +44,12 @@ jobs:
           cache-dependency-path: site/pnpm-lock.yaml
 
       - uses: actions/configure-pages@v6
+
+      # The playground (/demo/) runs typstgen's Wasm build, a release asset pinned and verified
+      # by SHA-256 in tool-versions.json.
+      - name: Fetch typstgen Wasm build
+        working-directory: site
+        run: scripts/fetch-wasm.sh
 
       - name: Build site
         working-directory: site

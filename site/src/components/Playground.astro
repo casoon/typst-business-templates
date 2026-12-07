@@ -1,0 +1,352 @@
+---
+import { url } from '@casoon/pages-theme/lib/url';
+
+interface Props {
+  lang?: 'en' | 'de';
+}
+
+const { lang = 'en' } = Astro.props;
+const de = lang === 'de';
+const tr = (en: string, deText: string) => (de ? deText : en);
+
+const languages = [
+  ['de', 'Deutsch'],
+  ['en', 'English'],
+  ['fr', 'Français'],
+  ['es', 'Español'],
+  ['it', 'Italiano'],
+  ['nl', 'Nederlands'],
+  ['pt', 'Português'],
+];
+const text = {
+  loading: tr('Loading the engine …', 'Die Engine wird geladen …'),
+  ready: tr('Rendered', 'Gerendert'),
+  failed: tr('Could not render', 'Rendern fehlgeschlagen'),
+  engine: tr('The engine could not be loaded', 'Die Engine konnte nicht geladen werden'),
+  invalidJson: tr('The JSON is not valid', 'Das JSON ist nicht gültig'),
+  remove: tr('Remove item', 'Position entfernen'),
+};
+---
+
+<div
+  class="pg"
+  data-wasm={url('playground/typstgen.js')}
+  data-bundle={url('playground-bundle.json')}
+  data-text={JSON.stringify(text)}
+  data-lang={lang}
+>
+  <form class="pg-form" autocomplete="off" onsubmit="return false">
+    <div class="pg-grid">
+      <label>{tr('Language', 'Sprache')}
+        <select name="language">
+          {languages.map(([code, name]) => <option value={code} selected={code === lang}>{name}</option>)}
+        </select>
+      </label>
+      <label>{tr('Paper', 'Papierformat')}
+        <select name="paper">
+          <option value="a4">A4</option>
+          <option value="us-letter">US Letter</option>
+        </select>
+      </label>
+      <label>{tr('Layout', 'Layout')}
+        <select name="layout">
+          <option value="din">DIN 5008</option>
+          <option value="international">{tr('International', 'International')}</option>
+        </select>
+      </label>
+      <label>{tr('Currency', 'Währung')}
+        <select name="currency">
+          <option value="EUR">EUR</option>
+          <option value="USD">USD</option>
+          <option value="GBP">GBP</option>
+          <option value="CHF">CHF</option>
+        </select>
+      </label>
+      <label>{tr('Standard rate (%)', 'Regelsteuersatz (%)')}
+        <input name="standard" type="number" min="0" max="100" step="0.1" value="19" />
+      </label>
+      <label>{tr('Reduced rate (%)', 'Ermäßigter Satz (%)')}
+        <input name="reduced" type="number" min="0" max="100" step="0.1" value="7" />
+      </label>
+      <label>{tr('Company', 'Firma')}
+        <input name="company" type="text" value="TechVision Consulting" />
+      </label>
+      <label>{tr('Recipient', 'Empfänger')}
+        <input name="recipient" type="text" value="MedTech Solutions AG" />
+      </label>
+      <label>{tr('Invoice number', 'Rechnungsnummer')}
+        <input name="number" type="text" value="RE-2025-042" />
+      </label>
+    </div>
+
+    <table class="pg-items">
+      <caption>{tr('Line items', 'Positionen')}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{tr('Description', 'Beschreibung')}</th>
+          <th scope="col">{tr('Qty', 'Menge')}</th>
+          <th scope="col">{tr('Unit', 'Einheit')}</th>
+          <th scope="col">{tr('Unit price', 'Einzelpreis')}</th>
+          <th scope="col">{tr('Tax', 'Steuer')}</th>
+          <th scope="col"><span class="sr">{text.remove}</span></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button type="button" class="pg-add">{tr('Add item', 'Position hinzufügen')}</button>
+
+    <details class="pg-json">
+      <summary>{tr('Invoice JSON (editable)', 'Rechnungs-JSON (bearbeitbar)')}</summary>
+      <p>
+        {tr(
+          'The form fills this JSON; edit it directly for everything the form does not cover. Changing the form regenerates it.',
+          'Das Formular füllt dieses JSON; alles, was es nicht abdeckt, lässt sich hier direkt ändern. Eine Änderung im Formular erzeugt es neu.'
+        )}
+      </p>
+      <textarea name="json" rows="14" spellcheck="false" aria-label={tr('Invoice JSON', 'Rechnungs-JSON')}></textarea>
+    </details>
+  </form>
+
+  <div class="pg-out">
+    <p class="pg-status" role="status" aria-live="polite">
+      <span class="pg-msg">{tr('Loads about 16 MB once, then renders in your browser.', 'Lädt einmalig rund 16 MB und rendert dann im Browser.')}</span>
+    </p>
+    <button type="button" class="pg-start">{tr('Start the playground', 'Playground starten')}</button>
+    <iframe class="pg-frame" title={tr('Rendered invoice (PDF)', 'Gerenderte Rechnung (PDF)')} hidden></iframe>
+    <p class="pg-dl" hidden><a download="invoice.pdf">{tr('Download the PDF', 'PDF herunterladen')}</a></p>
+  </div>
+</div>
+
+<script is:inline>
+  // The playground. typstgen's Wasm build and the template package load from this site only;
+  // nothing leaves the browser. Scripts are allowed inside the data-demo stage.
+  (() => {
+    const root = document.querySelector('.pg');
+    const T = JSON.parse(root.dataset.text);
+    const form = root.querySelector('.pg-form');
+    const tbody = form.querySelector('tbody');
+    const area = form.elements.json;
+    const msg = root.querySelector('.pg-msg');
+    const start = root.querySelector('.pg-start');
+    const frame = root.querySelector('.pg-frame');
+    const dl = root.querySelector('.pg-dl');
+    const FORMATS = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', nl: 'nl-NL', pt: 'pt-PT' };
+    const SAMPLE = [
+      { description: 'Cloud-Architektur & Konzeption', quantity: '5', unit: 'Tage', price: '1400', tax: 'standard' },
+      { description: 'Migration Phase 1 – Datenbanken', quantity: '8', unit: 'Tage', price: '1400', tax: 'standard' },
+      { description: 'Fachbuch Cloud-Betrieb', quantity: '2', unit: 'Stk.', price: '39.90', tax: 'reduced' },
+    ];
+    const SAMPLE_EN = ['Cloud architecture & design', 'Migration phase 1 – databases', 'Handbook on cloud operations'];
+    const UNITS_EN = ['days', 'days', 'pcs.'];
+
+    const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+    const money = (n, cur) => ({ amount: r2(n).toFixed(2), currency: cur });
+    const date = (d) => ({ date: d.toISOString().slice(0, 10) });
+
+    function addRow(item) {
+      const tr = document.createElement('tr');
+      const cell = (html) => { const td = document.createElement('td'); td.innerHTML = html; tr.append(td); return td; };
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      cell(`<input data-k="description" type="text" value="${esc(item.description)}" aria-label="${root.dataset.lang === 'de' ? 'Beschreibung' : 'Description'}" />`);
+      cell(`<input data-k="quantity" type="number" min="0" step="any" value="${esc(item.quantity)}" aria-label="${root.dataset.lang === 'de' ? 'Menge' : 'Quantity'}" />`);
+      cell(`<input data-k="unit" type="text" value="${esc(item.unit)}" aria-label="${root.dataset.lang === 'de' ? 'Einheit' : 'Unit'}" />`);
+      cell(`<input data-k="price" type="number" min="0" step="any" value="${esc(item.price)}" aria-label="${root.dataset.lang === 'de' ? 'Einzelpreis' : 'Unit price'}" />`);
+      cell(`<select data-k="tax" aria-label="${root.dataset.lang === 'de' ? 'Steuer' : 'Tax'}"><option value="standard">${root.dataset.lang === 'de' ? 'Regel' : 'Standard'}</option><option value="reduced">${root.dataset.lang === 'de' ? 'Ermäßigt' : 'Reduced'}</option><option value="zero">0 %</option></select>`).firstChild.value = item.tax;
+      cell(`<button type="button" class="pg-rm" aria-label="${T.remove}">×</button>`);
+      tbody.append(tr);
+    }
+
+    function build() {
+      const f = form.elements;
+      const cur = f.currency.value;
+      const rates = { standard: Number(f.standard.value) || 0, reduced: Number(f.reduced.value) || 0, zero: 0 };
+      const codes = { standard: 'Standard', reduced: 'Reduced', zero: 'Zero' };
+      const items = [];
+      const groups = new Map();
+      let subtotal = 0;
+      [...tbody.rows].forEach((row, i) => {
+        const v = (k) => row.querySelector(`[data-k="${k}"]`).value;
+        const qty = Number(v('quantity')) || 0;
+        const price = Number(v('price')) || 0;
+        const total = r2(qty * price);
+        const tax = v('tax');
+        subtotal += total;
+        const g = groups.get(tax) || { base: 0 };
+        g.base += total;
+        groups.set(tax, g);
+        items.push({
+          position: i + 1,
+          description: v('description'),
+          quantity: String(qty),
+          unit: v('unit'),
+          unit_price: money(price, cur),
+          vat_rate: { code: codes[tax], percentage: String(rates[tax]) },
+          total: money(total, cur),
+        });
+      });
+      let vat = 0;
+      const breakdown = [...groups].map(([tax, g]) => {
+        const amount = r2((g.base * rates[tax]) / 100);
+        vat += amount;
+        return { rate: { code: codes[tax], percentage: String(rates[tax]) }, base: money(g.base, cur), amount: money(amount, cur) };
+      });
+      const today = new Date();
+      const due = new Date(today.getTime() + 30 * 864e5);
+      return {
+        metadata: { invoice_number: f.number.value, invoice_date: date(today), due_date: date(due), customer_number: 'K-007' },
+        recipient: {
+          name: 'Dr. Petra Schmidt',
+          company: f.recipient.value,
+          address: { street: 'Potsdamer Platz', house_number: '1', postal_code: '10785', city: 'Berlin', country: 'Deutschland' },
+        },
+        items,
+        totals: { subtotal: money(r2(subtotal), cur), vat_breakdown: breakdown, vat_total: money(r2(vat), cur), total: money(r2(subtotal + vat), cur) },
+        payment: { due_date: date(due) },
+      };
+    }
+
+    function setup() {
+      const en = form.elements.language.value !== 'de';
+      tbody.replaceChildren();
+      SAMPLE.forEach((s, i) => addRow(en ? { ...s, description: SAMPLE_EN[i], unit: UNITS_EN[i] } : s));
+      refill();
+    }
+    function refill() { area.value = JSON.stringify(build(), null, 2); schedule(); }
+
+    const company = () => ({
+      language: form.elements.language.value,
+      name: form.elements.company.value,
+      address: { street: 'Friedrichstraße', house_number: '123', postal_code: '10117', city: 'Berlin', country: 'Deutschland' },
+      contact: { phone: '+49 30 12345678', email: 'info@example.com' },
+      vat_id: 'DE345678901',
+      business_owner: 'Dr. Michael Hoffmann',
+      bank_account: { bank_name: 'Deutsche Bank', account_holder: form.elements.company.value, iban: 'DE89 1007 0024 0123 4567 89', bic: 'DEUTDEDB101' },
+    });
+    const profile = () => {
+      const f = form.elements;
+      return { language: f.language.value, format_locale: f.paper.value === 'us-letter' && f.language.value === 'en' ? 'en-US' : FORMATS[f.language.value], currency: f.currency.value, layout: f.layout.value, paper: f.paper.value };
+    };
+
+    let engine, bundle, timer, busy = false, again = false, url;
+    function schedule() { clearTimeout(timer); if (engine) timer = setTimeout(render, 250); }
+    function status(text, bad) { msg.textContent = text; msg.dataset.bad = bad ? '1' : ''; }
+
+    async function render() {
+      if (busy) { again = true; return; }
+      busy = true;
+      try {
+        let data;
+        try { data = JSON.parse(area.value); } catch (e) { status(`${T.invalidJson}: ${e.message}`, true); return; }
+        const files = {
+          ...bundle,
+          'data/company.json': JSON.stringify(company()),
+          'data/invoice.json': JSON.stringify(data),
+          'data/profile.json': JSON.stringify(profile()),
+        };
+        const source = '#import "templates/lib.typ": invoice\n#invoice(data: json("data/invoice.json"), company: json("data/company.json"), profile: json("data/profile.json"))';
+        await new Promise((r) => setTimeout(r));
+        const t0 = performance.now();
+        const pdf = engine.compile(JSON.stringify({ source, files, creation_timestamp: 0 }));
+        const blob = new Blob([pdf], { type: 'application/pdf' });
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        frame.src = url;
+        frame.hidden = false;
+        dl.hidden = false;
+        dl.querySelector('a').href = url;
+        status(`${T.ready} · ${Math.round(performance.now() - t0)} ms`, false);
+      } catch (e) {
+        status(`${T.failed}: ${e}`, true);
+      } finally {
+        busy = false;
+        if (again) { again = false; render(); }
+      }
+    }
+
+    start.addEventListener('click', async () => {
+      start.disabled = true;
+      status(T.loading, false);
+      try {
+        const mod = await import(root.dataset.wasm);
+        await mod.default();
+        bundle = await (await fetch(root.dataset.bundle)).json();
+        engine = mod;
+      } catch (e) {
+        status(`${T.engine}: ${e}`, true);
+        start.disabled = false;
+        return;
+      }
+      start.hidden = true;
+      render();
+    });
+
+    form.addEventListener('input', (e) => {
+      if (e.target === area) schedule(); else refill();
+    });
+    form.querySelector('.pg-add').addEventListener('click', () => {
+      addRow({ description: '', quantity: '1', unit: '', price: '0', tax: 'standard' });
+      refill();
+    });
+    tbody.addEventListener('click', (e) => {
+      if (e.target.closest('.pg-rm')) { e.target.closest('tr').remove(); refill(); }
+    });
+    setup();
+  })();
+</script>
+
+<style>
+  .pg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .pg { grid-template-columns: minmax(0, 1fr); }
+  }
+  .pg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px 12px;
+  }
+  .pg label { display: grid; gap: 4px; color: var(--muted); font-size: 12.5px; }
+  .pg input, .pg select, .pg textarea {
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text, inherit);
+    font: inherit;
+    font-size: 14px;
+  }
+  .pg textarea { width: 100%; font-family: var(--mono, monospace); font-size: 12.5px; }
+  .pg-items { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 13px; }
+  .pg-items caption { text-align: left; color: var(--muted); font-size: 12.5px; padding-bottom: 4px; }
+  .pg-items th { text-align: left; color: var(--muted); font-weight: 500; padding: 0 4px 4px; }
+  .pg-items td { padding: 3px 4px; }
+  .pg-items td:first-child { width: 36%; }
+  .pg-items td input, .pg-items td select { width: 100%; }
+  .pg button {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .pg .pg-start { padding: 10px 18px; font-weight: 600; }
+  .pg button:disabled { opacity: 0.6; cursor: progress; }
+  .pg-rm { padding: 2px 8px !important; }
+  .pg-add { margin-top: 8px; }
+  .pg-json { margin-top: 16px; }
+  .pg-json summary { cursor: pointer; font-size: 14px; }
+  .pg-json p { margin: 8px 0; color: var(--muted); font-size: 13px; }
+  .pg-status { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+  .pg-status [data-bad='1'] { color: var(--danger, #b42318); }
+  .pg-frame { width: 100%; height: min(78vh, 900px); border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .pg-dl { margin: 10px 0 0; font-size: 14px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

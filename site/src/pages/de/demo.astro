@@ -1,0 +1,33 @@
+---
+import { Demo, Section } from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import { url } from '@casoon/pages-theme/lib/url';
+import Playground from '../../components/Playground.astro';
+
+const alternates = [
+  { lang: 'en' as const, href: url('demo/') },
+  { lang: 'de' as const, href: url('de/demo/') },
+];
+---
+
+<Base
+  lang="de"
+  title="Playground"
+  description="Eine Rechnung bearbeiten (Firma, Positionen, Sprache, Papierformat, Steuersätze) und das PDF im Browser mit dem Wasm-Build von typstgen rendern."
+  alternates={alternates}
+>
+  <Section
+    eyebrow="Playground"
+    title="Rechnung bearbeiten, PDF ansehen"
+    lead="Die Rechnungsvorlage dieses Pakets, im Browser vom Wasm-Build von typstgen kompiliert. Nichts wird hochgeladen."
+  >
+    <Demo title="Rechnung" lead="Formular oder JSON ändern; das PDF aktualisiert sich beim Tippen." label="Rechnungs-Playground">
+      <Playground lang="de" />
+      <p slot="note">
+        Die Schriften stammen aus dem Lieferumfang von Typst, die Schriftart weicht daher von einem Build mit
+        den Schriften des Pakets ab. Dasselbe JSON lässt sich auf der Kommandozeile mit
+        <code>typstgen compile</code> kompilieren.
+      </p>
+    </Demo>
+  </Section>
+</Base>

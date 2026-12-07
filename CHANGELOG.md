@@ -9,6 +9,7 @@ is archived separately.
 
 ### Added
 
+- **Pages:** a [Playground](https://casoon.github.io/typst-business-templates/demo/) renders the invoice template in the browser with the Wasm build of typstgen: edit company, line items, language, paper size, currency and tax rates (or the invoice JSON) and the PDF updates live. Nothing is uploaded; the engine loads once (about 16 MB).
 - **Docs:** the installation guide describes a Rust-free setup with the prebuilt typstgen binary (checksum and provenance verification, `cargo binstall`). Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/#without-rust-prebuilt-typstgen).
 
 ### Changed

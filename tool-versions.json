@@ -6,5 +6,9 @@
     "jsonschema": "4.26.0",
     "referencing": "0.37.0",
     "pypdf": "6.21.2"
+  },
+  "typstgen_wasm": {
+    "version": "0.6.4",
+    "sha256": "TBD-after-typstgen-v0.6.4-release"
   }
 }

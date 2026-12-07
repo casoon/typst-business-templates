@@ -1,0 +1,32 @@
+---
+import { Demo, Section } from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import { url } from '@casoon/pages-theme/lib/url';
+import Playground from '../components/Playground.astro';
+
+const alternates = [
+  { lang: 'en' as const, href: url('demo/') },
+  { lang: 'de' as const, href: url('de/demo/') },
+];
+---
+
+<Base
+  lang="en"
+  title="Playground"
+  description="Edit an invoice (company, line items, language, paper size, tax rates) and see the PDF render in your browser with typstgen's Wasm build."
+  alternates={alternates}
+>
+  <Section
+    eyebrow="Playground"
+    title="Edit an invoice, see the PDF"
+    lead="The invoice template of this package, compiled in your browser by the Wasm build of typstgen. Nothing is uploaded."
+  >
+    <Demo title="Invoice" lead="Change the form or the JSON; the PDF updates as you type." label="Invoice playground">
+      <Playground lang="en" />
+      <p slot="note">
+        Fonts are the ones bundled with Typst, so the typeface differs from a build with the
+        package's own fonts. The same JSON compiles with <code>typstgen compile</code> on the command line.
+      </p>
+    </Demo>
+  </Section>
+</Base>
