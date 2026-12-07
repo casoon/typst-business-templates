@@ -16,7 +16,7 @@ dossiers, credentials, compact publications, printable forms and landscape broch
 **Templates here, compiler separately:** this repository contains the Typst package, JSON
 schemas and examples. [typstgen](https://casoon.github.io/typstgen/) is a separate project
 providing the CLI, Rust library and MCP server, with the Typst compiler embedded.
-Install it with one `cargo install` command; the [setup guide](docs/getting-started/installation.md)
+Install it with one `cargo install` command or, without Rust, as a prebuilt binary; the [setup guide](docs/getting-started/installation.md)
 has the three steps.
 
 > **Templates, not tax advice.** The invoice and tax-case profiles are templates. No tax adviser or

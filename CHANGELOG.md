@@ -7,6 +7,10 @@ is archived separately.
 
 ## [Unreleased]
 
+### Added
+
+- **Docs:** the installation guide describes a Rust-free setup with the prebuilt typstgen binary (checksum and provenance verification, `cargo binstall`). Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/#without-rust-prebuilt-typstgen).
+
 ### Changed
 
 - **Pages:** the project site uses the current shared theme (0.23.2).
