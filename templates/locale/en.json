@@ -40,6 +40,7 @@
     "contact": "Contact:",
     "delivery_date": "Supply date",
     "payable_by": "Payable in full by",
+    "pay_by_qr": "Pay with your banking app (SEPA QR code)",
     "retention_of_title": "Delivered goods remain our property until paid in full.",
     "business_owner": "Business owner",
     "vat_id": "VAT ID",

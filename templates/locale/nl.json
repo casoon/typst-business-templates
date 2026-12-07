@@ -40,6 +40,7 @@
     "contact": "Contact:",
     "delivery_date": "Leveringsdatum",
     "payable_by": "Volledig te betalen voor",
+    "pay_by_qr": "Betaal met je bank-app (SEPA-QR-code)",
     "retention_of_title": "Geleverde goederen blijven ons eigendom tot volledige betaling.",
     "business_owner": "Eigenaar",
     "vat_id": "Btw-nummer",
