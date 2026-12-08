@@ -47,6 +47,7 @@ export default defineConfig({
       },
       showcaseLead:
         'Every example is compiled from committed JSON or Typst sources. Pick a card to inspect the input, rendered preview and full PDF.',
+      demo: 'Playground',
       mdxComponents: './src/mdx-components.ts',
     }),
   ],
