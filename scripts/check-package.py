@@ -185,6 +185,23 @@ Synthetic document content.
 #pkg.{function}(data: json("{function}.json"), company: json("company.json"), profile: (currency: "USD"))
 ''', error="currency differs from profile.currency") if function not in ("delivery-note", "quotation-request") else None
 
+    # Optional SEPA QR code (GiroCode): opt-in via payment.epc_qr, absent from the default output.
+    invoice = json.loads((examples / "documents/invoices/2025/invoice.json").read_text())
+    (root / "invoice-plain.json").write_text(json.dumps(invoice))
+    invoice["payment"]["epc_qr"] = True
+    (root / "invoice-qr.json").write_text(json.dumps(invoice))
+    del invoice["payment"]["bank_account"]
+    company = json.loads((root / "company.json").read_text())
+    del company["bank_account"]
+    (root / "company-no-bank.json").write_text(json.dumps(company))
+    (root / "invoice-qr-no-iban.json").write_text(json.dumps(invoice))
+    qr_label = catalogs["de"]["invoice"]["pay_by_qr"]
+    plain = compile_source("epc-plain", locale_import + '#pkg.invoice(data: json("invoice-plain.json"), company: json("company.json"))')
+    check(qr_label not in text(plain), "Default invoice must not contain the SEPA QR block")
+    qr = compile_source("epc-qr", locale_import + '#pkg.invoice(data: json("invoice-qr.json"), company: json("company.json"))')
+    check(qr_label in text(qr), "payment.epc_qr: QR caption missing")
+    compile_source("epc-qr-no-iban", locale_import + '#pkg.invoice(data: json("invoice-qr-no-iban.json"), company: json("company-no-bank.json"))', error="payment.epc_qr: needs an IBAN")
+
 # The English and German catalogue pages are mirrors: each pair must show the same examples.
 import re
 for english, german in (("documents", "dokumente"), ("accounting", "buchhaltung"), ("handouts-and-diagrams", "handouts-und-diagramme"), ("index", "index")):

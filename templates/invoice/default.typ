@@ -7,6 +7,7 @@
 #import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
 #import "../common/accounting-header.typ": accounting-header
+#import "../common/epc-qr.typ": epc-block
 #import "../common/totals-summary.typ": vat-exemption-note, check-totals
 
 /// Renders the document. `data` is described by schema/invoice.schema.json,
@@ -213,6 +214,8 @@
   #for field in data.at("profile_fields", default: ()) [
     #block(above: 4pt, below: 4pt)[*#field.label:* #field.value]
   ]
+
+  #epc-block(data, company, labels.pay_by_qr)
 
   #v(8pt)
 

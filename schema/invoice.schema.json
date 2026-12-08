@@ -315,6 +315,11 @@
           "type": "string",
           "description": "Explicit French preview payment clause/value; displayed by the selected draft profile."
         },
+        "epc_qr": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print a SEPA credit transfer QR code (EPC069-12, \"GiroCode\") under the payment text. Needs EUR, an IBAN in payment.bank_account or company.bank_account, and uses totals.total and the invoice number as reference. Rendered by the template; not part of the e-invoice."
+        },
         "method_code": {
           "type": "string",
           "description": "Payment means code reserved for future adapters; not emitted by legacy CII."
