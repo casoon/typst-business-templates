@@ -14,8 +14,11 @@ is archived separately.
 - **Invoice:** optional Swiss QR-bill (payment part and receipt, 210 x 105 mm) with `payment.swiss_qr`, following the SIX Implementation Guidelines 2.4; off by default, the e-invoice is unchanged. Details: [Invoice profiles](https://casoon.github.io/typst-business-templates/docs/guides/invoice-profiles/#payment-slip-swiss-qr-bill).
 - **Docs:** the installation guide describes a Rust-free setup with the prebuilt typstgen binary (checksum and provenance verification, `cargo binstall`). Details: [Installation](https://casoon.github.io/typst-business-templates/docs/getting-started/installation/#without-rust-prebuilt-typstgen).
 
+- **Credit note:** ZUGFeRD/Factur-X, XRechnung 3.0 and Peppol BIS 3.0 output (type code 381, reference to the credited invoice) with typstgen 0.6.5; `metadata.buyer_reference` and `order_reference` in the schema. Details: [Invoice profiles](https://casoon.github.io/typst-business-templates/docs/guides/invoice-profiles/#credit-notes-type-code-381).
+
 ### Changed
 
+- **Tooling:** the pinned typstgen is 0.6.5.
 - **Accounting:** invoice, offer, order confirmation, delivery note, credit note, reminder, quotation request, time sheet and letter take their font from `branding.font_preset` in `company.json`; without a preset they stay in Helvetica, byte for byte. The Swiss QR-bill stays in Helvetica. Details: [Branding](https://casoon.github.io/typst-business-templates/docs/guides/branding/#colours-and-fonts).
 - **Pages:** the project site uses the current shared theme (0.23.2).
 

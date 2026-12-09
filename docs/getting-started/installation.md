@@ -8,7 +8,7 @@ order: 1
 
 ```sh
 # 1. The compiler (typstgen embeds Typst; no separate typst binary needed)
-cargo install typstgen --version 0.6.2 --locked
+cargo install typstgen --version 0.6.5 --locked
 
 # 2. The package, from the tagged source release
 git clone --branch templates-v0.6.0 https://github.com/casoon/typst-business-templates.git
@@ -22,7 +22,7 @@ After step 2, any project can `#import "@local/business-templates:0.6.0": invoic
 optional. `cargo install` needs [Rust and Cargo](https://rustup.rs/); without Rust, use the
 [prebuilt binary](#without-rust-prebuilt-typstgen) below. Other install options are in
 the [typstgen documentation](https://casoon.github.io/typstgen/). The version pair that this
-package is checked with is recorded in `tool-versions.json`: **typstgen 0.6.2**, which provides
+package is checked with is recorded in `tool-versions.json`: **typstgen 0.6.5**, which provides
 invoice configuration (`prepare-invoice`), profile checks, ZUGFeRD/Factur-X and the XRechnung/Peppol
 writer (`e-invoice`). Plain-template documents also compile with typstgen 0.5.0.
 
@@ -46,7 +46,7 @@ tar -xzf typstgen-$v-$t.tar.gz   # then put the typstgen binary on your PATH
 
 Windows uses the `.zip` archive. If you have [cargo-binstall](https://github.com/cargo-bins/cargo-binstall),
 `cargo binstall typstgen` fetches the same binary. Steps 2 and 3 above stay the same, and Rust is
-not needed anywhere. The compatibility pin in `tool-versions.json` (0.6.2) is the version the
+not needed anywhere. The compatibility pin in `tool-versions.json` (0.6.5) is the version the
 checks run with; 0.6.3 only adds the binaries and dependency updates.
 
 ## chartlet (optional)

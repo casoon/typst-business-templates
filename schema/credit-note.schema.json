@@ -33,7 +33,15 @@
         },
         "invoice_reference": {
           "type": "string",
-          "description": "Number of the invoice this credit note refers to."
+          "description": "Number of the invoice this credit note refers to. Written as the preceding invoice reference (BT-25) by `typstgen e-invoice` and `--zugferd`."
+        },
+        "buyer_reference": {
+          "type": "string",
+          "description": "Buyer reference (BT-10), e.g. the Leitweg-ID. Written by `typstgen e-invoice`; XRechnung requires it."
+        },
+        "order_reference": {
+          "type": "string",
+          "description": "Purchase order reference (BT-13). Written by `typstgen e-invoice`; Peppol accepts it instead of the buyer reference."
         },
         "reason": {
           "type": [

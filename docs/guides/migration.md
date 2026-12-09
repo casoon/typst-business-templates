@@ -7,7 +7,7 @@ order: 6
 ## Version pair
 
 This checkout contains the Typst package `business-templates` **0.6.0**, requiring
-Typst **0.15.0** or later and checked with **typstgen 0.6.2** (embedded Typst 0.15). Tool versions
+Typst **0.15.0** or later and checked with **typstgen 0.6.5** (embedded Typst 0.15). Tool versions
 are pinned in `tool-versions.json`. Existing `v0.7.x` tags belong to docgen/the discontinued Rust
 crate; they are not Typst package versions. See [Releases](../../reference/releases/).
 Use the `templates-v0.6.0` tag or pin its commit alongside the package version:
@@ -94,7 +94,7 @@ export standard explicitly and validate it externally. For reproducibility use a
 
 ## Family-by-family integration
 
-1. Pin package revision and typstgen 0.6.2; compile the old documents and record their text,
+1. Pin package revision and typstgen 0.6.5; compile the old documents and record their text,
    identifiers, financial values and metadata before editing wrappers.
 2. Move one guide/intake document to `publication`, then replace only equivalent local field,
    option, notice, phase and table helpers. Keep branding, content and business workflows local.
