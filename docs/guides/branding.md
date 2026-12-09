@@ -55,8 +55,11 @@ see [Kleinunternehmer](../json-documents/#kleinunternehmer--19-ustg).
 ## Colours and fonts
 
 `branding` applies to the running-text documents (concept, contract, documentation, proposal,
-protocol, SLA, specification, task list, handout) and to the credentials sheet. The other
-accounting documents keep a fixed layout in Helvetica.
+protocol, SLA, specification, task list, handout) and to the credentials sheet. The accounting
+documents (invoice, offer, order confirmation, delivery note, credit note, reminder, quotation
+request, time sheet, letter) keep their fixed layout and colours but take the font from
+`font_preset`; without a preset they stay in Helvetica. The Swiss QR-bill is always set in
+Helvetica.
 
 | Key | Default | Used for |
 | --- | --- | --- |

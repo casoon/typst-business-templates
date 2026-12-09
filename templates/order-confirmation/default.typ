@@ -1,7 +1,7 @@
 // Order Confirmation Template (Auftragsbestätigung) - CASOON Layout
 // Confirmation of received orders
 
-#import "../common/styles.typ": font-sans
+#import "../common/styles.typ": get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
 #import "../common/formatting.typ": document-metadata
@@ -13,6 +13,7 @@
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
 /// locale, paper size, layout); without them German, A4, DIN 5008.
 #let order-confirmation(data: none, company: none, profile: none, locale: none) = [
+#let body-font = get-font-preset(company).body
 #let ctx = accounting-context("order_confirmation", profile, company, data, locale)
 #let labels = ctx.labels
 #check-totals(data)
@@ -26,7 +27,7 @@
   footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
+#set text(font: body-font, size: 10pt, lang: ctx.choice.language)
 
 // Logo, metadata and recipient address (DIN 5008)
 #accounting-head(ctx, company, data.recipient,
@@ -43,7 +44,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold", size: 12pt)[#labels.title]
 
@@ -66,7 +67,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: font-sans)
+  #set text(size: 8pt, font: body-font)
 
   #grid(
     columns: (35pt, 1fr, 50pt, 50pt, 80pt, 90pt),
@@ -88,7 +89,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: font-sans)
+    #set text(size: 8pt, font: body-font)
 
     #grid(
       columns: (35pt, 1fr, 50pt, 50pt, 80pt, 90pt),
@@ -134,7 +135,7 @@
 #let terms = { let t = data.at("terms", default: none); if t == none { (:) } else { t } }
 
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
   #set par(justify: true)
 
   #if "payment_terms" in terms and terms.payment_terms != none [

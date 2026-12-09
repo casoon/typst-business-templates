@@ -1,7 +1,7 @@
 // Time Sheet Template (Stundenzettel) - Accounting Layout
 // For tracking work hours and billable time
 
-#import "../common/styles.typ": get-language, font-sans
+#import "../common/styles.typ": get-language, get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": format_german_date, document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
@@ -10,6 +10,7 @@
 /// Renders the document. `data` is described by schema/time-sheet.schema.json,
 /// `company` that of company.json.
 #let time-sheet(data: none, company: none) = [
+#let body-font = get-font-preset(company).body
 #set document(..document-metadata(company, data.metadata.at("timesheet_number", default: none), none))
 // Helper function to format hours
 #let format_hours(hours) = {
@@ -39,7 +40,7 @@
   footer: if show-footer { accounting-footer(company: company) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: get-language(company))
+#set text(font: body-font, size: 10pt, lang: get-language(company))
 
 // Header with logo and metadata
 #accounting-header(
@@ -60,7 +61,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold", size: 12pt)[Stundenzettel]
 
@@ -74,7 +75,7 @@
 
 // Time entries table
 #block[
-  #set text(size: 8pt, font: font-sans)
+  #set text(size: 8pt, font: body-font)
 
   #table(
     columns: (60pt, 200pt, 50pt, 50pt, 50pt),
@@ -98,7 +99,7 @@
 
 // Summary
 #align(right)[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #grid(
     columns: (120pt, 80pt),
@@ -127,7 +128,7 @@
 
 // Signature section
 #block[
-  #set text(size: 9pt, font: font-sans)
+  #set text(size: 9pt, font: body-font)
 
   #grid(
     columns: (1fr, 1fr),
@@ -163,7 +164,7 @@
 // Notes
 #if "notes" in data and data.notes != none [
   #block[
-    #set text(size: 9pt, font: font-sans)
+    #set text(size: 9pt, font: body-font)
     
     #text(weight: "bold")[Bemerkungen:]\
     #v(0.3em)

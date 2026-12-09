@@ -1,7 +1,7 @@
 // Credit Note Template (Gutschrift) - CASOON Layout
 // Based on invoice template - for refunds and corrections
 
-#import "../common/styles.typ": font-sans
+#import "../common/styles.typ": get-font-preset
 #import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
 #import "../common/accounting-header.typ": credit-note-metadata
@@ -13,6 +13,7 @@
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
 /// locale, paper size, layout); without them German, A4, DIN 5008.
 #let credit-note(data: none, company: none, profile: none, locale: none) = [
+#let body-font = get-font-preset(company).body
 #let ctx = accounting-context("credit_note", profile, company, data, locale)
 #let labels = ctx.labels
 #check-totals(data)
@@ -26,7 +27,7 @@
   footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
+#set text(font: body-font, size: 10pt, lang: ctx.choice.language)
 
 // Logo, metadata and recipient address (DIN 5008)
 #accounting-head(ctx, company, data.recipient,
@@ -42,7 +43,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold")[#labels.title]
 
@@ -66,7 +67,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: font-sans)
+  #set text(size: 8pt, font: body-font)
 
   #grid(
     columns: (35pt, 170pt, 45pt, 45pt, 45pt, 70pt, 70pt),
@@ -89,7 +90,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: font-sans)
+    #set text(size: 8pt, font: body-font)
 
     #grid(
       columns: (35pt, 170pt, 45pt, 45pt, 45pt, 70pt, 70pt),
@@ -126,7 +127,7 @@
 
 // Closing
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #let vat-note = vat-exemption-note(company)
   #if vat-note != none [

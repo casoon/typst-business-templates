@@ -1,7 +1,7 @@
 // Reminder Template (Zahlungserinnerung/Mahnung) - CASOON Layout
 // Multi-level payment reminder system
 
-#import "../common/styles.typ": font-sans
+#import "../common/styles.typ": get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
 #import "../common/formatting.typ": document-metadata
@@ -12,6 +12,7 @@
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
 /// locale, paper size, layout); without them German, A4, DIN 5008.
 #let reminder(data: none, company: none, profile: none, locale: none) = [
+#let body-font = get-font-preset(company).body
 #let ctx = accounting-context("reminder", profile, company, data, locale)
 #let labels = ctx.labels
 #set document(..document-metadata(company, data.metadata.at("reminder_number", default: none), data.metadata.at("date", default: none)))
@@ -24,7 +25,7 @@
   footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
+#set text(font: body-font, size: 10pt, lang: ctx.choice.language)
 
 // Logo and Metadata
 // "1", 1 or missing: first reminder
@@ -43,7 +44,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold", size: 12pt)[
     #if reminder-level == "1" [
@@ -74,7 +75,7 @@
 
 // Outstanding invoices table
 #block[
-  #set text(size: 9pt, font: font-sans)
+  #set text(size: 9pt, font: body-font)
 
   #table(
     columns: (80pt, 80pt, 80pt, 80pt, 80pt),
@@ -98,7 +99,7 @@
 
 // Total outstanding
 #align(right)[
-  #set text(size: 11pt, font: font-sans)
+  #set text(size: 11pt, font: body-font)
   
   #grid(
     columns: (120pt, 100pt),
@@ -123,7 +124,7 @@
 
 // Payment instructions
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
   #set par(justify: true)
 
   #if "payment_deadline" in data.metadata [
