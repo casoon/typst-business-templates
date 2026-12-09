@@ -14,7 +14,7 @@
 //     company: json("/data/company.json"),
 //   )[ Brieftext ]
 
-#import "../common/styles.typ": get-language, logo-source, font-sans
+#import "../common/styles.typ": get-language, logo-source, get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": to-datetime
 
@@ -32,6 +32,7 @@
 /// Renders the letter. `data` is described by schema/letter.schema.json,
 /// `company` that of company.json; the optional body is the letter text.
 #let letter(data: none, company: none, ..body) = {
+  let body-font = get-font-preset(company).body
   let meta = data.metadata
   let subject = meta.at("subject", default: none)
   let reference = meta.at("reference_number", default: none)
@@ -42,7 +43,7 @@
     margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
     header: context {
       if counter(page).get().first() > 1 {
-        set text(size: 8pt, font: font-sans, fill: luma(90))
+        set text(size: 8pt, font: body-font, fill: luma(90))
         grid(
           columns: (1fr, auto),
           [#if reference != none [#reference · ]#subject],
@@ -55,7 +56,7 @@
     footer: if show-footer { accounting-footer(company: company) },
   )
 
-  set text(font: font-sans, size: 10pt, lang: get-language(company))
+  set text(font: body-font, size: 10pt, lang: get-language(company))
   set par(justify: true, leading: 0.65em)
   set document(
     title: if subject != none { subject } else if reference != none { reference } else { "Schreiben" },

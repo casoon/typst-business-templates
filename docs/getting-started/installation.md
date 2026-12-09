@@ -97,7 +97,7 @@ The package needs Typst 0.15 or later (`compiler = "0.15.0"` in `typst.toml`).
 
 ## Fonts
 
-The running-text documents and the credentials sheet use the font preset from `company.json`
+All documents use the font preset from `company.json`
 (Inter, Roboto, Source Sans 3 …, see [Branding](../../guides/branding/#font-presets)). The font
 files are in the repository's
 [`fonts/`](https://github.com/casoon/typst-business-templates/tree/main/fonts) folder. Copy the
@@ -107,7 +107,7 @@ families you use into your project and list the folder in `typstgen.toml`:
 font_paths = ["fonts"]
 ```
 
-The accounting documents and the `default` preset use Helvetica. Without it, Typst falls back to an
+Without a preset, and in the Swiss QR-bill, the documents use Helvetica. Without it, Typst falls back to an
 installed sans-serif font and prints a warning. Helvetica has no →, ✓, ☐/☑ or ⸻; these characters
 come from Source Sans 3. Copy `fonts/Source Sans 3/` as well (the full font; subsets limited to
 Latin lack these characters), otherwise Typst takes them from any font that has them, often a

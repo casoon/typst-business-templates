@@ -16,6 +16,7 @@ is archived separately.
 
 ### Changed
 
+- **Accounting:** invoice, offer, order confirmation, delivery note, credit note, reminder, quotation request, time sheet and letter take their font from `branding.font_preset` in `company.json`; without a preset they stay in Helvetica, byte for byte. The Swiss QR-bill stays in Helvetica. Details: [Branding](https://casoon.github.io/typst-business-templates/docs/guides/branding/#colours-and-fonts).
 - **Pages:** the project site uses the current shared theme (0.23.2).
 
 

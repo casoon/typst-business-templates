@@ -1,7 +1,7 @@
 // Delivery Note Template (Lieferschein) - CASOON Layout
 // Document for tracking goods delivery
 
-#import "../common/styles.typ": font-sans
+#import "../common/styles.typ": get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
 #import "../common/formatting.typ": document-metadata
@@ -12,6 +12,7 @@
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
 /// locale, paper size, layout); without them German, A4, DIN 5008.
 #let delivery-note(data: none, company: none, profile: none, locale: none) = [
+#let body-font = get-font-preset(company).body
 #let ctx = accounting-context("delivery_note", profile, company, data, locale)
 #let labels = ctx.labels
 #set document(..document-metadata(company, data.metadata.at("delivery_note_number", default: none), data.metadata.at("delivery_date", default: none)))
@@ -24,7 +25,7 @@
   footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
+#set text(font: body-font, size: 10pt, lang: ctx.choice.language)
 
 // Logo, metadata and address (DIN 5008, with delivery address support)
 #let delivery-recipient = if "delivery_address" in data and data.delivery_address != none { data.delivery_address } else { data.recipient }
@@ -46,7 +47,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold", size: 12pt)[#labels.title]
 
@@ -55,7 +56,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: font-sans)
+  #set text(size: 8pt, font: body-font)
 
   #grid(
     columns: (35pt, 250pt, 60pt, 60pt, 80pt),
@@ -76,7 +77,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: font-sans)
+    #set text(size: 8pt, font: body-font)
 
     #grid(
       columns: (35pt, 250pt, 60pt, 60pt, 80pt),
@@ -105,7 +106,7 @@
 
 // Signature section
 #block[
-  #set text(size: 9pt, font: font-sans)
+  #set text(size: 9pt, font: body-font)
 
   #grid(
     columns: (1fr, 1fr),
@@ -139,7 +140,7 @@
 // Special notes
 #if "special_notes" in data and data.special_notes != none [
   #block[
-    #set text(size: 9pt, font: font-sans)
+    #set text(size: 9pt, font: body-font)
     
     #text(weight: "bold")[#labels.notes_title:]\
     #data.special_notes
@@ -150,7 +151,7 @@
 #if "shipping_method" in data.metadata and data.metadata.shipping_method != none [
   #v(8pt)
   #block[
-    #set text(size: 9pt, font: font-sans)
+    #set text(size: 9pt, font: body-font)
     
     *#labels.shipping_method:* #data.metadata.shipping_method
     

@@ -141,7 +141,7 @@
 ) = {
   let labels = load-locale(locale, (:)).invoice
   context [
-    #set text(size: 7pt, font: font-sans)
+    #set text(size: 7pt, font: get-font-preset(company).body)
 
     #place(
       left + bottom,

@@ -1,7 +1,7 @@
 // Invoice Template (Rechnung) - CASOON Layout
 // Based on casoon-documents simple.typ template
 
-#import "../common/styles.typ": load-locale, logo-source, font-sans
+#import "../common/styles.typ": load-locale, logo-source, get-font-preset
 #import "../common/invoice-profile.typ": invoice-presentation, invoice-money, invoice-price, invoice-date, invoice-party, invoice-reference, invoice-sums, invoice-unit, invoice-dollar
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": document-metadata
@@ -14,6 +14,7 @@
 /// Renders the document. `data` is described by schema/invoice.schema.json,
 /// `company` that of company.json.
 #let invoice(data: none, company: none, profile: none, locale: none) = [
+#let body-font = get-font-preset(company).body
 #check-totals(data)
 #let choice = invoice-presentation(profile, company, data)
 #let texts = load-locale(locale, company, language: choice.language)
@@ -47,7 +48,7 @@
 )
 
 #set text(
-  font: font-sans,
+  font: body-font,
   size: 10pt,
   lang: choice.language
 )
@@ -79,7 +80,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold")[#labels.title]
 
@@ -119,7 +120,7 @@
 
 // Table header
 #block[
-  #set text(size: 8pt, font: font-sans)
+  #set text(size: 8pt, font: body-font)
 
   #grid(
     columns: item-columns,
@@ -143,7 +144,7 @@
 // Table rows
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: font-sans)
+    #set text(size: 8pt, font: body-font)
 
     #grid(
       columns: item-columns,
@@ -164,7 +165,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: font-sans)
+          #set text(size: 7pt, font: body-font)
           #set par(leading: 0.5em)
           #for (i, sub_item) in item.sub_items.enumerate() [
             #let cleaned = if sub_item.starts-with("- ") {
@@ -200,7 +201,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
   #set par(leading: 0.65em)
 
   #let vat-note = if choice.at("profile_id", default: "") == "configured-invoice" { none } else { vat-exemption-note(company) }

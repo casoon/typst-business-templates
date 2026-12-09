@@ -1,7 +1,7 @@
 // Quotation Request Template (Angebotsanfrage) - Accounting Layout
 // Request for quotations from suppliers/vendors
 
-#import "../common/styles.typ": font-sans
+#import "../common/styles.typ": get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
 #import "../common/formatting.typ": document-metadata
@@ -12,6 +12,7 @@
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
 /// locale, paper size, layout); without them German, A4, DIN 5008.
 #let quotation-request(data: none, company: none, profile: none, locale: none) = [
+#let body-font = get-font-preset(company).body
 #let ctx = accounting-context("quotation_request", profile, company, data, locale)
 #let labels = ctx.labels
 #set document(..document-metadata(company, data.metadata.at("request_number", default: none), data.metadata.at("date", default: none)))
@@ -23,7 +24,7 @@
   footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) }
 )
 
-#set text(font: font-sans, size: 10pt, lang: ctx.choice.language)
+#set text(font: body-font, size: 10pt, lang: ctx.choice.language)
 
 // Header with logo, metadata and supplier address (DIN 5008)
 #let supplier = if "supplier" in data { data.supplier } else { none }
@@ -46,7 +47,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #text(weight: "bold", size: 12pt)[#labels.title]
 
@@ -69,7 +70,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: font-sans)
+  #set text(size: 8pt, font: body-font)
 
   #grid(
     columns: (35pt, 1fr, 60pt, 60pt, 100pt),
@@ -90,7 +91,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: font-sans)
+    #set text(size: 8pt, font: body-font)
 
     #grid(
       columns: (35pt, 1fr, 60pt, 60pt, 100pt),
@@ -114,7 +115,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: font-sans)
+          #set text(size: 7pt, font: body-font)
           #set par(leading: 0.5em)
           #text(weight: "bold")[#labels.requirements:]\
           #for req in item.requirements [
@@ -134,7 +135,7 @@
 
 // Requirements and conditions
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
   #set par(justify: true)
 
   #if "delivery_terms" in data.terms and data.terms.delivery_terms != none [
@@ -173,7 +174,7 @@
 
 // Response requirements
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
   
   #text(weight: "bold")[#labels.should_contain:]
   
@@ -200,7 +201,7 @@
 
 // Closing
 #block[
-  #set text(size: 10pt, font: font-sans)
+  #set text(size: 10pt, font: body-font)
 
   #if "custom_closing" in data and data.custom_closing != none [
     #data.custom_closing

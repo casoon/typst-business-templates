@@ -174,7 +174,7 @@ without the object the output is unchanged.
 - **Paper:** A4 only (the slip is 210 mm wide); other papers stop with an error.
 - **Encoder and layout:** the same pure-Typst QR encoder as for the GiroCode, error correction level M, smallest version
   for the payload (maximum 997 characters, 4-module quiet zone, scaled to 46 x 46 mm). The positions and font sizes follow the Style
-  Guide's "Precise dimensions" page; the font is the document's sans font (Helvetica first, which the guidelines permit).
+  Guide's "Precise dimensions" page; the slip is always set in Helvetica (permitted by the guidelines), whatever `font_preset` the document uses.
 - **Verification:** the payload of generated slips was read back with an independent QR decoder (Apple Vision) for CHF with
   QRR, EUR with SCOR, NON and a payload of about 560 characters; a scan with a real banking app is not part of the checks.
 - **Not covered:** alternative procedures (eBill and the like), "ultimate creditor" (reserved by SIX), a blank amount field,
