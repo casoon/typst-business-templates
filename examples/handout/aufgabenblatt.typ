@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.6.0": handout, aufgabe, hinweis, wichtig, antwortfeld
+#import "@local/business-templates:0.7.0": handout, aufgabe, hinweis, wichtig, antwortfeld
 
 #show: handout.with(
   title: "Argumente prüfen",
