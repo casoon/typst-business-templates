@@ -41,6 +41,7 @@
     "delivery_date": "Data da prestação",
     "payable_by": "Pagamento integral até",
     "pay_by_qr": "Pagar com a app do banco (código QR SEPA)",
+    "swiss_qr_alt": "Swiss QR Code da secção de pagamento da QR-fatura",
     "retention_of_title": "Os bens entregues permanecem nossa propriedade até ao pagamento integral.",
     "business_owner": "Titular",
     "vat_id": "NIF IVA",

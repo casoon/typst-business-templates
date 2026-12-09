@@ -1,5 +1,6 @@
 // QR Code encoder in plain Typst (ISO/IEC 18004, byte mode, error correction level M,
-// versions 1-13 = up to 331 bytes; enough for the EPC payload of a SEPA credit transfer).
+// versions 1-25 = up to 997 bytes; enough for the EPC payload of a SEPA credit transfer and the
+// Swiss QR-bill, whose maximum is 997 characters).
 // No package dependency: the symbol is built as one SVG path and embedded as an image.
 
 #let _xor(a, b) = a.bit-xor(b)
@@ -48,11 +49,17 @@
   (10, 1, 16, 0, 0), (16, 1, 28, 0, 0), (26, 1, 44, 0, 0), (18, 2, 32, 0, 0),
   (24, 2, 43, 0, 0), (16, 4, 27, 0, 0), (18, 4, 31, 0, 0), (22, 2, 38, 2, 39),
   (22, 3, 36, 2, 37), (26, 4, 43, 1, 44), (30, 1, 50, 4, 51), (22, 6, 36, 2, 37),
-  (22, 8, 37, 1, 38),
+  (22, 8, 37, 1, 38), (24, 4, 40, 5, 41), (24, 5, 41, 5, 42), (28, 7, 45, 3, 46),
+  (28, 10, 46, 1, 47), (26, 9, 43, 4, 44), (26, 3, 44, 11, 45), (26, 3, 41, 13, 42),
+  (26, 17, 42, 0, 0), (28, 17, 46, 0, 0), (28, 4, 47, 14, 48), (28, 6, 45, 14, 46),
+  (28, 8, 47, 13, 48),
 )
 #let _align = (
   (), (6, 18), (6, 22), (6, 26), (6, 30), (6, 34), (6, 22, 38), (6, 24, 42),
   (6, 26, 46), (6, 28, 50), (6, 30, 54), (6, 32, 58), (6, 34, 62),
+  (6, 26, 46, 66), (6, 26, 48, 70), (6, 26, 50, 74), (6, 30, 54, 78), (6, 30, 56, 82),
+  (6, 30, 58, 86), (6, 34, 62, 90), (6, 28, 50, 72, 94), (6, 26, 50, 74, 98),
+  (6, 30, 54, 78, 102), (6, 28, 54, 80, 106), (6, 32, 58, 84, 110),
 )
 
 #let _bits(value, count) = range(count - 1, -1, step: -1).map(i => calc.rem(calc.quo(value, calc.pow(2, i)), 2))
@@ -112,13 +119,13 @@
   let data = array(bytes(content))
   // smallest version that fits
   let version = none
-  for v in range(1, 14) {
+  for v in range(1, 26) {
     let info = _versions.at(v - 1)
     let capacity = info.at(1) * info.at(2) + info.at(3) * info.at(4)
     let overhead = if v < 10 { 12 } else { 20 }
     if overhead + 8 * data.len() <= 8 * capacity { version = v; break }
   }
-  assert(version != none, message: "qr: content longer than 331 bytes")
+  assert(version != none, message: "qr: content longer than 997 bytes")
   let info = _versions.at(version - 1)
   let capacity = info.at(1) * info.at(2) + info.at(3) * info.at(4)
 
@@ -243,10 +250,11 @@
   (modules: best, size: size)
 }
 
-/// QR Code for `content` as an image of the given `width`, with the four-module quiet zone.
-#let qr-code(content, width: 36mm, alt: "QR code") = {
+/// QR Code for `content` as an image of the given `width` including `quiet` modules of white border
+/// on each side (default: the four-module quiet zone; 0 = the symbol only).
+#let qr-code(content, width: 36mm, alt: "QR code", quiet: 4) = {
   let q = qr-matrix(content)
-  let full = q.size + 8
+  let full = q.size + 2 * quiet
   let path = ""
   for y in range(q.size) {
     let x = 0
@@ -254,7 +262,7 @@
       if q.modules.at(y * q.size + x) == 1 {
         let start = x
         while x < q.size and q.modules.at(y * q.size + x) == 1 { x += 1 }
-        path += "M" + str(start + 4) + " " + str(y + 4) + "h" + str(x - start) + "v1h-" + str(x - start) + "z"
+        path += "M" + str(start + quiet) + " " + str(y + quiet) + "h" + str(x - start) + "v1h-" + str(x - start) + "z"
       } else { x += 1 }
     }
   }

@@ -41,6 +41,7 @@
     "delivery_date": "Supply date",
     "payable_by": "Payable in full by",
     "pay_by_qr": "Pay with your banking app (SEPA QR code)",
+    "swiss_qr_alt": "Swiss QR Code in the payment part of the QR-bill",
     "retention_of_title": "Delivered goods remain our property until paid in full.",
     "business_owner": "Business owner",
     "vat_id": "VAT ID",

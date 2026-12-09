@@ -138,8 +138,55 @@ in the e-invoice file, and without the flag the output is unchanged.
 - **Amount and reference:** `totals.total` and the invoice number (the reference text). The currency
   must be EUR; the template stops with an error for any other currency or a missing IBAN.
 - **Encoder:** the QR code is generated inside the package, in plain Typst, as a single vector
-  image (versions 1-13, up to 331 bytes, which is the EPC limit). No Typst Universe package is needed.
-- **Not covered:** a structured creditor reference (RF/ISO 11649), purpose codes and the Swiss QR-bill.
+  image (versions 1-25, up to 997 bytes; the EPC limit is 331). No Typst Universe package is needed.
+- **Not covered:** a structured creditor reference (RF/ISO 11649) and purpose codes. For Switzerland see the QR-bill below.
+
+## Payment slip: Swiss QR-bill
+
+Add a `payment.swiss_qr` object and the invoice ends with the Swiss QR-bill: payment part with Swiss QR Code
+and receipt, 210 x 105 mm at the lower edge of the last page, with dashed separation lines and the scissors
+symbol. The payment footer moves above the slip on that page. Nothing changes in the e-invoice file, and
+without the object the output is unchanged.
+
+```json
+"payment": {
+  "bank_account": { "iban": "CH44 3199 9123 0008 8901 2", "account_holder": "Muster AG" },
+  "swiss_qr": { "reference": "21 00000 00003 13947 14300 09017", "message": "Payment of travel" }
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `reference` | QR reference (26 digits plus check digit; the check digit may be left out and is added) with a QR-IBAN and CHF, **or** ISO 11649 creditor reference (`RF…`) with an IBAN. Check digits are verified. Without it the reference type is `NON` and the invoice number becomes the message. |
+| `message` | Unstructured message ("Additional information"), up to 140 characters. |
+| `billing_information` | Coded billing information (for example Swico syntax, starts with `//`); together with `message` at most 140 characters. |
+
+- **Account and creditor:** IBAN from `payment.bank_account`, else `company.bank_account` (CH or LI, 21 characters,
+  check digits verified; QR-IBAN is recognised by its institution identification 30000-31999). Creditor name is the account
+  holder, else `company.name`; the address is the structured `company.address` and needs `postal_code`, `city` and `country_code`.
+- **Amount and currency:** `totals.total`, CHF or EUR. Combinations follow version 2.4 of the guidelines: QR reference
+  and QR-IBAN only with CHF; IBAN with `SCOR` or no reference for CHF and EUR. The template stops with an error naming
+  the rule for every other combination.
+- **Debtor ("Payable by"):** the recipient if it has a name (company, else name) and `postal_code`, `city` and `country_code`;
+  otherwise the slip prints the blank field for handwriting.
+- **Language:** the profile language if it is `de`, `fr`, `it` or `en`, otherwise English. The headings are the literals
+  of the guidelines (Annex C) in these languages; the alt text of the code follows the document locale.
+- **Paper:** A4 only (the slip is 210 mm wide); other papers stop with an error.
+- **Encoder and layout:** the same pure-Typst QR encoder as for the GiroCode, error correction level M, smallest version
+  for the payload (maximum 997 characters, 4-module quiet zone, scaled to 46 x 46 mm). The positions and font sizes follow the Style
+  Guide's "Precise dimensions" page; the font is the document's sans font (Helvetica first, which the guidelines permit).
+- **Verification:** the payload of generated slips was read back with an independent QR decoder (Apple Vision) for CHF with
+  QRR, EUR with SCOR, NON and a payload of about 560 characters; a scan with a real banking app is not part of the checks.
+- **Not covered:** alternative procedures (eBill and the like), "ultimate creditor" (reserved by SIX), a blank amount field,
+  the Romansh headings, and the exact SIX artwork of the Swiss cross: it is drawn as a 7 x 7 mm black square with a white cross
+  in the proportions of the Swiss flag because the logo file from the SIX download centre was not used. Compare it with the
+  official file before production use.
+
+Sources: SIX, [Swiss Implementation Guidelines for the QR-bill, version 2.4](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-en.pdf)
+(valid from 14 November 2026; payload chapter 4.2.2, layout chapter 3, QR code parameters chapter 6, check digit Annex B,
+glossary Annex C) and the [Style Guide QR-bill](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/style-guide-qr-bill-en.pdf)
+(dimensions), checked 2026-12-09. The Italian heading "Valuta" and the French "(nom/adresse)" follow Annex C of version 2.4;
+version 2.3 printed "Value date" and "(nom/address)" there, an obvious slip in that edition.
 
 ## Responsibilities and normalized contract
 
