@@ -3,7 +3,7 @@
 
 Run on demand, not in CI: it downloads the pinned validators from profiles/validators.json
 into .cache/test-tools/einvoice-validators/ (SHA-256 checked), writes both formats for a
-synthetic demo invoices (standard rate and the draft tax cases) with `typstgen e-invoice` and validates them with the KoSIT validator.
+synthetic demo invoices (standard rate and the draft tax cases) and the credit-note example with `typstgen e-invoice` and validates them with the KoSIT validator.
 XRechnung uses KoSIT's official configuration; Peppol uses a scenario assembled here from the
 UBL schema, the CEN rules and the Peppol 3.0.21 Schematron. A control file with its buyer
 reference removed must be rejected, so a pass cannot come from a validator that checks nothing.
@@ -72,7 +72,8 @@ if not xrechnung_config.exists():
 # Peppol: compile the .sch files with the ISO Schematron pipeline (the skeleton ships in the
 # Mustang jar, Saxon in the KoSIT jar), then add a scenario to a copy of the XRechnung configuration.
 peppol_config = VALIDATORS / ('peppol-' + pins['peppol_schematron']['version'])
-if not (peppol_config / 'scenarios-peppol.xml').exists():
+scenarios_file = peppol_config / 'scenarios-peppol.xml'
+if not scenarios_file.exists() or 'UBL CreditNote' not in scenarios_file.read_text():
     shutil.rmtree(peppol_config, ignore_errors=True)
     shutil.copytree(xrechnung_config, peppol_config)
     skeleton_root = VALIDATORS / 'schematron-skeleton'
@@ -89,9 +90,9 @@ if not (peppol_config / 'scenarios-peppol.xml').exists():
         saxon(source, skeleton / 'iso_dsdl_include.xsl', VALIDATORS / (stem + '.1.sch'))
         saxon(VALIDATORS / (stem + '.1.sch'), skeleton / 'iso_abstract_expand.xsl', VALIDATORS / (stem + '.2.sch'))
         saxon(VALIDATORS / (stem + '.2.sch'), skeleton / 'iso_svrl_for_xslt2.xsl', peppol_config / 'resources' / (stem + '.xsl'))
-    (peppol_config / 'scenarios-peppol.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
+    scenarios_file.write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <scenarios xmlns="http://www.xoev.de/de/validator/framework/1/scenarios" frameworkVersion="1.0.0">
-  <name>Peppol BIS Billing 3.0 (UBL Invoice), assembled by typst-business-templates</name>
+  <name>Peppol BIS Billing 3.0 (UBL Invoice and CreditNote), assembled by typst-business-templates</name>
   <author>typst-business-templates</author>
   <date>2026-10-30</date>
   <description><p>UBL 2.1 schema, CEN EN 16931 and Peppol BIS Billing 3.0.21 Schematron rules.</p></description>
@@ -104,6 +105,27 @@ if not (peppol_config / 'scenarios-peppol.xml').exists():
     <match>exists(/invoice:Invoice/cbc:CustomizationID[ . = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'])</match>
     <validateWithXmlSchema>
       <resource><name>XML Schema for UBL 2.1 Invoice</name><location>resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd</location></resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource><name>CEN EN 16931 (UBL)</name><location>resources/CEN-EN16931-UBL.xsl</location></resource>
+    </validateWithSchematron>
+    <validateWithSchematron>
+      <resource><name>Peppol BIS Billing 3.0.21 (UBL)</name><location>resources/PEPPOL-EN16931-UBL.xsl</location></resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource><name>Validation report</name><location>resources/default-report.xsl</location></resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+  <scenario>
+    <name>Peppol BIS Billing 3.0 (UBL CreditNote)</name>
+    <description><p>Validates UBL CreditNote 2.1 against the Peppol BIS Billing 3.0 rules</p></description>
+    <namespace prefix="cbc">urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2</namespace>
+    <namespace prefix="creditnote">urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>exists(/creditnote:CreditNote/cbc:CustomizationID[ . = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'])</match>
+    <validateWithXmlSchema>
+      <resource><name>XML Schema for UBL 2.1 CreditNote</name><location>resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd</location></resource>
     </validateWithXmlSchema>
     <validateWithSchematron>
       <resource><name>CEN EN 16931 (UBL)</name><location>resources/CEN-EN16931-UBL.xsl</location></resource>
@@ -136,6 +158,11 @@ for case, example in [('reverse-charge', 'de-eu-services'), ('intra-community', 
     view = json.loads(run([typstgen, 'validate-document', '--catalog', str(REPO / 'profiles/catalog.json'),
                            str(REPO / 'examples/invoice-profiles' / (example + '.json'))]).stdout)
     inputs.append((case, view['data'], view['company']))
+
+# The credit-note example (type code 381) with the company of the same example project.
+consultant = REPO / 'examples/it-consultant'
+inputs.append(('credit-note', json.loads((consultant / 'documents/credit-notes/2025/credit-note-001.json').read_text()),
+               json.loads((consultant / 'data/company.json').read_text())))
 
 targets = [('xrechnung-3.0', xrechnung_config, 'scenarios.xml'), ('peppol-bis-3.0', peppol_config, 'scenarios-peppol.xml')]
 report = {'kosit_validator': pins['kosit_validator'], 'xrechnung_configuration': pins['xrechnung_configuration'],

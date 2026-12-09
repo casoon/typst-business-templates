@@ -306,7 +306,7 @@ published 0.5.0 binary does not have them.
 5. Run the existing `check`/`preview` tools, inspect the PDF, then `compile`. For a hybrid invoice,
    use the same canonical data with the existing ZUGFeRD compile path and external validators.
 
-Install it with `cargo install typstgen --version 0.6.2 --locked`.
+Install it with `cargo install typstgen --version 0.6.5 --locked`.
 
 CLI equivalent, from `examples/invoice-profiles/`, with typstgen on PATH:
 
@@ -406,6 +406,25 @@ currency, invoice number and tax group count with the canonical values and, when
 given, validates the files with Mustang 2.26.0. Mustang applies the EN 16931 and XRechnung 3.0
 rules to the XRechnung file but, for Peppol, only the EN 16931 UBL rules.
 
+### Credit notes (type code 381)
+
+The `credit-note` JSON (`schema/credit-note.schema.json`) takes the same two paths with typstgen
+0.6.5 or later: `typstgen compile … --zugferd credit-note.json --company company.json` embeds a
+CII credit note (`TypeCode` 381) in the PDF/A-3, and `typstgen e-invoice` writes a UBL
+`CreditNote` (`CreditNoteTypeCode` 381, `CreditNoteLine`) for `xrechnung-3.0` or `peppol-bis-3.0`.
+A file with `metadata.credit_note_number` is a credit note; otherwise it is an invoice.
+
+- `metadata.invoice_reference` is written as the preceding invoice reference (BG-3, BT-25). It is
+  optional in the data; set it, so the credited invoice is machine-readable.
+- Amounts are written as given, positive in the example data; the type code makes the document a
+  credit. Peppol BIS also allows negative amounts in a credit note.
+- A due date or payment terms are not required. UBL has no header due date for a credit note, so
+  `payment.due_date` (if any) goes into `PaymentMeans` as BT-9.
+- The fields of the invoice formats apply: `company.electronic_address`,
+  `recipient.electronic_address`, `metadata.buyer_reference` or `order_reference` (the credit-note
+  schema lists the last two) and, for XRechnung, the seller contact and a payment method.
+- `prepare-invoice` and the catalog profiles (`validate-document`) handle invoices only.
+
 ### Official rule sets, on demand
 
 ```sh
@@ -414,14 +433,15 @@ python3 scripts/validate-einvoice.py --typstgen "$(command -v typstgen)"
 
 The script is not part of CI or `test.sh`. It downloads the pinned tools listed in
 `profiles/validators.json` into `.cache/test-tools/einvoice-validators/` (SHA-256 checked),
-writes both formats for the synthetic German demo invoice and validates them with the KoSIT
+writes both formats for the synthetic German demo invoices and the credit-note example and validates them with the KoSIT
 validator 1.6.3: XRechnung with KoSIT's official configuration 3.0.2 (2026-08-31), Peppol with a
 scenario assembled by the script from the UBL schema, the CEN rules and the Peppol BIS Billing
 3.0.21 Schematron (compiled locally with the ISO Schematron pipeline). A control copy without the
 buyer reference must be rejected, so a pass cannot come from a validator that checks nothing.
 Report and files land in `output/einvoice/`. Run it again after changing typstgen or a pin.
 
-Result on 2026-10-31 with typstgen 0.6.2: both files accepted, both controls rejected. This
-covers the German demo invoice (one standard-rated VAT group), not every tax case; the Peppol
-scenario is assembled here and is not an official Peppol validator distribution. Credit notes,
-sales-tax invoices and transmission are not covered.
+Result on 2026-12-09 with typstgen 0.6.5: all files accepted (the demo invoices and the credit-note
+example from `examples/it-consultant`, each in both formats), all controls rejected. The credit
+note is checked against the XRechnung 3.0.2 `CreditNote` scenario and a Peppol `CreditNote`
+scenario assembled here, which is not an official Peppol validator distribution. Sales-tax
+invoices, credit notes with other tax cases and transmission are not covered.

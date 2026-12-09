@@ -44,6 +44,16 @@ for project in it-consultant digitalagentur freelance-designer; do
   fi
 done
 
+# The credit note as ZUGFeRD (CII, type code 381).
+cd "$repo/examples/it-consultant"
+credit_note=documents/credit-notes/2025/credit-note-001
+if typstgen compile "$credit_note.typ" -o "$tmp/out.pdf" --zugferd "$credit_note.json" \
+  --company data/company.json --pdf-standard a-3b >/dev/null 2>"$tmp/err"; then
+  echo "ok   it-consultant/$credit_note.typ (ZUGFeRD)"
+else
+  fail "it-consultant/$credit_note.typ (ZUGFeRD)"
+fi
+
 cd "$repo/examples/handout"
 if typstgen compile aufgabenblatt.typ -o "$tmp/out.pdf" >/dev/null 2>"$tmp/err"; then
   echo "ok   handout/aufgabenblatt.typ"
