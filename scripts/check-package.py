@@ -202,6 +202,44 @@ Synthetic document content.
     check(qr_label in text(qr), "payment.epc_qr: QR caption missing")
     compile_source("epc-qr-no-iban", locale_import + '#pkg.invoice(data: json("invoice-qr-no-iban.json"), company: json("company-no-bank.json"))', error="payment.epc_qr: needs an IBAN")
 
+    # Optional Swiss QR-bill: opt-in via payment.swiss_qr, CHF invoice with a Swiss creditor.
+    chf = json.loads((examples / "documents/invoices/2025/invoice.json").read_text().replace("EUR", "CHF"))
+    swiss_company = json.loads((examples / "data/company.json").read_text())
+    swiss_company["address"].update(street="Musterstrasse", house_number="123", postal_code="8000", city="Seldwyla", country_code="CH")
+    swiss_company["bank_account"] = {"account_holder": "Max Muster & Söhne", "iban": "CH44 3199 9123 0008 8901 2"}
+    chf["recipient"]["address"]["country_code"] = "DE"
+    def swiss_case(name, swiss_qr, mutate=None, profile='currency: "CHF"', company_data=swiss_company, error=None, standard=None):
+        case = json.loads(json.dumps(chf))
+        case["payment"].pop("bank_account", None)
+        if swiss_qr is not None:
+            case["payment"]["swiss_qr"] = swiss_qr
+        if mutate:
+            mutate(case)
+        (root / f"{name}.json").write_text(json.dumps(case))
+        (root / f"{name}-company.json").write_text(json.dumps(company_data))
+        return compile_source(name, locale_import + f'#pkg.invoice(data: json("{name}.json"), company: json("{name}-company.json"), profile: ({profile}))', error=error, standard=standard)
+    swiss_plain = swiss_case("swiss-plain", None)
+    check("Empfangsschein" not in text(swiss_plain), "Default invoice must not contain the Swiss QR-bill")
+    swiss = swiss_case("swiss-qrr", {"reference": "21000000000313947143000901", "message": "Payment of travel"}, standard="a-3b")
+    for expected in ("Zahlteil", "Empfangsschein", "Annahmestelle", "CH44 3199 9123 0008 8901 2", "21 00000 00003 13947 14300 09017", "Payment of travel", "CHF", "47 481.00", "Kontoinhaber"):
+        check(expected in text(swiss), f"Swiss QR-bill: {expected!r} missing")
+    check(abs(float(swiss.pages[-1].mediabox.height) - 841.89) < 1, "Swiss QR-bill: expected an A4 page")
+    check("Payment part" in text(swiss_case("swiss-en", {}, lambda d: d["payment"].update(bank_account={"iban": "CH93 0076 2011 6238 5295 7"}), profile='language: "en", currency: "CHF"')), "Swiss QR-bill: English headings missing")
+    check("Section paiement" in text(swiss_case("swiss-fr", {"reference": "RF18 5390 0754 7034"}, lambda d: d["payment"].update(bank_account={"iban": "CH93 0076 2011 6238 5295 7"}), profile='language: "fr", currency: "CHF"')), "Swiss QR-bill: French headings and SCOR reference expected")
+    scor_account = lambda d: d["payment"].update(bank_account={"iban": "CH93 0076 2011 6238 5295 7"})
+    to_eur = lambda d: d.update(json.loads(json.dumps(d).replace("CHF", "EUR")))
+    check("RF18 5390 0754 7034" in text(swiss_case("swiss-scor", {"reference": "RF18539007547034"}, scor_account)), "Swiss QR-bill: SCOR reference missing")
+    check("EUR" in text(swiss_case("swiss-eur", {"reference": "RF18539007547034"}, lambda d: (scor_account(d), to_eur(d)), profile='currency: "EUR"')), "Swiss QR-bill: EUR slip missing")
+    swiss_case("swiss-eur-qrr", {"reference": "21000000000313947143000901"}, to_eur, profile='currency: "EUR"', error="for CHF only")
+    swiss_case("swiss-bad-check-digit", {"reference": "210000000003139471430009016"}, error="check digit of the QR reference is wrong")
+    swiss_case("swiss-qrr-needs-qr-iban", {"reference": "21000000000313947143000901"}, lambda d: d["payment"].update(bank_account={"iban": "CH93 0076 2011 6238 5295 7"}), error="needs a QR-IBAN")
+    swiss_case("swiss-qr-iban-needs-reference", {}, error="a QR-IBAN needs a QR reference")
+    swiss_case("swiss-bad-iban", {}, lambda d: d["payment"].update(bank_account={"iban": "CH93 0076 2011 6238 5295 8"}), error="valid 21-character IBAN")
+    swiss_case("swiss-letter", {"reference": "21000000000313947143000901"}, profile='currency: "CHF", paper: "us-letter"', error="needs profile.paper a4")
+    swiss_case("swiss-usd", {"reference": "21000000000313947143000901"}, lambda d: d.update(json.loads(json.dumps(d).replace("CHF", "USD"))), profile='currency: "USD"', error="only CHF and EUR")
+    no_country = json.loads(json.dumps(swiss_company)); del no_country["address"]["country_code"]
+    swiss_case("swiss-no-country", {"reference": "21000000000313947143000901"}, company_data=no_country, error="the creditor")
+
 # The English and German catalogue pages are mirrors: each pair must show the same examples.
 import re
 for english, german in (("documents", "dokumente"), ("accounting", "buchhaltung"), ("handouts-and-diagrams", "handouts-und-diagramme"), ("index", "index")):

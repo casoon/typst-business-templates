@@ -8,6 +8,7 @@
 #import "../common/din5008-address.typ": din5008-address-block
 #import "../common/accounting-header.typ": accounting-header
 #import "../common/epc-qr.typ": epc-block
+#import "../common/swiss-qr.typ": swiss-data, swiss-block
 #import "../common/totals-summary.typ": vat-exemption-note, check-totals
 
 /// Renders the document. `data` is described by schema/invoice.schema.json,
@@ -26,9 +27,14 @@
 #set document(..document-metadata(company, data.metadata.at("invoice_number", default: none), data.metadata.at("invoice_date", default: none)))
 #let show-footer = if "metadata" in data and "show_footer" in data.metadata { data.metadata.show_footer } else { true }
 
+#let page-margin = (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt)
+#let swiss = swiss-data(data, company, choice.currency, if choice.language in ("de", "fr", "it", "en") { choice.language } else { "en" })
+#assert(swiss == none or choice.paper == "a4", message: "payment.swiss_qr: the QR-bill (210 x 105 mm) needs profile.paper a4")
+#let page-footer = if show-footer { accounting-footer(company: company, locale: texts, tax-model: data.at("tax_model", default: "vat"), format-locale: choice.format_locale) }
+
 #set page(
   paper: choice.paper,
-  margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
+  margin: page-margin,
 
   header: context {
     if counter(page).get().first() > 1 [
@@ -36,7 +42,8 @@
       #grid(columns: (1fr, auto), [#data.metadata.invoice_number], [#texts.common.page #counter(page).display("1 / 1", both: true)])
     ]
   },
-  footer: if show-footer { accounting-footer(company: company, locale: texts, tax-model: data.at("tax_model", default: "vat"), format-locale: choice.format_locale) }
+  // With a QR-bill the last page shows the footer above the payment part instead (swiss-block).
+  footer: if swiss == none { page-footer } else { context if counter(page).get().first() < counter(page).final().first() { page-footer } }
 )
 
 #set text(
@@ -235,4 +242,6 @@
     #company.name
   ]
 ]
+
+#swiss-block(swiss, texts.invoice.swiss_qr_alt, footer: page-footer, margin: page-margin)
 ]

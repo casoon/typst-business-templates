@@ -41,6 +41,7 @@
     "delivery_date": "Date de prestation",
     "payable_by": "Paiement intégral avant le",
     "pay_by_qr": "Payer avec l'application bancaire (code QR SEPA)",
+    "swiss_qr_alt": "Swiss QR Code de la section paiement de la QR-facture",
     "retention_of_title": "Les biens livrés restent notre propriété jusqu’au paiement intégral.",
     "business_owner": "Dirigeant",
     "vat_id": "N° TVA",

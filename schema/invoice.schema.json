@@ -320,6 +320,27 @@
           "default": false,
           "description": "Print a SEPA credit transfer QR code (EPC069-12, \"GiroCode\") under the payment text. Needs EUR, an IBAN in payment.bank_account or company.bank_account, and uses totals.total and the invoice number as reference. Rendered by the template; not part of the e-invoice."
         },
+        "swiss_qr": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Print the Swiss QR-bill (payment part with Swiss QR Code and receipt, 210 x 105 mm) at the bottom of the last page; present = enabled. Needs profile.paper a4, CHF or EUR, a CH/LI IBAN in payment.bank_account or company.bank_account and a structured company.address with country_code; uses totals.total and, if complete (name, postal_code, city, country_code), recipient as debtor. The slip language follows the profile language if it is de, fr, it or en (else en). Rendered by the template; not part of the e-invoice.",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "QR reference (26 digits plus check digit; the check digit may be omitted; needs a QR-IBAN and CHF) or ISO 11649 creditor reference (RF..., needs an IBAN). Without it the reference type is NON and the invoice number is printed as message."
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 140,
+              "description": "Unstructured message printed under \"Additional information\". Default: the invoice number if there is no reference."
+            },
+            "billing_information": {
+              "type": "string",
+              "maxLength": 140,
+              "description": "Coded billing information (e.g. Swico syntax, starts with //); together with message at most 140 characters."
+            }
+          }
+        },
         "method_code": {
           "type": "string",
           "description": "Payment means code reserved for future adapters; not emitted by legacy CII."
