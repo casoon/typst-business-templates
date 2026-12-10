@@ -1761,6 +1761,321 @@
           "checked_on": "2026-12-10"
         }
       ]
+    },
+    {
+      "id": "nl-invoice-base",
+      "version": "1",
+      "extends": {
+        "id": "invoice-core",
+        "version": "1"
+      },
+      "status": "abstract",
+      "country": "NL",
+      "effective_from": "2026-01-01",
+      "effective_until": "2026-12-31",
+      "languages": [
+        "nl",
+        "en"
+      ],
+      "format_locales": [
+        "nl-NL",
+        "en-GB"
+      ],
+      "required": [
+        "facts.buyer_type",
+        "facts.place_of_supply",
+        "facts.supply_kind",
+        "facts.evidence_refs",
+        "company.vat_id"
+      ],
+      "rules": [
+        {
+          "id": "NL-SELLER",
+          "path": "company.address.country_code",
+          "op": "equals",
+          "value": "NL"
+        },
+        {
+          "id": "NL-BUYER",
+          "path": "data.recipient.address.country_code",
+          "op": "equals",
+          "value": "NL"
+        },
+        {
+          "id": "NL-B2B",
+          "path": "facts.buyer_type",
+          "op": "equals",
+          "value": "business"
+        },
+        {
+          "id": "NL-PLACE",
+          "path": "facts.place_of_supply",
+          "op": "equals",
+          "value": "NL"
+        },
+        {
+          "id": "NL-SUPPLY",
+          "path": "facts.supply_kind",
+          "op": "one_of",
+          "values": [
+            "goods",
+            "services"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/factuureisen/factuureisen",
+          "checked_on": "2026-12-10"
+        }
+      ],
+      "business_case": "domestic-b2b"
+    },
+    {
+      "id": "nl-standard",
+      "version": "1-draft",
+      "extends": {
+        "id": "nl-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-standard",
+      "scope": "Domestic B2B at 21% (Standard) or 9% (Reduced) with the invoice particulars of the Belastingdienst page on invoice requirements; no simplified invoice up to EUR 100, no 0% rate, special schemes, advance invoices or collective invoices; PDF preview only. Rate applicability is a caller-confirmed fact; the KVK number (required when registered) is not checked.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.rate_applicability_confirmed"
+      ],
+      "rules": [
+        {
+          "id": "NL-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "nl-standard"
+        },
+        {
+          "id": "NL-RATE-APPLICABILITY",
+          "path": "facts.rate_applicability_confirmed",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "NL-RATES",
+          "path": "data.items.*.vat_rate",
+          "op": "mapping",
+          "key": "code",
+          "value_key": "percentage",
+          "mapping": {
+            "Standard": [
+              "21"
+            ],
+            "Reduced": [
+              "9"
+            ]
+          }
+        },
+        {
+          "id": "NL-NO-EXEMPTION",
+          "path": "company.default_terms.vat_exempt",
+          "op": "one_of",
+          "values": [
+            false,
+            null
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_diensten_21_btw",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/goederen_met_9_btw",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/diensten_9_btw/diensten_met_9_btw",
+          "checked_on": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "nl-small-business",
+      "version": "1-draft",
+      "extends": {
+        "id": "nl-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-small-business",
+      "scope": "Domestic B2B supply by an entrepreneur taking part in the kleineondernemersregeling (KOR): no VAT on the invoice and a statement that the KOR is used; the caller confirms participation and the turnover limit of EUR 20,000; no inference from invoice turnover; PDF preview only.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.kor_participation_confirmed",
+        "facts.regime_valid_from",
+        "facts.regime_valid_until",
+        "company.default_terms.vat_note",
+        "data.items.*.vat_rate.exemption_reason"
+      ],
+      "rules": [
+        {
+          "id": "NL-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "nl-small-business"
+        },
+        {
+          "id": "NL-KOR-PARTICIPATION",
+          "path": "facts.kor_participation_confirmed",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "NL-KOR-PERIOD",
+          "path": "data.metadata.delivery_date",
+          "op": "within",
+          "start_path": "facts.regime_valid_from",
+          "end_path": "facts.regime_valid_until"
+        },
+        {
+          "id": "NL-KOR-NOTE",
+          "path": "company.default_terms.vat_note",
+          "op": "contains",
+          "value": "kleineondernemersregeling"
+        },
+        {
+          "id": "NL-KOR-REGIME",
+          "path": "company.default_terms.vat_exempt",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "NL-KOR-CATEGORY",
+          "path": "data.items.*.vat_rate.code",
+          "op": "one_of",
+          "values": [
+            "SmallBusiness",
+            "Kleinunternehmer"
+          ]
+        },
+        {
+          "id": "NL-KOR-RATE",
+          "path": "data.items.*.vat_rate.percentage",
+          "op": "equals",
+          "value": "0"
+        },
+        {
+          "id": "NL-KOR-REASON",
+          "path": "data.items.*.vat_rate.exemption_reason",
+          "op": "contains",
+          "value": "kleineondernemersregeling"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/u_maakt_gebruik_van_de_kleineondernemersregeling",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/kleineondernemersregeling/kleineondernemersregeling",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/kleineondernemersregeling/wat-betekent-meedoen-met-de-kleineondernemersregeling/wat-betekent-meedoen-met-de-kleineondernemersregeling",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/kor-voorwaarden",
+          "checked_on": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "nl-domestic-reverse-charge",
+      "version": "1-draft",
+      "extends": {
+        "id": "nl-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-reverse-charge",
+      "scope": "Domestic supply by a Dutch supplier to a Dutch business customer to whom the VAT is shifted (verleggingsregeling): no VAT, the text 'btw verlegd' and the customer's VAT number on the invoice. The caller names the category from the Belastingdienst list (construction and personnel, waste, electronics, immovable property, enforced sales, certificates, gold, emission rights, telecom) and confirms the recipient's status; whether the scheme applies is not assessed; the consideration per VAT rate that the Belastingdienst asks for is not shown; PDF preview only.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.verlegging_basis",
+        "facts.recipient_status_confirmed",
+        "data.recipient.vat_id",
+        "data.items.*.vat_rate.exemption_reason"
+      ],
+      "rules": [
+        {
+          "id": "NL-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "nl-domestic-reverse-charge"
+        },
+        {
+          "id": "NL-RC-BASIS",
+          "path": "facts.verlegging_basis",
+          "op": "one_of",
+          "values": [
+            "subcontracting-personnel",
+            "waste",
+            "electronics",
+            "immovable-property",
+            "enforced-sale",
+            "certificates",
+            "gold",
+            "emission-rights",
+            "telecom"
+          ]
+        },
+        {
+          "id": "NL-RC-RECIPIENT",
+          "path": "facts.recipient_status_confirmed",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "NL-RC-CATEGORY",
+          "path": "data.items.*.vat_rate.code",
+          "op": "one_of",
+          "values": [
+            "ReverseCharge"
+          ]
+        },
+        {
+          "id": "NL-RC-RATE",
+          "path": "data.items.*.vat_rate.percentage",
+          "op": "equals",
+          "value": "0"
+        },
+        {
+          "id": "NL-RC-NOTE",
+          "path": "data.items.*.vat_rate.exemption_reason",
+          "op": "contains",
+          "value": "btw verlegd"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/hoe_werkt_btw_verleggen",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/wanneer_btw_verleggen",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/u_maakt_gebruik_van_de_verleggingsregeling",
+          "checked_on": "2026-12-10"
+        }
+      ]
     }
   ],
   "output_adapters": [

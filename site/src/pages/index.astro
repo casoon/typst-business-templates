@@ -87,6 +87,15 @@ const caseLabels: Record<string, { title: string; basis: string }> = {
     title: 'Austria: domestic reverse charge',
     basis: '§ 19 Abs. 1a ff. UStG 1994',
   },
+  'nl-standard': { title: 'Netherlands: domestic sale, 21 % / 9 %', basis: 'Belastingdienst invoice rules' },
+  'nl-small-business': {
+    title: 'Netherlands: small-business scheme (KOR)',
+    basis: 'Belastingdienst KOR rules',
+  },
+  'nl-domestic-reverse-charge': {
+    title: 'Netherlands: domestic reverse charge',
+    basis: 'Belastingdienst verleggingsregeling',
+  },
   'fr-domestic-standard': {
     title: 'France: domestic sale between businesses',
     basis: 'French VAT rules',
@@ -385,7 +394,7 @@ const alternates = [
     id="invoice-cases"
     size="sub"
     title="Regions, languages and tax-case profiles"
-    lead="Configurable for European, US and international invoicing (seven languages, A4 or US Letter, VAT and US sales-tax components) and MIT-licensed to adapt to any country. Ready-made national profiles currently cover Germany and drafts for Austria and France; other countries use your own `invoice-config.json`."
+    lead="Configurable for European, US and international invoicing (seven languages, A4 or US Letter, VAT and US sales-tax components) and MIT-licensed to adapt to any country. Ready-made national profiles currently cover Germany and drafts for Austria, the Netherlands and France; other countries use your own `invoice-config.json`."
     links={[
       { label: 'Invoice configuration (any country)', href: url('docs/guides/invoice-configuration/') },
       { label: 'Prerequisites for each profile', href: url('docs/guides/invoice-profiles/') },

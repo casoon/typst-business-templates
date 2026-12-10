@@ -25,6 +25,9 @@ them checked before you issue real invoices.
 | `at-standard@1-draft` | draft, explicit opt-in | Domestic AT B2B at 20 % or 10 %/13 %, confirmed rate applicability, seller UID | PDF preview |
 | `at-small-business@1-draft` | draft, explicit opt-in | Domestic AT B2B by a Kleinunternehmer (§ 6 Abs. 1 Z 27 UStG 1994), confirmed eligibility interval and no waiver | PDF preview |
 | `at-domestic-reverse-charge@1-draft` | draft, explicit opt-in | Domestic AT supply where the recipient owes the tax (§ 19 Abs. 1a, 1b, 1d, 1e UStG 1994): category AE | PDF preview |
+| `nl-standard@1-draft` | draft, explicit opt-in | Domestic NL B2B at 21 % or 9 %, confirmed rate applicability, seller VAT number | PDF preview |
+| `nl-small-business@1-draft` | draft, explicit opt-in | Domestic NL B2B by an entrepreneur in the kleineondernemersregeling (KOR), confirmed participation | PDF preview |
+| `nl-domestic-reverse-charge@1-draft` | draft, explicit opt-in | Domestic NL supply with VAT shifted to the business customer (verleggingsregeling): category AE | PDF preview |
 | `de-eu-services-b2b@1` | released | German supplier, other service to a business customer in another EU member state (general place-of-supply rule, § 3a Abs. 2 UStG), tax owed by the recipient: category AE at 0%, bounded prerequisites below | PDF preview |
 | `de-eu-goods-b2b@1` | released | German supplier, goods to a business customer registered for VAT in another EU member state (tax-exempt intra-Community supply, § 4 Nr. 1 Buchst. b, § 6a UStG): category K at 0% | PDF preview |
 | `de-third-country-export@1` | released | German supplier, goods exported to a third country by the supplier or a foreign buyer (§ 4 Nr. 1 Buchst. a, § 6 UStG): category G at 0% | PDF preview |
@@ -167,6 +170,53 @@ are not checked. Sources, [§ 10](https://www.ris.bka.gv.at/GeltendeFassung.wxe?
 [§ 6](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6)
 and [§ 19 UStG 1994](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=19)
 (RIS, version of 2026-12-10), checked 2026-12-10. These are bounded previews, not tax advice.
+
+## Netherlands: domestic drafts
+
+Three drafts for a Dutch seller invoicing a Dutch business customer, opt-in with `allow_draft`, language
+`nl` or `en`, format locale `nl-NL` or `en-GB`. They share `nl-invoice-base`: seller and buyer country
+`NL`, business customer, place of supply `NL`, supply goods or services, evidence references and the
+seller's VAT number (`btw-identificatienummer`, "NL" plus number). The primary sources are the pages of
+the Belastingdienst (the Dutch tax administration) listed in the catalog; the statute text on
+wetten.overheid.nl sits behind a bot challenge and was not retrieved, so the Wet op de omzetbelasting 1968
+is not cited article by article. The pages state the current rule without validity dates; the review
+window 2026-01-01 through 2026-12-31 is a package window as for the DE profiles. Preview only, and
+draft because no tax adviser has reviewed them.
+
+- **`nl-standard`:** `Standard` at 21 % (all goods and services that are not exempt and not at 9 % or 0 %)
+  and `Reduced` at 9 % (the goods and services listed on the Belastingdienst pages). Which rate applies is a
+  caller-confirmed fact (`rate_applicability_confirmed`), not looked up. The invoice particulars of the
+  Belastingdienst page "Aan welke eisen moeten facturen voldoen" are: full names and addresses, VAT number,
+  KVK number if registered, date, consecutive number, kind and quantity of goods or services, supply date
+  (or prepayment date), amount excluding VAT per rate with unit price, rate and VAT amount.
+- **`nl-small-business`:** the entrepreneur takes part in the KOR (turnover of at most EUR 20,000 in the
+  calendar year and in the year before, established in the Netherlands). The caller confirms participation
+  (`kor_participation_confirmed`) and the interval (`regime_valid_from`/`regime_valid_until`); turnover is not
+  inferred. No VAT on the invoice (`SmallBusiness` at 0 %) and a statement that the KOR is used: the note
+  must contain "kleineondernemersregeling", for example "Kleine ondernemer: vrijgesteld van btw, gebruik van
+  de kleineondernemersregeling." The Belastingdienst does not prescribe the sentence beyond the mention.
+- **`nl-domestic-reverse-charge`:** `facts.verlegging_basis` names the category from the Belastingdienst list
+  "Wanneer btw verleggen?" (`subcontracting-personnel`, `waste`, `electronics`, `immovable-property`,
+  `enforced-sale`, `certificates`, `gold`, `emission-rights`, `telecom`); cross-border cases are excluded.
+  `recipient_status_confirmed` covers the customer's status. Lines use `ReverseCharge` at 0 %, no VAT, the
+  text "btw verlegd" (lowercase as on the Belastingdienst page) and the customer's VAT number, which is
+  required.
+
+Open and not checked: the simplified invoice up to EUR 100 including VAT, the adapted rules for the other
+situations on the Belastingdienst page "Aangepaste regels voor facturen" (advance invoices, collective
+invoices, margin schemes, retail and others), the KVK number, which is required only for registered
+entrepreneurs, and the consideration per VAT rate that the Belastingdienst asks for on a reverse-charge
+invoice (the 0 % line shows the net amount only). Whether the scheme applies is the caller's decision.
+Sources, retrieved 2026-12-10:
+[invoice requirements](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/factuureisen),
+[21 % rate](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_diensten_21_btw),
+[9 % goods](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/goederen_9_btw/goederen_met_9_btw),
+[9 % services](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/diensten_9_btw/diensten_met_9_btw),
+[KOR invoices](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/u_maakt_gebruik_van_de_kleineondernemersregeling),
+[KOR conditions](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/kor-voorwaarden),
+[how VAT shifting works](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/hoe_werkt_btw_verleggen),
+[when to shift](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/wanneer_btw_verleggen).
+These are bounded previews, not tax advice.
 
 ## Payment QR code: SEPA (GiroCode)
 
