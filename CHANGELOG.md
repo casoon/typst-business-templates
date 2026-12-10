@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
 ### Added
 
 - **Pages:** a [Playground](https://casoon.github.io/typst-business-templates/demo/) renders the invoice template in the browser with the Wasm build of typstgen: edit company, line items, language, paper size, currency and tax rates (or the invoice JSON) and the PDF updates live. Nothing is uploaded; the engine loads once (about 16 MB).
@@ -21,7 +23,6 @@ is archived separately.
 - **Tooling:** the pinned typstgen is 0.6.5.
 - **Accounting:** invoice, offer, order confirmation, delivery note, credit note, reminder, quotation request, time sheet and letter take their font from `branding.font_preset` in `company.json`; without a preset they stay in Helvetica, byte for byte. The Swiss QR-bill stays in Helvetica. Details: [Branding](https://casoon.github.io/typst-business-templates/docs/guides/branding/#colours-and-fonts).
 - **Pages:** the project site uses the current shared theme (0.23.2).
-
 
 ## [0.6.0] - 2026-12-04
 

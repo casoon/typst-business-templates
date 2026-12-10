@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.6.0": order-confirmation
+#import "@local/business-templates:0.7.0": order-confirmation
 
 #order-confirmation(
   data: json("order-confirmation-001.json"),
