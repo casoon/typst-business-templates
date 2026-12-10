@@ -78,6 +78,15 @@ const caseLabels: Record<string, { title: string; basis: string }> = {
     title: 'Kleinunternehmer mit Verkauf in anderem EU-Staat',
     basis: '§ 19a UStG',
   },
+  'at-standard': { title: 'Österreich: Inlandsumsatz, 20 % / 13 % / 10 %', basis: '§ 10, § 11 UStG 1994' },
+  'at-small-business': {
+    title: 'Österreich: Kleinunternehmer',
+    basis: '§ 6 Abs. 1 Z 27 UStG 1994',
+  },
+  'at-domestic-reverse-charge': {
+    title: 'Österreich: Inlandsumsatz mit Steuerschuld des Empfängers',
+    basis: '§ 19 Abs. 1a ff. UStG 1994',
+  },
   'fr-domestic-standard': {
     title: 'Frankreich: Inlandsgeschäft zwischen Unternehmen',
     basis: 'Franz. USt-Regeln',
@@ -384,7 +393,7 @@ const alternates = [
     id="invoice-cases"
     size="sub"
     title="Regionen, Sprachen und Steuerfall-Profile"
-    lead="Konfigurierbar für Europa, die USA und den internationalen Einsatz (sieben Sprachen, A4 oder US Letter, USt. und US Sales Tax) und unter MIT-Lizenz für jedes Land anpassbar. Fertige Profile gibt es derzeit für Deutschland sowie als Entwurf für Frankreich; andere Länder nutzen deine eigene `invoice-config.json`."
+    lead="Konfigurierbar für Europa, die USA und den internationalen Einsatz (sieben Sprachen, A4 oder US Letter, USt. und US Sales Tax) und unter MIT-Lizenz für jedes Land anpassbar. Fertige Profile gibt es derzeit für Deutschland sowie als Entwürfe für Österreich und Frankreich; andere Länder nutzen deine eigene `invoice-config.json`."
     links={[
       { label: 'Rechnungskonfiguration (beliebiges Land, EN)', href: url('docs/guides/invoice-configuration/') },
       { label: 'Voraussetzungen je Profil (EN)', href: url('docs/guides/invoice-profiles/') },
