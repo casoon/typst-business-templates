@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-10
+
 ### Added
 
 - **Invoices:** Opt-in draft profile `ch-standard` for Swiss domestic B2B invoices in CHF (8.1 %, 2.6 %, 3.8 %; UID with MWST suffix; effective or Saldosteuersatz settlement as a recorded fact), with example and checks. Sources are the ESTV pages retrieved 2026-12-10; not reviewed by a tax adviser, PDF preview only. Details: [Switzerland](https://casoon.github.io/typst-business-templates/docs/guides/invoice-profiles/#switzerland-domestic-draft).
