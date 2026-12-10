@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.0": dossier, dossier-cover, dossier-letter, dossier-audit, dossier-scope
+#import "@local/business-templates:0.7.1": dossier, dossier-cover, dossier-letter, dossier-audit, dossier-scope
 #let company = (
   name: "Example Studio",
   business_owner: "Alex Beispiel",
