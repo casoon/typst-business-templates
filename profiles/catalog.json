@@ -2076,6 +2076,171 @@
           "checked_on": "2026-12-10"
         }
       ]
+    },
+    {
+      "id": "ch-invoice-base",
+      "version": "1",
+      "extends": {
+        "id": "invoice-core",
+        "version": "1"
+      },
+      "status": "abstract",
+      "country": "CH",
+      "effective_from": "2024-01-01",
+      "effective_until": "2026-12-31",
+      "languages": [
+        "de",
+        "en"
+      ],
+      "currencies": [
+        "CHF"
+      ],
+      "replace_rules": [
+        "CURRENCY-EUR"
+      ],
+      "required": [
+        "facts.buyer_type",
+        "facts.place_of_supply",
+        "facts.supply_kind",
+        "facts.evidence_refs",
+        "company.vat_id"
+      ],
+      "rules": [
+        {
+          "id": "CURRENCY-EUR",
+          "path": "data.totals.total.currency",
+          "op": "equals",
+          "value": "CHF"
+        },
+        {
+          "id": "CH-SELLER",
+          "path": "company.address.country_code",
+          "op": "equals",
+          "value": "CH"
+        },
+        {
+          "id": "CH-BUYER",
+          "path": "data.recipient.address.country_code",
+          "op": "equals",
+          "value": "CH"
+        },
+        {
+          "id": "CH-B2B",
+          "path": "facts.buyer_type",
+          "op": "equals",
+          "value": "business"
+        },
+        {
+          "id": "CH-PLACE",
+          "path": "facts.place_of_supply",
+          "op": "equals",
+          "value": "CH"
+        },
+        {
+          "id": "CH-SUPPLY",
+          "path": "facts.supply_kind",
+          "op": "one_of",
+          "values": [
+            "goods",
+            "services"
+          ]
+        },
+        {
+          "id": "CH-UID",
+          "path": "company.vat_id",
+          "op": "contains",
+          "value": "CHE-"
+        },
+        {
+          "id": "CH-UID-SUFFIX",
+          "path": "company.vat_id",
+          "op": "contains",
+          "value": "MWST"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.gate.estv.admin.ch/mwst-webpublikationen/public/pages/displayDocs/cipherPrinterFriendly.xhtml?publicationId=1002536&language=de&componentId=1002626",
+          "checked_on": "2026-12-10"
+        }
+      ],
+      "business_case": "domestic-b2b"
+    },
+    {
+      "id": "ch-standard",
+      "version": "1-draft",
+      "extends": {
+        "id": "ch-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-standard",
+      "scope": "Domestic B2B in CHF at the normal rate 8.1% (Standard) or the reduced rates 2.6% and 3.8% (accommodation) (Reduced), with the invoice particulars of MWST-Info 16 section 2.2 (Art. 26 MWSTG) and the seller's UID with the MWST suffix, German or English invoice text; effective or Saldosteuersatz settlement method as a caller-confirmed fact (the invoice always shows the statutory rate); no foreign services (Bezugsteuer), exemptions, French or Italian invoices (TVA, IVA), Swiss number formatting; PDF preview only. Rate applicability is a caller-confirmed fact.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.rate_applicability_confirmed",
+        "facts.settlement_method"
+      ],
+      "rules": [
+        {
+          "id": "CH-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "ch-standard"
+        },
+        {
+          "id": "CH-RATE-APPLICABILITY",
+          "path": "facts.rate_applicability_confirmed",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "CH-SETTLEMENT",
+          "path": "facts.settlement_method",
+          "op": "one_of",
+          "values": [
+            "effective",
+            "saldo"
+          ]
+        },
+        {
+          "id": "CH-RATES",
+          "path": "data.items.*.vat_rate",
+          "op": "mapping",
+          "key": "code",
+          "value_key": "percentage",
+          "mapping": {
+            "Standard": [
+              "8.1"
+            ],
+            "Reduced": [
+              "2.6",
+              "3.8"
+            ]
+          }
+        },
+        {
+          "id": "CH-NO-EXEMPTION",
+          "path": "company.default_terms.vat_exempt",
+          "op": "one_of",
+          "values": [
+            false,
+            null
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.estv.admin.ch/estv/de/home/mehrwertsteuer/mwst-steuersaetze.html",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.estv.admin.ch/dam/estv/de/dokumente/estv/steuersystem/dossier-steuerinformationen/d/d-grundsaetze-der-mehrwertsteuer.pdf.download.pdf/d-grundsaetze-der-mehrwertsteuer.pdf",
+          "checked_on": "2026-12-10"
+        }
+      ]
     }
   ],
   "output_adapters": [

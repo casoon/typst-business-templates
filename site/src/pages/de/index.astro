@@ -96,6 +96,10 @@ const caseLabels: Record<string, { title: string; basis: string }> = {
     title: 'Niederlande: Inlandsumsatz mit Steuerschuld des Empfängers',
     basis: 'Verleggingsregeling der Belastingdienst',
   },
+  'ch-standard': {
+    title: 'Schweiz: Inlandsumsatz, 8,1 % / 2,6 % / 3,8 %, CHF',
+    basis: 'Art. 26 MWSTG, ESTV MWST-Info 16',
+  },
   'fr-domestic-standard': {
     title: 'Frankreich: Inlandsgeschäft zwischen Unternehmen',
     basis: 'Franz. USt-Regeln',
@@ -402,7 +406,7 @@ const alternates = [
     id="invoice-cases"
     size="sub"
     title="Regionen, Sprachen und Steuerfall-Profile"
-    lead="Konfigurierbar für Europa, die USA und den internationalen Einsatz (sieben Sprachen, A4 oder US Letter, USt. und US Sales Tax) und unter MIT-Lizenz für jedes Land anpassbar. Fertige Profile gibt es derzeit für Deutschland sowie als Entwürfe für Österreich, die Niederlande und Frankreich; andere Länder nutzen deine eigene `invoice-config.json`."
+    lead="Konfigurierbar für Europa, die USA und den internationalen Einsatz (sieben Sprachen, A4 oder US Letter, USt. und US Sales Tax) und unter MIT-Lizenz für jedes Land anpassbar. Fertige Profile gibt es derzeit für Deutschland sowie als Entwürfe für Österreich, die Niederlande, die Schweiz und Frankreich; andere Länder nutzen deine eigene `invoice-config.json`."
     links={[
       { label: 'Rechnungskonfiguration (beliebiges Land, EN)', href: url('docs/guides/invoice-configuration/') },
       { label: 'Voraussetzungen je Profil (EN)', href: url('docs/guides/invoice-profiles/') },

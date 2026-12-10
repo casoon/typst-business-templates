@@ -28,6 +28,7 @@ them checked before you issue real invoices.
 | `nl-standard@1-draft` | draft, explicit opt-in | Domestic NL B2B at 21 % or 9 %, confirmed rate applicability, seller VAT number | PDF preview |
 | `nl-small-business@1-draft` | draft, explicit opt-in | Domestic NL B2B by an entrepreneur in the kleineondernemersregeling (KOR), confirmed participation | PDF preview |
 | `nl-domestic-reverse-charge@1-draft` | draft, explicit opt-in | Domestic NL supply with VAT shifted to the business customer (verleggingsregeling): category AE | PDF preview |
+| `ch-standard@1-draft` | draft, explicit opt-in | Domestic CH B2B in CHF at 8.1 %, 2.6 % or 3.8 %, UID with MWST suffix, German or English text | PDF preview |
 | `de-eu-services-b2b@1` | released | German supplier, other service to a business customer in another EU member state (general place-of-supply rule, § 3a Abs. 2 UStG), tax owed by the recipient: category AE at 0%, bounded prerequisites below | PDF preview |
 | `de-eu-goods-b2b@1` | released | German supplier, goods to a business customer registered for VAT in another EU member state (tax-exempt intra-Community supply, § 4 Nr. 1 Buchst. b, § 6a UStG): category K at 0% | PDF preview |
 | `de-third-country-export@1` | released | German supplier, goods exported to a third country by the supplier or a foreign buyer (§ 4 Nr. 1 Buchst. a, § 6 UStG): category G at 0% | PDF preview |
@@ -217,6 +218,42 @@ Sources, retrieved 2026-12-10:
 [how VAT shifting works](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/hoe_werkt_btw_verleggen),
 [when to shift](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/wanneer_btw_verleggen).
 These are bounded previews, not tax advice.
+
+## Switzerland: domestic draft
+
+`ch-standard` is an opt-in draft (`allow_draft`) for a Swiss seller invoicing a Swiss business customer in
+CHF, in German or English, with the format locales `de-DE` or `en-GB` (Swiss number formatting such as
+1'234.50 is not provided; the rate label prints "8.1%"). Preview only; draft because no tax adviser has
+reviewed it. It runs on `ch-invoice-base`, which replaces the inherited EUR rule by a CHF rule and requires
+seller and buyer country `CH`, business customer, place of supply `CH`, goods or services and evidence references.
+
+- **Rates:** `Standard` at 8.1 % and `Reduced` at 2.6 % or 3.8 %. The ESTV page on Swiss VAT rates (updated
+  November 2026) names 8.1 % as the normal rate, 2.6 % as the reduced rate and 3.8 % as the special rate for
+  accommodation, all valid since 2024-01-01. The package has no separate code for 3.8 %, so it is a `Reduced`
+  line; which rate applies is a caller-confirmed fact (`rate_applicability_confirmed`), not looked up.
+- **Particulars (Art. 26 MWSTG):** the ESTV MWST-Info 16, section 2.2, lists name and place of both parties,
+  kind and scope of the service, the seller's MWST number, the supply date if it differs from the invoice date,
+  the consideration, and the rate and tax amount (the rate suffices if the price includes the tax). The
+  ESTV words this as "sollten in der Regel" for taxable recipients; the profile requires the seller's number.
+- **UID with MWST suffix:** the ESTV example shows "CHE-123.456.789 MWST". The profile requires `company.vat_id`
+  to contain "CHE-" and "MWST". The French and Italian suffixes (TVA, IVA) were not retrieved from a source, so
+  French and Italian invoices are not part of the profile.
+- **Saldosteuersatz (optional):** `facts.settlement_method` is `effective` or `saldo`. The ESTV document
+  "Grundsätze der Mehrwertsteuer" (state of 2025-01-01) says that customer invoices show the statutory rates and
+  not the Saldosteuersatz; an excessive rate on the invoice triggers the difference under Art. 96 MWSTV. The
+  profile therefore checks the same rates for both methods and records the method only. Pauschalsteuersätze are
+  not covered.
+- **Not covered:** exemptions, services from abroad (Bezugsteuer), small enterprises below the turnover limit
+  of the MWST obligation. The Swiss QR-bill (below) can be combined but is not checked by this profile.
+  The invoice template prints the label "USt-IdNr." for the MWST number.
+
+Sources, retrieved 2026-12-10: [ESTV, Swiss VAT rates](https://www.estv.admin.ch/estv/de/home/mehrwertsteuer/mwst-steuersaetze.html),
+[ESTV MWST-Info 16, section 2.2](https://www.gate.estv.admin.ch/mwst-webpublikationen/public/pages/displayDocs/cipherPrinterFriendly.xhtml?publicationId=1002536&language=de&componentId=1002626)
+(state of 2024-01-05, valid until revoked) and
+[Grundsätze der Mehrwertsteuer](https://www.estv.admin.ch/dam/estv/de/dokumente/estv/steuersystem/dossier-steuerinformationen/d/d-grundsaetze-der-mehrwertsteuer.pdf.download.pdf/d-grundsaetze-der-mehrwertsteuer.pdf).
+The MWSTG text itself on fedlex.admin.ch could not be read (the page needs JavaScript), so Art. 26 is cited
+through the ESTV's own explanation. The window 2024-01-01 through 2026-12-31 is a package review window.
+This is a bounded preview, not tax advice.
 
 ## Payment QR code: SEPA (GiroCode)
 

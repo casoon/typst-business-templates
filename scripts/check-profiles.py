@@ -426,6 +426,32 @@ with tempfile.TemporaryDirectory(prefix='invoice-profiles-') as directory:
     nl_negative.append((changed, 'NL-RC-NOTE'))
     for request, expected in nl_negative:
         check(expected in json.dumps(validate(request, 'blocked')['diagnostics']), 'Missing diagnostic: ' + expected)
+    # Swiss draft: CHF, MWST rates and the UID with its MWST suffix (ESTV MWST-Info 16 section 2.2).
+    swiss = json.loads((REPO/'examples/invoice-profiles/ch-standard.json').read_text())
+    model = export(swiss, 'ch-standard')
+    check(Decimal(model['tax_total']) == Decimal('16.2') and model['currency'] == 'CHF', 'ch-standard: 8.1% in CHF not applied')
+    ch_negative = []
+    changed = copy.deepcopy(swiss); changed['selection'].pop('allow_draft'); ch_negative.append((changed, 'PROFILE-STATUS'))
+    changed = copy.deepcopy(swiss); changed['selection']['output_profile'] = 'xrechnung-3.0'; ch_negative.append((changed, 'selection.output_profile'))
+    changed = copy.deepcopy(swiss); changed['selection']['currency'] = 'EUR'; ch_negative.append((changed, 'selection.currency'))
+    changed = copy.deepcopy(swiss); changed['data']['recipient']['address']['country_code'] = 'DE'; ch_negative.append((changed, 'CH-BUYER'))
+    changed = copy.deepcopy(swiss); changed['data']['metadata']['delivery_date'] = '2023-12-31'; ch_negative.append((changed, 'PROFILE-VALIDITY'))
+    changed = copy.deepcopy(swiss); changed['company'].pop('vat_id'); ch_negative.append((changed, 'company.vat_id'))
+    changed = copy.deepcopy(swiss); changed['company']['vat_id'] = 'CHE-123.456.789'; ch_negative.append((changed, 'CH-UID-SUFFIX'))
+    changed = copy.deepcopy(swiss); changed['company']['vat_id'] = 'CH123456789 MWST'; ch_negative.append((changed, 'CH-UID'))
+    changed = copy.deepcopy(swiss); changed['facts'].pop('rate_applicability_confirmed'); ch_negative.append((changed, 'facts.rate_applicability_confirmed'))
+    changed = copy.deepcopy(swiss); changed['facts']['settlement_method'] = 'flat'; ch_negative.append((changed, 'CH-SETTLEMENT'))
+    for rate in ({'code': 'Standard', 'percentage': '7.7'}, {'code': 'Standard', 'percentage': '19'}, {'code': 'Reduced', 'percentage': '8.1'}):
+        changed = copy.deepcopy(swiss)
+        for item in changed['data']['items']: item['vat_rate'] = dict(rate)
+        ch_negative.append((changed, 'CH-RATES'))
+    for request, expected in ch_negative:
+        check(expected in json.dumps(validate(request, 'blocked')['diagnostics']), 'Missing diagnostic: ' + expected)
+    reduced = copy.deepcopy(swiss)
+    for item in reduced['data']['items']: item['vat_rate'] = {'code': 'Reduced', 'percentage': '3.8'}
+    reduced['data']['totals']['vat_breakdown'][0]['rate'] = {'code': 'Reduced', 'percentage': '3.8'}
+    reduced['data']['totals']['vat_breakdown'][0]['amount']['amount'] = '7.60'; reduced['data']['totals']['vat_total']['amount'] = '7.60'; reduced['data']['totals']['total']['amount'] = '207.60'
+    check(Decimal(export(reduced, 'ch-standard-accommodation')['tax_total']) == Decimal('7.6'), 'ch-standard: 3.8% not applied')
     french = export(france,'fr-draft')
     france['selection'].update(language='en',format_locale='en-GB')
     check(export(france,'fr-draft-en') == french,'French translation changed fiscal data')
@@ -513,7 +539,7 @@ with tempfile.TemporaryDirectory(prefix='invoice-profiles-') as directory:
             shutil.copyfile(generated/language/'invoice.pdf',args.artifacts_dir/('demo-'+language+'.pdf'))
 
     report['checks']=['eight committed and rebuilt language/US demos','user-owned invoice configuration','profile resolution','missing facts','eligibility dates and waiver','unsupported outputs',
-                      'de/en DIN/international invariant','French fr/en draft invariant','Austrian and Dutch drafts (rates, small business, reverse charge, window)','multiple rates',
+                      'de/en DIN/international invariant','French fr/en draft invariant','Austrian, Dutch and Swiss drafts (rates, small business, reverse charge, UID, CHF, window)','multiple rates',
                       'canonical PDF/XML totals, tax groups, parties, dates, currency and payment','XRechnung 3.0 and Peppol BIS 3.0 UBL values and optional Mustang validation','optional logos and house numbers','long content']
 
 if args.report:
