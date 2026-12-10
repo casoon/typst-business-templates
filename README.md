@@ -71,7 +71,7 @@ adapt or extend it for additional countries and languages:
 - **Tax models:** Supports **VAT** (Europe, including ZUGFeRD / Factur-X, XRechnung 3.0 and Peppol
   BIS 3.0) as well as **additive sales tax** (e.g. US state and local tax components).
 - **National profiles vs. custom configs:** Ready-made tax-case profiles currently cover **Germany**
-  (10 bounded UStG cases), **Austria** and the **Netherlands** (3 domestic drafts each) and **France** (1 domestic B2B draft). For other EU countries, the UK,
+  (10 bounded UStG cases), **Austria** and the **Netherlands** (3 domestic drafts each), **Switzerland** (1 domestic draft) and **France** (1 domestic B2B draft). For other EU countries, the UK,
   Switzerland, the US or other regions, configure your own rates, required fields and legal notes in
   `invoice-config.json` — or contribute new profiles and locales as open source.
 
@@ -102,6 +102,7 @@ opinion; a *draft* is a preview you opt into and have checked.
 | Netherlands: domestic sale, 21 % / 9 % | Belastingdienst invoice rules | Draft |
 | Netherlands: small-business scheme (KOR) | Belastingdienst KOR rules | Draft |
 | Netherlands: domestic reverse charge | Belastingdienst verleggingsregeling | Draft |
+| Switzerland: domestic sale, 8.1 % / 2.6 % / 3.8 %, CHF | Art. 26 MWSTG, ESTV MWST-Info 16 | Draft |
 | France: domestic sale between businesses | French VAT rules | Draft |
 
 Chain and triangular transactions, new vehicles and other schemes are not supported. The

@@ -96,6 +96,10 @@ const caseLabels: Record<string, { title: string; basis: string }> = {
     title: 'Netherlands: domestic reverse charge',
     basis: 'Belastingdienst verleggingsregeling',
   },
+  'ch-standard': {
+    title: 'Switzerland: domestic sale, 8.1 % / 2.6 % / 3.8 %, CHF',
+    basis: 'Art. 26 MWSTG, ESTV MWST-Info 16',
+  },
   'fr-domestic-standard': {
     title: 'France: domestic sale between businesses',
     basis: 'French VAT rules',
@@ -394,7 +398,7 @@ const alternates = [
     id="invoice-cases"
     size="sub"
     title="Regions, languages and tax-case profiles"
-    lead="Configurable for European, US and international invoicing (seven languages, A4 or US Letter, VAT and US sales-tax components) and MIT-licensed to adapt to any country. Ready-made national profiles currently cover Germany and drafts for Austria, the Netherlands and France; other countries use your own `invoice-config.json`."
+    lead="Configurable for European, US and international invoicing (seven languages, A4 or US Letter, VAT and US sales-tax components) and MIT-licensed to adapt to any country. Ready-made national profiles currently cover Germany and drafts for Austria, the Netherlands, Switzerland and France; other countries use your own `invoice-config.json`."
     links={[
       { label: 'Invoice configuration (any country)', href: url('docs/guides/invoice-configuration/') },
       { label: 'Prerequisites for each profile', href: url('docs/guides/invoice-profiles/') },

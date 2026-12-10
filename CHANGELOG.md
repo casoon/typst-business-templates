@@ -9,6 +9,7 @@ is archived separately.
 
 ### Added
 
+- **Invoices:** Opt-in draft profile `ch-standard` for Swiss domestic B2B invoices in CHF (8.1 %, 2.6 %, 3.8 %; UID with MWST suffix; effective or Saldosteuersatz settlement as a recorded fact), with example and checks. Sources are the ESTV pages retrieved 2026-12-10; not reviewed by a tax adviser, PDF preview only. Details: [Switzerland](https://casoon.github.io/typst-business-templates/docs/guides/invoice-profiles/#switzerland-domestic-draft).
 - **Invoices:** Three opt-in draft profiles for Dutch domestic B2B invoices: `nl-standard` (21 %, 9 %), `nl-small-business` (kleineondernemersregeling) and `nl-domestic-reverse-charge` ("btw verlegd"), with examples and checks. Sources are the Belastingdienst pages retrieved 2026-12-10; not reviewed by a tax adviser, PDF preview only. Details: [Netherlands](https://casoon.github.io/typst-business-templates/docs/guides/invoice-profiles/#netherlands-domestic-drafts).
 - **Invoices:** Three opt-in draft profiles for Austrian domestic B2B invoices: `at-standard` (20 %, 10 %, 13 %), `at-small-business` (Kleinunternehmer, § 6 Abs. 1 Z 27 UStG 1994) and `at-domestic-reverse-charge` (§ 19 Abs. 1a, 1b, 1d, 1e), with examples and checks. Sources from the RIS (version of 2026-12-10), review window from 2026-07-01; not reviewed by a tax adviser, PDF preview only. Details: [Austria](https://casoon.github.io/typst-business-templates/docs/guides/invoice-profiles/#austria-domestic-drafts).
 
