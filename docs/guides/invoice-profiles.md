@@ -22,6 +22,9 @@ them checked before you issue real invoices.
 | `de-standard@1` | released | Domestic DE B2B, confirmed ordinary/reduced rate applicability, 19%/7%, no special sectors or territories | PDF preview |
 | `de-small-business@1` | released | Domestic DE B2B, explicitly confirmed § 19 eligibility interval and no waiver, 0 VAT/category E | PDF preview |
 | `fr-domestic-standard@1-draft` | draft, explicit opt-in | Mainland FR domestic B2B ordinary services at 20%, bounded prerequisites below | PDF preview |
+| `at-standard@1-draft` | draft, explicit opt-in | Domestic AT B2B at 20 % or 10 %/13 %, confirmed rate applicability, seller UID | PDF preview |
+| `at-small-business@1-draft` | draft, explicit opt-in | Domestic AT B2B by a Kleinunternehmer (§ 6 Abs. 1 Z 27 UStG 1994), confirmed eligibility interval and no waiver | PDF preview |
+| `at-domestic-reverse-charge@1-draft` | draft, explicit opt-in | Domestic AT supply where the recipient owes the tax (§ 19 Abs. 1a, 1b, 1d, 1e UStG 1994): category AE | PDF preview |
 | `de-eu-services-b2b@1` | released | German supplier, other service to a business customer in another EU member state (general place-of-supply rule, § 3a Abs. 2 UStG), tax owed by the recipient: category AE at 0%, bounded prerequisites below | PDF preview |
 | `de-eu-goods-b2b@1` | released | German supplier, goods to a business customer registered for VAT in another EU member state (tax-exempt intra-Community supply, § 4 Nr. 1 Buchst. b, § 6a UStG): category K at 0% | PDF preview |
 | `de-third-country-export@1` | released | German supplier, goods exported to a third country by the supplier or a foreign buyer (§ 4 Nr. 1 Buchst. a, § 6 UStG): category G at 0% | PDF preview |
@@ -121,6 +124,49 @@ is printed under the description) and produces a PDF preview only; the legal ass
 Sources: § 4, § 9, § 12, § 13b, § 14a, § 18j, § 19a, § 3a, § 3c UStG, checked 2026-10-31. Not checked:
 deadlines, registrations and reports (OSS returns, quarterly small-business reports), destination-state
 invoice rules. These are bounded previews, not tax advice.
+
+## Austria: domestic drafts
+
+Three drafts for an Austrian seller invoicing an Austrian business customer, opt-in with `allow_draft`.
+They share the base `at-invoice-base`: seller and buyer country `AT`, business customer, place of supply
+`AT`, supply goods or services, evidence references. The review window is 2026-07-01 through
+2026-12-31: § 10 Abs. 1a, 2, 3, 4 UStG 1994 changed for supplies after 30 June 2026 (BGBl. I Nr. 37/2026,
+in force 2026-07-01), so earlier supplies are outside the checked rules. Only the PDF preview exists; the draft
+status is kept because no tax adviser has reviewed the profiles, and for no other reason.
+
+- **`at-standard`:** `Standard` at 20 % (§ 10 Abs. 1) and `Reduced` at 10 % (§ 10 Abs. 2) or 13 %
+  (§ 10 Abs. 3). Which rate applies to a supply is a caller-confirmed fact
+  (`rate_applicability_confirmed`), not looked up. Not covered: 4.9 % (§ 10 Abs. 1a, Anlage 3), 19 % in
+  Jungholz and Mittelberg (§ 10 Abs. 4), allowances and advance payments. The seller's
+  UID is required (§ 11 Abs. 1 Z 3 lit. i).
+- **`at-small-business`:** exemption under § 6 Abs. 1 Z 27 UStG 1994 (threshold EUR 55,000, wording of the
+  version of 2026-12-10). The caller confirms eligibility (`small_business_eligible`), that the option to
+  tax under § 6 Abs. 3 was not exercised (`waived_exemption: false`) and the interval of the regime
+  (`regime_valid_from`/`regime_valid_until`); the supply date must lie inside it and the turnover is not
+  inferred from the invoice. Lines use `SmallBusiness` at 0 %, show no tax (a tax shown that is not owed
+  is payable, § 11 Abs. 12) and carry the exemption note, which must name "§ 6 Abs. 1 Z 27 UStG" (the
+  package's choice to make the exemption visible; § 11 Abs. 1 Z 3 lit. e only demands a note that an
+  exemption applies, without prescribed wording).
+- **`at-domestic-reverse-charge`:** `facts.section_19_basis` names the provision (`19_1a` construction
+  services, `19_1b` assigned security, retention of title, forced sale, `19_1d` ordinance, `19_1e`
+  greenhouse-gas certificates and the further supplies listed there); § 19 Abs. 1 second sentence and 1c concern
+  foreign suppliers and are excluded. `recipient_status_confirmed` covers the recipient's status (for
+  construction services, that it is itself commissioned with construction services and says so, § 19
+  Abs. 1a). Lines use `ReverseCharge` at 0 %, no tax is shown, and both UIDs are required; the note must
+  contain "Steuerschuld", for example "Übergang der Steuerschuld auf den Leistungsempfänger (§ 19 Abs. 1a
+  UStG)" (§ 11 Abs. 1a demands the recipient's UID and a reference to the recipient's liability, no
+  wording).
+
+Open and not checked: the invoice particulars of § 11 Abs. 1 Z 3 are only partly enforced by required
+fields; the recipient's UID on invoices above EUR 10,000 (lit. b) is not enforced; the simplified
+invoice up to EUR 400 (Kleinbetragsrechnung, § 11 Abs. 6) is not modelled, and the full particulars are
+required even where Abs. 6 would allow fewer; invoices in a foreign currency need the tax amount in euro
+(lit. f); electronic invoicing consent (§ 11 Abs. 2) and the 6-month invoicing deadline (§ 11 Abs. 1 Z 1)
+are not checked. Sources, [§ 10](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10),
+[§ 11](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=11),
+[§ 6](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6)
+and [§ 19 UStG 1994](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=19)
+(RIS, version of 2026-12-10), checked 2026-12-10. These are bounded previews, not tax advice.
 
 ## Payment QR code: SEPA (GiroCode)
 

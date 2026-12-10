@@ -71,7 +71,7 @@ adapt or extend it for additional countries and languages:
 - **Tax models:** Supports **VAT** (Europe, including ZUGFeRD / Factur-X, XRechnung 3.0 and Peppol
   BIS 3.0) as well as **additive sales tax** (e.g. US state and local tax components).
 - **National profiles vs. custom configs:** Ready-made tax-case profiles currently cover **Germany**
-  (10 bounded UStG cases) and **France** (1 domestic B2B draft). For other EU countries, the UK,
+  (10 bounded UStG cases), **Austria** (3 domestic drafts) and **France** (1 domestic B2B draft). For other EU countries, the UK,
   Switzerland, the US or other regions, configure your own rates, required fields and legal notes in
   `invoice-config.json` — or contribute new profiles and locales as open source.
 
@@ -96,6 +96,9 @@ opinion; a *draft* is a preview you opt into and have checked.
 | Export to a non-EU country | § 4 Nr. 1a, § 6 UStG | Released |
 | Consumer in another EU state (OSS) | § 18j UStG | Released |
 | Small business selling in another EU state | § 19a UStG | Released |
+| Austria: domestic sale, 20 % / 13 % / 10 % | § 10, § 11 UStG 1994 | Draft |
+| Austria: small business (Kleinunternehmer) | § 6 Abs. 1 Z 27 UStG 1994 | Draft |
+| Austria: domestic reverse charge | § 19 Abs. 1a ff. UStG 1994 | Draft |
 | France: domestic sale between businesses | French VAT rules | Draft |
 
 Chain and triangular transactions, new vehicles and other schemes are not supported. The

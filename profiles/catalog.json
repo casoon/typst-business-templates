@@ -1466,6 +1466,301 @@
         "DE-B2B",
         "DE-PLACE"
       ]
+    },
+    {
+      "id": "at-invoice-base",
+      "version": "1",
+      "extends": {
+        "id": "invoice-core",
+        "version": "1"
+      },
+      "status": "abstract",
+      "country": "AT",
+      "effective_from": "2026-07-01",
+      "effective_until": "2026-12-31",
+      "languages": [
+        "de",
+        "en"
+      ],
+      "required": [
+        "facts.buyer_type",
+        "facts.place_of_supply",
+        "facts.supply_kind",
+        "facts.evidence_refs"
+      ],
+      "rules": [
+        {
+          "id": "AT-SELLER",
+          "path": "company.address.country_code",
+          "op": "equals",
+          "value": "AT"
+        },
+        {
+          "id": "AT-BUYER",
+          "path": "data.recipient.address.country_code",
+          "op": "equals",
+          "value": "AT"
+        },
+        {
+          "id": "AT-B2B",
+          "path": "facts.buyer_type",
+          "op": "equals",
+          "value": "business"
+        },
+        {
+          "id": "AT-PLACE",
+          "path": "facts.place_of_supply",
+          "op": "equals",
+          "value": "AT"
+        },
+        {
+          "id": "AT-SUPPLY",
+          "path": "facts.supply_kind",
+          "op": "one_of",
+          "values": [
+            "goods",
+            "services"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=11",
+          "checked_on": "2026-12-10"
+        }
+      ],
+      "business_case": "domestic-b2b"
+    },
+    {
+      "id": "at-standard",
+      "version": "1-draft",
+      "extends": {
+        "id": "at-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-standard",
+      "scope": "Domestic B2B at 20% (Standard) or 10%/13% (Reduced), § 10 UStG 1994 as amended for supplies after 30 June 2026; no 4.9% rate (Anlage 3), no Jungholz/Mittelberg 19%, no simplified invoice (§ 11 Abs. 6), allowances or advance payments; PDF preview only. Rate applicability is a caller-confirmed fact; the seller's UID is required (§ 11 Abs. 1 Z 3 lit. i), the recipient's UID above EUR 10,000 (lit. b) is not checked.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.rate_applicability_confirmed",
+        "company.vat_id"
+      ],
+      "rules": [
+        {
+          "id": "AT-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "at-standard"
+        },
+        {
+          "id": "AT-RATE-APPLICABILITY",
+          "path": "facts.rate_applicability_confirmed",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "AT-RATES",
+          "path": "data.items.*.vat_rate",
+          "op": "mapping",
+          "key": "code",
+          "value_key": "percentage",
+          "mapping": {
+            "Standard": [
+              "20"
+            ],
+            "Reduced": [
+              "10",
+              "13"
+            ]
+          }
+        },
+        {
+          "id": "AT-NO-EXEMPTION",
+          "path": "company.default_terms.vat_exempt",
+          "op": "one_of",
+          "values": [
+            false,
+            null
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10",
+          "checked_on": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "at-small-business",
+      "version": "1-draft",
+      "extends": {
+        "id": "at-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-small-business",
+      "scope": "Domestic B2B supply by a Kleinunternehmer exempt under § 6 Abs. 1 Z 27 UStG 1994, confirmed eligibility interval and no waiver (§ 6 Abs. 3); no inference from invoice turnover; no tax shown (§ 11 Abs. 12); PDF preview only.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.small_business_eligible",
+        "facts.waived_exemption",
+        "facts.regime_valid_from",
+        "facts.regime_valid_until",
+        "company.default_terms.vat_note",
+        "data.items.*.vat_rate.exemption_reason"
+      ],
+      "rules": [
+        {
+          "id": "AT-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "at-small-business"
+        },
+        {
+          "id": "AT-KU-ELIGIBILITY",
+          "path": "facts.small_business_eligible",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "AT-KU-WAIVER",
+          "path": "facts.waived_exemption",
+          "op": "equals",
+          "value": false
+        },
+        {
+          "id": "AT-KU-PERIOD",
+          "path": "data.metadata.delivery_date",
+          "op": "within",
+          "start_path": "facts.regime_valid_from",
+          "end_path": "facts.regime_valid_until"
+        },
+        {
+          "id": "AT-KU-NOTE",
+          "path": "company.default_terms.vat_note",
+          "op": "contains",
+          "value": "§ 6 Abs. 1 Z 27 UStG"
+        },
+        {
+          "id": "AT-KU-REGIME",
+          "path": "company.default_terms.vat_exempt",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "AT-KU-CATEGORY",
+          "path": "data.items.*.vat_rate.code",
+          "op": "one_of",
+          "values": [
+            "SmallBusiness",
+            "Kleinunternehmer"
+          ]
+        },
+        {
+          "id": "AT-KU-RATE",
+          "path": "data.items.*.vat_rate.percentage",
+          "op": "equals",
+          "value": "0"
+        },
+        {
+          "id": "AT-KU-REASON",
+          "path": "data.items.*.vat_rate.exemption_reason",
+          "op": "contains",
+          "value": "§ 6 Abs. 1 Z 27 UStG"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=11",
+          "checked_on": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "at-domestic-reverse-charge",
+      "version": "1-draft",
+      "extends": {
+        "id": "at-invoice-base",
+        "version": "1"
+      },
+      "status": "draft",
+      "tax_case": "domestic-reverse-charge-section-19",
+      "scope": "Domestic supply by an Austrian supplier to an Austrian business customer who owes the tax under § 19 Abs. 1a (construction services), 1b, 1d (ordinance) or 1e UStG 1994: category AE at 0%, recipient UID and a note on the recipient's liability (§ 11 Abs. 1a), no separate tax. The caller names the provision and confirms the recipient's status; the provision is not assessed; § 19 Abs. 1 second sentence and 1c (foreign supplier) are excluded; PDF preview only.",
+      "outputs": [
+        "pdf-preview"
+      ],
+      "required": [
+        "facts.section_19_basis",
+        "facts.recipient_status_confirmed",
+        "company.vat_id",
+        "data.recipient.vat_id",
+        "data.items.*.vat_rate.exemption_reason"
+      ],
+      "rules": [
+        {
+          "id": "AT-CASE",
+          "path": "data.metadata.applied_tax_case",
+          "op": "equals",
+          "value": "at-domestic-reverse-charge"
+        },
+        {
+          "id": "AT-RC-BASIS",
+          "path": "facts.section_19_basis",
+          "op": "one_of",
+          "values": [
+            "19_1a",
+            "19_1b",
+            "19_1d",
+            "19_1e"
+          ]
+        },
+        {
+          "id": "AT-RC-RECIPIENT",
+          "path": "facts.recipient_status_confirmed",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "AT-RC-CATEGORY",
+          "path": "data.items.*.vat_rate.code",
+          "op": "one_of",
+          "values": [
+            "ReverseCharge"
+          ]
+        },
+        {
+          "id": "AT-RC-RATE",
+          "path": "data.items.*.vat_rate.percentage",
+          "op": "equals",
+          "value": "0"
+        },
+        {
+          "id": "AT-RC-NOTE",
+          "path": "data.items.*.vat_rate.exemption_reason",
+          "op": "contains",
+          "value": "Steuerschuld"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=19",
+          "checked_on": "2026-12-10"
+        },
+        {
+          "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=11",
+          "checked_on": "2026-12-10"
+        }
+      ]
     }
   ],
   "output_adapters": [
