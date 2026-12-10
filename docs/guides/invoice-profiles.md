@@ -227,8 +227,7 @@ CHF, in German or English, with the format locales `de-DE` or `en-GB` (Swiss num
 reviewed it. It runs on `ch-invoice-base`, which replaces the inherited EUR rule by a CHF rule and requires
 seller and buyer country `CH`, business customer, place of supply `CH`, goods or services and evidence references.
 
-- **Rates:** `Standard` at 8.1 % and `Reduced` at 2.6 % or 3.8 %. The ESTV page on Swiss VAT rates (updated
-  November 2026) names 8.1 % as the normal rate, 2.6 % as the reduced rate and 3.8 % as the special rate for
+- **Rates:** `Standard` at 8.1 % and `Reduced` at 2.6 % or 3.8 %. The ESTV page on Swiss VAT rates names 8.1 % as the normal rate, 2.6 % as the reduced rate and 3.8 % as the special rate for
   accommodation, all valid since 2024-01-01. The package has no separate code for 3.8 %, so it is a `Reduced`
   line; which rate applies is a caller-confirmed fact (`rate_applicability_confirmed`), not looked up.
 - **Particulars (Art. 26 MWSTG):** the ESTV MWST-Info 16, section 2.2, lists name and place of both parties,
