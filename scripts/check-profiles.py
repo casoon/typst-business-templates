@@ -390,6 +390,42 @@ with tempfile.TemporaryDirectory(prefix='invoice-profiles-') as directory:
     at_negative.append((changed, 'AT-RC-NOTE'))
     for request, expected in at_negative:
         check(expected in json.dumps(validate(request, 'blocked')['diagnostics']), 'Missing diagnostic: ' + expected)
+    # Dutch drafts: opt-in previews, rates and notes of the Belastingdienst sources in the catalog.
+    netherlands = {name: json.loads((REPO/f'examples/invoice-profiles/nl-{name}.json').read_text()) for name in ('standard', 'small-business', 'domestic-reverse-charge')}
+    for name, case in netherlands.items():
+        model = export(case, 'nl-' + name)
+        if name != 'standard':
+            check(Decimal(model['tax_total']) == 0 and model['grand_total'] == model['line_total'], 'nl-' + name + ': zero-tax invoice shows VAT')
+        else:
+            check(Decimal(model['tax_total']) == 42, 'nl-standard: 21% not applied')
+        changed = copy.deepcopy(case); changed['selection'].pop('allow_draft'); check('PROFILE-STATUS' in json.dumps(validate(changed, 'blocked')['diagnostics']), 'nl-' + name + ': draft needs allow_draft')
+        changed = copy.deepcopy(case); changed['selection']['output_profile'] = 'xrechnung-3.0'; check('selection.output_profile' in json.dumps(validate(changed, 'blocked')['diagnostics']), 'nl-' + name + ': draft offers only the preview')
+        changed = copy.deepcopy(case); changed['data']['metadata']['delivery_date'] = '2025-12-31'; check('PROFILE-VALIDITY' in json.dumps(validate(changed, 'blocked')['diagnostics']), 'nl-' + name + ': window starts 2026-01-01')
+        changed = copy.deepcopy(case); changed['data']['recipient']['address']['country_code'] = 'DE'; check('NL-BUYER' in json.dumps(validate(changed, 'blocked')['diagnostics']), 'nl-' + name + ': buyer country')
+        changed = copy.deepcopy(case); changed['company'].pop('vat_id'); check('company.vat_id' in json.dumps(validate(changed, 'blocked')['diagnostics']), 'nl-' + name + ': seller VAT number')
+    nl_negative = []
+    nl = netherlands['standard']
+    changed = copy.deepcopy(nl); changed['facts'].pop('rate_applicability_confirmed'); nl_negative.append((changed, 'facts.rate_applicability_confirmed'))
+    for rate in ({'code': 'Standard', 'percentage': '19'}, {'code': 'Reduced', 'percentage': '6'}, {'code': 'Reduced', 'percentage': '21'}):
+        changed = copy.deepcopy(nl)
+        for item in changed['data']['items']: item['vat_rate'] = dict(rate)
+        nl_negative.append((changed, 'NL-RATES'))
+    nl = netherlands['small-business']
+    changed = copy.deepcopy(nl); changed['facts']['kor_participation_confirmed'] = False; nl_negative.append((changed, 'NL-KOR-PARTICIPATION'))
+    changed = copy.deepcopy(nl); changed['facts']['regime_valid_until'] = '2026-10-24'; nl_negative.append((changed, 'NL-KOR-PERIOD'))
+    changed = copy.deepcopy(nl); changed['company']['default_terms']['vat_note'] = 'Vrijgesteld'; nl_negative.append((changed, 'NL-KOR-NOTE'))
+    changed = copy.deepcopy(nl)
+    for item in changed['data']['items']: item['vat_rate']['percentage'] = '21'
+    nl_negative.append((changed, 'NL-KOR-RATE'))
+    nl = netherlands['domestic-reverse-charge']
+    changed = copy.deepcopy(nl); changed['facts']['verlegging_basis'] = 'abroad'; nl_negative.append((changed, 'NL-RC-BASIS'))
+    changed = copy.deepcopy(nl); changed['facts']['recipient_status_confirmed'] = False; nl_negative.append((changed, 'NL-RC-RECIPIENT'))
+    changed = copy.deepcopy(nl); changed['data']['recipient'].pop('vat_id'); nl_negative.append((changed, 'data.recipient.vat_id'))
+    changed = copy.deepcopy(nl)
+    for item in changed['data']['items']: item['vat_rate']['exemption_reason'] = 'Reverse charge'
+    nl_negative.append((changed, 'NL-RC-NOTE'))
+    for request, expected in nl_negative:
+        check(expected in json.dumps(validate(request, 'blocked')['diagnostics']), 'Missing diagnostic: ' + expected)
     french = export(france,'fr-draft')
     france['selection'].update(language='en',format_locale='en-GB')
     check(export(france,'fr-draft-en') == french,'French translation changed fiscal data')
@@ -477,7 +513,7 @@ with tempfile.TemporaryDirectory(prefix='invoice-profiles-') as directory:
             shutil.copyfile(generated/language/'invoice.pdf',args.artifacts_dir/('demo-'+language+'.pdf'))
 
     report['checks']=['eight committed and rebuilt language/US demos','user-owned invoice configuration','profile resolution','missing facts','eligibility dates and waiver','unsupported outputs',
-                      'de/en DIN/international invariant','French fr/en draft invariant','Austrian drafts (rates, small business, reverse charge, window)','multiple rates',
+                      'de/en DIN/international invariant','French fr/en draft invariant','Austrian and Dutch drafts (rates, small business, reverse charge, window)','multiple rates',
                       'canonical PDF/XML totals, tax groups, parties, dates, currency and payment','XRechnung 3.0 and Peppol BIS 3.0 UBL values and optional Mustang validation','optional logos and house numbers','long content']
 
 if args.report:
