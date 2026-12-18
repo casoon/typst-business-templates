@@ -9,7 +9,7 @@ is archived separately.
 
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.27.0).
+- **Pages:** the project site uses the current shared theme (0.30.3).
 - **Pages:** the footer links the matching CASOON service page.
 
 
