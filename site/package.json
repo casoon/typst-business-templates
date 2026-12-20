@@ -9,7 +9,7 @@
     "type-check": "astro check"
   },
   "dependencies": {
-    "@casoon/pages-theme": "^0.30.3",
+    "@casoon/pages-theme": "^0.30.4",
     "astro": "^7.3.2"
   },
   "devDependencies": {
