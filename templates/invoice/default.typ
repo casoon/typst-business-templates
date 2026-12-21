@@ -194,7 +194,7 @@
 // Totals section (right-aligned)
 #invoice-sums(data, labels, money, if invoice-dollar(choice.currency, choice.format_locale, choice.currency_display) { "" } else { choice.currency })
 
-#v(5pt)
+#v(16pt)
 
 // ============================================================================
 // CLOSING SECTION

@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.1": delivery-note
+#import "@local/business-templates:0.7.2": delivery-note
 
 #delivery-note(
   data: json("delivery-note-001.json"),

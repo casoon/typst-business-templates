@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.1": documentation
+#import "@local/business-templates:0.7.2": documentation
 
 // Company data from the example project
 #let company = json("/data/company.json")
