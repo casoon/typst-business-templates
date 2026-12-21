@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.1": concept
+#import "@local/business-templates:0.7.2": concept
 
 #show: concept.with(
   document_number: "KO-2025-003",

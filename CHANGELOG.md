@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-21
+
 ### Changed
 
 - **Pages:** the project site uses the current shared theme (0.30.4).
