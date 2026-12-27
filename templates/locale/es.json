@@ -29,6 +29,7 @@
     "unit_price": "Precio unitario",
     "total_price": "Precio total",
     "subtotal": "Subtotal",
+    "discount": "Descuento",
     "vat": "IVA",
     "total": "Importe total",
     "bank": "Banco",
@@ -265,5 +266,32 @@
     "respond_by": "Les rogamos que nos envíen su presupuesto antes del {date}.",
     "closing": "Quedamos a su disposición para cualquier consulta.",
     "attachments": "Anexos"
+  },
+  "time_sheet": {
+    "title": "Hoja de horas",
+    "timesheet_number": "N.º hoja de horas",
+    "employee": "Empleado",
+    "period": "Período",
+    "date": "Fecha",
+    "description": "Actividad",
+    "time_start": "Desde",
+    "time_end": "Hasta",
+    "hours": "Horas",
+    "total_hours": "Horas totales",
+    "billable_hours": "Horas facturables",
+    "non_billable_hours": "No facturables",
+    "signature_employee": "Lugar, fecha, firma del empleado",
+    "signature_client": "Lugar, fecha, firma del cliente",
+    "notes": "Observaciones"
+  },
+  "letter": {
+    "default_title": "Carta",
+    "inquiries": "Consultas:",
+    "our_reference": "Nuestra referencia",
+    "your_reference": "Su referencia",
+    "date": "Fecha",
+    "closing": "Atentamente",
+    "attachments": "Anexos",
+    "of": "de"
   }
 }

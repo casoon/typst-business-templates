@@ -217,7 +217,7 @@
         },
         "discount_total": {
           "$ref": "common.schema.json#/$defs/money",
-          "description": "Discount on the subtotal. Not printed; the total check expects total = subtotal − discount + VAT."
+          "description": "Discount on the subtotal as a positive amount, printed as a deduction below the subtotal; the total check expects total = subtotal − discount + VAT."
         }
       }
     },

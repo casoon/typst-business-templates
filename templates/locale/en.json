@@ -29,6 +29,7 @@
     "unit_price": "Unit Price",
     "total_price": "Total",
     "subtotal": "Subtotal",
+    "discount": "Discount",
     "vat": "VAT",
     "total": "Total Amount",
     "bank": "Bank",
@@ -265,5 +266,32 @@
     "respond_by": "We kindly ask for your quotation by {date}.",
     "closing": "We are happy to answer any questions.",
     "attachments": "Attachments"
+  },
+  "time_sheet": {
+    "title": "Time Sheet",
+    "timesheet_number": "Time sheet no.",
+    "employee": "Employee",
+    "period": "Period",
+    "date": "Date",
+    "description": "Activity",
+    "time_start": "From",
+    "time_end": "To",
+    "hours": "Hours",
+    "total_hours": "Total hours",
+    "billable_hours": "Billable hours",
+    "non_billable_hours": "Non-billable",
+    "signature_employee": "Place, date, employee signature",
+    "signature_client": "Place, date, client signature",
+    "notes": "Notes"
+  },
+  "letter": {
+    "default_title": "Letter",
+    "inquiries": "Inquiries:",
+    "our_reference": "Our reference",
+    "your_reference": "Your reference",
+    "date": "Date",
+    "closing": "Sincerely",
+    "attachments": "Enclosures",
+    "of": "of"
   }
 }

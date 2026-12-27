@@ -14,52 +14,63 @@
 //     company: json("/data/company.json"),
 //   )[ Brieftext ]
 
-#import "../common/styles.typ": get-language, logo-source, get-font-preset
+#import "../common/styles.typ": logo-source, get-font-preset
 #import "../common/footers.typ": accounting-footer
 #import "../common/formatting.typ": to-datetime
+#import "../common/accounting-i18n.typ": accounting-context
+#import "../common/invoice-profile.typ": invoice-party
+#import "../common/din5008-address.typ": foreign-country
 
-// "2026-10-08" or (date: "2026-10-08") -> "08.10.2026"
-#let format-letter-date(date) = {
-  let date_str = if type(date) == dictionary { date.date } else { str(date) }
-  let parts = date_str.split("-")
-  if parts.len() == 3 {
-    parts.at(2) + "." + parts.at(1) + "." + parts.at(0)
+// Keep 4-digit DD.MM.YYYY for German letters; other locales use invoice-date via ctx.date.
+#let format-letter-date(date, ctx) = {
+  if ctx.choice.format_locale == "de-DE" {
+    let date_str = if type(date) == dictionary { date.date } else { str(date) }
+    let parts = date_str.split("-")
+    if parts.len() == 3 {
+      parts.at(2) + "." + parts.at(1) + "." + parts.at(0)
+    } else {
+      date_str
+    }
   } else {
-    date_str
+    (ctx.date)(date)
   }
 }
 
 /// Renders the letter. `data` is described by schema/letter.schema.json,
 /// `company` that of company.json; the optional body is the letter text.
-#let letter(data: none, company: none, ..body) = {
+/// `profile` and `locale` as for the invoice (language, format locale, paper size, layout);
+/// without them German, A4, DIN 5008.
+#let letter(data: none, company: none, profile: none, locale: none, ..body) = {
   let body-font = get-font-preset(company).body
+  let ctx = accounting-context("letter", profile, company, data, locale)
+  let labels = ctx.labels
   let meta = data.metadata
   let subject = meta.at("subject", default: none)
   let reference = meta.at("reference_number", default: none)
   let show-footer = meta.at("show_footer", default: true)
 
   set page(
-    paper: "a4",
+    paper: ctx.choice.paper,
     margin: (left: 50pt, right: 45pt, top: 50pt, bottom: 80pt),
     header: context {
       if counter(page).get().first() > 1 {
-        set text(size: 8pt, font: body-font, fill: luma(90))
+        set text(size: 8pt, fill: luma(90))
         grid(
           columns: (1fr, auto),
           [#if reference != none [#reference · ]#subject],
-          [Seite #counter(page).display() von #counter(page).final().first()],
+          [#ctx.texts.common.page #counter(page).display() #labels.of #counter(page).final().first()],
         )
         v(-4pt)
         line(length: 100%, stroke: 0.5pt + luma(180))
       }
     },
-    footer: if show-footer { accounting-footer(company: company) },
+    footer: if show-footer { accounting-footer(company: company, locale: ctx.texts, format-locale: ctx.choice.format_locale) },
   )
 
-  set text(font: body-font, size: 10pt, lang: get-language(company))
+  set text(font: body-font, size: 10pt, lang: ctx.choice.language)
   set par(justify: true, leading: 0.65em)
   set document(
-    title: if subject != none { subject } else if reference != none { reference } else { "Schreiben" },
+    title: if subject != none { subject } else if reference != none { reference } else { labels.default_title },
     author: company.name,
     ..if "date" in meta { (date: to-datetime(meta.date)) },
   )
@@ -78,74 +89,99 @@
   show table: set par(justify: false)
 
   // ==========================================================================
-  // HEADER: logo and metadata on the right
+  // HEADER & ADDRESS (DIN 5008 or international)
   // ==========================================================================
 
-  place(right + top, dx: 0pt, dy: 0pt,
-    if "logo" in company and company.logo != none {
-      image(logo-source(company.logo), width: 150pt)
-    },
-  )
+  let letter-meta = [
+    #if reference != none [
+      *#labels.our_reference:* #reference\
+    ]
+    #if "your_reference" in meta and meta.your_reference != none [
+      *#labels.your_reference:* #meta.your_reference\
+    ]
+    *#labels.date:* #format-letter-date(meta.date, ctx)
+  ]
 
-  place(right + top, dx: 0pt, dy: 80pt,
-    block(width: 195pt)[
+  if ctx.choice.layout == "din" {
+    place(right + top, dx: 0pt, dy: 0pt,
+      if "logo" in company and company.logo != none {
+        image(logo-source(company.logo), width: 150pt)
+      },
+    )
+
+    place(right + top, dx: 0pt, dy: 80pt,
+      block(width: 195pt)[
+        #set text(size: 8pt)
+        #set par(leading: 0.5em, justify: false)
+        #set align(left)
+
+        #text(weight: "bold")[#labels.inquiries]\
+        #company.name\
+        #if "phone" in company.contact and company.contact.phone != none [
+          #company.contact.phone\
+        ]
+        #if "email" in company.contact and company.contact.email != none [
+          #company.contact.email
+        ]
+
+        #v(5pt)
+
+        #set text(size: 10pt)
+        #set par(leading: 0.6em)
+        #letter-meta
+      ],
+    )
+
+    // Address (DIN 5008, 45 mm from the top)
+    v(77.5pt)
+
+    block(height: 20pt)[
       #set text(size: 8pt)
-      #set par(leading: 0.5em, justify: false)
-      #set align(left)
-
-      #text(weight: "bold")[Rückfragen an:]\
-      #company.name\
-      #if "phone" in company.contact and company.contact.phone != none [
-        #company.contact.phone\
+      #if "business_owner" in company and company.business_owner != none [
+        #company.business_owner · #company.address.street #company.address.at("house_number", default: "") · #company.address.postal_code #company.address.city
+      ] else [
+        #company.name · #company.address.street #company.address.at("house_number", default: "") · #company.address.postal_code #company.address.city
       ]
-      #if "email" in company.contact and company.contact.email != none [
-        #company.contact.email
-      ]
-
-      #v(5pt)
-
-      #set text(size: 10pt)
-      #set par(leading: 0.6em)
-      #if reference != none [
-        *Unser Zeichen:* #reference\
-      ]
-      #if "your_reference" in meta and meta.your_reference != none [
-        *Ihr Zeichen:* #meta.your_reference\
-      ]
-      *Datum:* #format-letter-date(meta.date)
-    ],
-  )
-
-  // ==========================================================================
-  // ADDRESS (DIN 5008, 45 mm from the top)
-  // ==========================================================================
-
-  v(77.5pt)
-
-  block(height: 20pt)[
-    #set text(size: 8pt)
-    #if "business_owner" in company and company.business_owner != none [
-      #company.business_owner · #company.address.street #company.address.house_number · #company.address.postal_code #company.address.city
-    ] else [
-      #company.name · #company.address.street #company.address.house_number · #company.address.postal_code #company.address.city
     ]
-  ]
 
-  block(height: 120pt)[
-    #set text(size: 11pt)
-    #set par(justify: false)
-    #let r = data.recipient
-    #if "lines" in r [
-      #r.lines.join(linebreak())
-    ] else [
-      #r.name\
-      #if "company" in r and r.company != none and r.company != r.name [
-        #r.company\
+    block(height: 120pt)[
+      #set text(size: 11pt)
+      #set par(justify: false)
+      #let r = data.recipient
+      #if "lines" in r [
+        #r.lines.join(linebreak())
+      ] else [
+        #r.name\
+        #if "company" in r and r.company != none and r.company != r.name [
+          #r.company\
+        ]
+        #r.address.street #r.address.at("house_number", default: "")\
+        #r.address.postal_code #r.address.city
+        #let country = foreign-country(company, r.address)
+        #if country != none [\ #country]
       ]
-      #r.address.street #r.address.house_number\
-      #r.address.postal_code #r.address.city
     ]
-  ]
+  } else {
+    if "logo" in company and company.logo != none {
+      image(logo-source(company.logo), width: 100pt, height: 40pt, fit: "contain")
+      v(8pt)
+    }
+    grid(columns: (1fr, 1fr), column-gutter: 20pt,
+      invoice-party(company, format-locale: ctx.choice.format_locale),
+      block[#set par(justify: false); #letter-meta],
+    )
+    v(16pt)
+    let r = data.recipient
+    block[
+      #set par(justify: false)
+      #if "lines" in r [
+        #r.lines.join(linebreak())
+      ] else [
+        #invoice-party(r, format-locale: ctx.choice.format_locale)
+      ]
+    ]
+    v(16pt)
+  }
 
   // ==========================================================================
   // SUBJECT, SALUTATION, TEXT, CLOSING
@@ -173,7 +209,7 @@
       #data.final
       #v(8pt)
     ]
-    #if "closing" in data and data.closing != none [#data.closing] else [Mit freundlichen Grüßen]
+    #if "closing" in data and data.closing != none [#data.closing] else [#labels.closing]
 
     #v(20pt)
 
@@ -188,7 +224,7 @@
 
   if "attachments" in data and data.attachments != none and data.attachments.len() > 0 {
     v(15pt)
-    text(weight: "bold")[Anlagen:]
+    text(weight: "bold")[#labels.attachments:]
     v(3pt)
     for attachment in data.attachments [
       - #attachment

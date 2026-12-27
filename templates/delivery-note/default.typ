@@ -54,12 +54,13 @@
   #v(8pt)
 ]
 
-// Items table
+// Items table (description fills remaining width on both A4 and US Letter)
+#let item-columns = (35pt, 1fr, 60pt, 60pt, 80pt)
 #block[
-  #set text(size: 8pt, font: body-font)
+  #set text(size: 8pt)
 
   #grid(
-    columns: (35pt, 250pt, 60pt, 60pt, 80pt),
+    columns: item-columns,
     align: (center, left, center, center, left),
     row-gutter: 8pt,
 
@@ -77,10 +78,10 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: body-font)
+    #set text(size: 8pt)
 
     #grid(
-      columns: (35pt, 250pt, 60pt, 60pt, 80pt),
+      columns: item-columns,
       align: (center, left, center, center, left),
       row-gutter: 5pt,
 

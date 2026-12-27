@@ -29,6 +29,7 @@
     "unit_price": "Stukprijs",
     "total_price": "Totaalprijs",
     "subtotal": "Subtotaal",
+    "discount": "Korting",
     "vat": "BTW",
     "total": "Totaalbedrag",
     "bank": "Bank",
@@ -265,5 +266,32 @@
     "respond_by": "Wij ontvangen uw offerte graag uiterlijk {date}.",
     "closing": "Voor eventuele vragen staan wij graag tot uw beschikking.",
     "attachments": "Bijlagen"
+  },
+  "time_sheet": {
+    "title": "Urenstaat",
+    "timesheet_number": "Urenstaatnr.",
+    "employee": "Medewerker",
+    "period": "Periode",
+    "date": "Datum",
+    "description": "Werkzaamheden",
+    "time_start": "Van",
+    "time_end": "Tot",
+    "hours": "Uren",
+    "total_hours": "Totaal aantal uren",
+    "billable_hours": "Facturabele uren",
+    "non_billable_hours": "Niet facturabel",
+    "signature_employee": "Plaats, datum, handtekening medewerker",
+    "signature_client": "Plaats, datum, handtekening opdrachtgever",
+    "notes": "Opmerkingen"
+  },
+  "letter": {
+    "default_title": "Brief",
+    "inquiries": "Vragen aan:",
+    "our_reference": "Ons kenmerk",
+    "your_reference": "Uw kenmerk",
+    "date": "Datum",
+    "closing": "Met vriendelijke groet",
+    "attachments": "Bijlagen",
+    "of": "van"
   }
 }

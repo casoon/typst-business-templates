@@ -24,15 +24,15 @@ template.
 )
 ```
 
-Every accounting template has the same two parameters:
+Every accounting template has the same two main parameters:
 
 | Parameter | Content |
 | --- | --- |
 | `data` | the document, a dictionary in the shape of the type's [schema](#schemas) |
 | `company` | `company.json`, see [Branding and languages](../branding/) |
 
-`invoice` and `credentials` also take partial `locale:` overrides, see [Languages](../branding/#languages).
-Invoices additionally accept a rendering `profile:`. For named VAT rates or sales-tax components,
+All of them also take a rendering `profile:` (language, formats, paper, layout) and partial `locale:`
+overrides, see [Languages](../branding/#languages); `credentials` takes `locale:` only. For named VAT rates or sales-tax components,
 calculated totals, language, currency, paper and layout, use
 [invoice configuration](../invoice-configuration/) with typstgen 0.6.5.
 The direct wrapper below continues to accept supplied totals, also with typstgen 0.5.0.
@@ -79,10 +79,10 @@ field):
 | Key | Content |
 | --- | --- |
 | `metadata` | number, dates, references; `show_footer: false` hides the company footer |
-| `recipient` | name, company and `address` for the DIN 5008 address window (`supplier` for quotation requests, `client` for time sheets) |
+| `recipient` | name, company and `address` for the DIN 5008 address window (`supplier` for quotation requests, `client` for time sheets); the DIN layout prints the country only for mail abroad |
 | `salutation` | `greeting` and `introduction` above the table |
 | `items` | positions with `description`, optional `sub_items`, `quantity`, `unit`, `unit_price`, `vat_rate`, `total` |
-| `totals` | `subtotal`, `vat_breakdown`, `vat_total`, `total` |
+| `totals` | `subtotal`, optional `discount_total`, `vat_breakdown`, `vat_total`, `total` |
 | `payment` | invoice only: `due_date`, `payment_terms`, `bank_account` |
 
 `reminder` lists `outstanding_invoices` instead of items, `time-sheet` has `entries`, and
@@ -159,6 +159,9 @@ error: panicked with: totals do not add up:
 totals.total: 3450 ≠ subtotal + VAT = 3451
 ```
 
+`discount_total` is a positive amount and appears as a deduction below the subtotal. E-invoices do not
+support it; typstgen rejects such an invoice.
+
 Fields that are missing are not checked. The templates never compute a number themselves — the
 JSON carries every amount, so whatever writes the JSON calculates them.
 
@@ -207,5 +210,5 @@ check the result with an external one before sending. Field mapping, unit codes 
 categories are in the
 [typstgen e-invoice guide](https://casoon.github.io/typstgen/docs/guides/e-invoices/).
 
-Only invoices are supported — not credit notes. XRechnung and Peppol files are written separately
+[Credit notes](../invoice-profiles/#credit-notes-type-code-381) work the same way. XRechnung and Peppol files are written separately
 with `typstgen e-invoice` ([E-invoice files](../invoice-profiles/#e-invoice-files-xrechnung-and-peppol)).

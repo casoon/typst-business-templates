@@ -29,6 +29,7 @@
     "unit_price": "Einzelpreis",
     "total_price": "Summe",
     "subtotal": "Nettobetrag",
+    "discount": "Rabatt",
     "vat": "MwSt.",
     "total": "Gesamtbetrag",
     "bank": "Bank",
@@ -265,5 +266,32 @@
     "respond_by": "Wir bitten um Ihr Angebot bis zum {date}.",
     "closing": "Für Rückfragen stehen wir Ihnen gerne zur Verfügung.",
     "attachments": "Anlagen"
+  },
+  "time_sheet": {
+    "title": "Stundenzettel",
+    "timesheet_number": "Stundenzettel-Nr.",
+    "employee": "Mitarbeiter",
+    "period": "Zeitraum",
+    "date": "Datum",
+    "description": "Tätigkeit",
+    "time_start": "Von",
+    "time_end": "Bis",
+    "hours": "Stunden",
+    "total_hours": "Gesamtstunden",
+    "billable_hours": "Abrechenbare Stunden",
+    "non_billable_hours": "Nicht abrechenbar",
+    "signature_employee": "Ort, Datum, Unterschrift Mitarbeiter",
+    "signature_client": "Ort, Datum, Unterschrift Auftraggeber",
+    "notes": "Bemerkungen"
+  },
+  "letter": {
+    "default_title": "Schreiben",
+    "inquiries": "Rückfragen an:",
+    "our_reference": "Unser Zeichen",
+    "your_reference": "Ihr Zeichen",
+    "date": "Datum",
+    "closing": "Mit freundlichen Grüßen",
+    "attachments": "Anlagen",
+    "of": "von"
   }
 }

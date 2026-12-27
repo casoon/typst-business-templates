@@ -26,7 +26,7 @@ and [Versions](../releases/).
 | Area | Implemented in this source tree | Boundary |
 | --- | --- | --- |
 | Invoice construction | Named taxes, required fields, notes, custom fields and calculated decimal totals | Caller supplies applicable treatment; no legal/taxability inference |
-| Presentation | Seven languages, DIN/international, A4/Letter, currency and locale choices, SVG logos | `time-sheet` and `letter` retain their German/DIN interface |
+| Presentation | Seven languages, DIN/international, A4/Letter, currency and locale choices, SVG logos | Without a `profile`, labels follow `company.language`; formats stay German, A4 and DIN 5008 |
 | VAT categories | Taxable/reduced, zero, exempt and reverse charge with distinct groups | Category support alone does not establish a national or cross-border case |
 | Sales tax | Explicit additive components with separate bases/rounded amounts, untaxed lines, US dates/USD/account fields | No location-based rates, nexus determination or compounding; PDF/component output |
 | Structured invoices | Existing CII/Factur-X VAT path with PDF/XML value checks | XRechnung 3.0 and Peppol BIS 3.0 as UBL files via `typstgen e-invoice` (checked with Mustang and, on demand, the KoSIT validator with the XRechnung and Peppol 3.0.21 rules); transmission is unimplemented; sales-tax output is rejected by CII and UBL |
@@ -62,7 +62,7 @@ transaction data still need their own applicable checks; unexecuted validators s
 | [#12](https://github.com/casoon/typst-business-templates/issues/12), [#15](https://github.com/casoon/typst-business-templates/issues/15) | Shared rendering/data contract and library/CLI/MCP profile flow implemented for the stated combinations |
 | [#17–#23](https://github.com/casoon/typst-business-templates/issues/17) | Publication/component, masking, metadata, task, locale and brochure implementations are present and checked |
 | [#24](https://github.com/casoon/typst-business-templates/issues/24) | Version namespaces and release strategy documented; publication remains a separate decision |
-| [#14](https://github.com/casoon/typst-business-templates/issues/14) | XRechnung 3.0 and Peppol BIS 3.0 UBL files with catalog output selection, Mustang checks and on-demand KoSIT/Peppol rule checks; transmission and credit notes are not implemented |
+| [#14](https://github.com/casoon/typst-business-templates/issues/14) | XRechnung 3.0 and Peppol BIS 3.0 UBL files (invoices and credit notes, type code 381) with catalog output selection, Mustang checks and on-demand KoSIT/Peppol rule checks; transmission is not implemented |
 | [#11](https://github.com/casoon/typst-business-templates/issues/11), [#13](https://github.com/casoon/typst-business-templates/issues/13) | Initial VAT/configuration/Factur-X/UBL milestone present; the bounded DE case families are released profiles without review by a tax adviser |
 | [#16](https://github.com/casoon/typst-business-templates/issues/16) | FR domestic B2B draft only; no completed national electronic issuance/transmission path |
 | [#25](https://github.com/casoon/typst-business-templates/issues/25) | Package compatibility examples and migration guidance present; migrating a consumer repository is outside this repository's scope (closed) |

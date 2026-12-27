@@ -8,7 +8,7 @@
     "pypdf": "6.21.2"
   },
   "typstgen_wasm": {
-    "version": "0.6.4",
-    "sha256": "ff441472ee7d07714c69562bd6bc22f73b4968f94f363df109ee0d57ce81c8c1"
+    "version": "0.6.5",
+    "sha256": "591495052cc1129b18f02c666378369ec60b9d671cb136c5313282e041dc9ace"
   }
 }

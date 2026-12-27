@@ -49,10 +49,11 @@ an installer and forms. See [Installation](../installation/) for the actual prer
 
 ## Are all documents available in seven languages?
 
-Invoices have translated labels in German, English, French, Spanish, Italian, Dutch and
-Portuguese. Other templates have their own language support; several accounting templates
-retain German labels and DIN-specific formats. Body text comes from your input and is not
-automatically translated. See [Branding and languages](../../guides/branding/).
+All accounting documents (invoice, offer, credit note, reminder, delivery note, order
+confirmation, quotation request, time sheet and letter) have translated labels in German, English,
+French, Spanish, Italian, Dutch and Portuguese, with A4 or US Letter and DIN 5008 or international
+layouts. Body text comes from your input and is not automatically translated. See
+[Branding and languages](../../guides/branding/).
 
 ## Does a successful build mean an e-invoice is ready to send?
 

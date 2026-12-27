@@ -53,9 +53,9 @@ Language is only text selection and does not change invoicing rules.
 
 ## Accounting documents in other languages
 
-`offer`, `order-confirmation`, `delivery-note`, `reminder`, `credit-note` and `quotation-request`
-accept the invoice's `profile:` and `locale:`. Without a profile nothing changes: German labels,
-DD.MM.YY dates, A4 and DIN 5008. A profile selects language, format locale, paper size and layout
+`offer`, `order-confirmation`, `delivery-note`, `reminder`, `credit-note`, `quotation-request`,
+`time-sheet` and `letter` accept the invoice's `profile:` and `locale:`. Without a profile, labels
+follow `company.language`; German date and number formats, A4 and DIN 5008 stay. A profile selects language, format locale, paper size and layout
 for the whole workflow, so an offer, order confirmation, delivery note, invoice and reminder can
 share one profile. The currency of the document data must match `profile.currency`; the
 templates do not convert amounts. Your own text (salutation, notes, terms) is never translated.

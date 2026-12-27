@@ -7,6 +7,28 @@ is archived separately.
 
 ## [Unreleased]
 
+### Added
+
+- **Letter, time sheet:** `profile:` and `locale:` as on the other accounting documents: labels in all seven languages, DIN or international layout, A4 or US Letter. Details: [Languages](https://casoon.github.io/typst-business-templates/docs/guides/branding/#languages).
+- **Credit note:** An item's `vat_rate.exemption_reason` is printed below its description.
+
+### Changed
+
+- **Letter, time sheet:** Labels follow `company.language`, as on the other accounting documents. A company with a language other than `de` no longer gets German labels.
+- **Letter, time sheet:** The footer shows the tax number, as on the invoice.
+- **Invoice, credit note, delivery note, time sheet:** The description column fills the remaining text width on A4 and US Letter, so tables are wider and lines can break differently.
+- **Playground:** Runs the Wasm build of typstgen 0.6.5.
+- **Contributors:** GitHub Actions validates the invoice profiles with Mustang as well.
+
+### Fixed
+
+- **Accounting:** `totals.discount_total` appears as a deduction below the subtotal on invoices, offers, credit notes and order confirmations. Before, it only entered the total. It may also be a plain number, as the schema allows. Details: [Totals check](https://casoon.github.io/typst-business-templates/docs/guides/json-documents/#totals-check).
+- **Accounting:** The totals check no longer skips negative amounts given as JSON numbers.
+- **Accounting:** Negative amounts of 1,000 or more no longer stop the build with `format_locale: "en-US"`.
+- **Accounting:** The DIN 5008 address prints the country in capitals when it differs from the sender's country.
+- **Delivery note, letter:** An address without the optional `house_number` no longer stops the build in the DIN layout.
+- **Time sheet:** Hours are rounded to two decimals instead of cut off.
+
 ## [0.7.1] - 2026-12-10
 
 ### Added

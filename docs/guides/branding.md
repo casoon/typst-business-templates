@@ -8,11 +8,11 @@ Every template takes the company as `company:`, usually `json("/data/company.jso
 is [`company.schema.json`](https://casoon.github.io/typst-business-templates/schema/company.schema.json);
 `name`, `language`, `address` and `contact` are required.
 
-Language support depends on the template. The accounting documents (invoice, offer, order
-confirmation, delivery note, reminder, credit note, quotation request) have translated labels in
-all seven supported languages; `company.language` selects the language unless the `profile` names
-one. `time-sheet` and `letter` still use German labels. Running-text templates use their
-documented locale options. Supply your own body text in the desired language.
+Language support depends on the template. All accounting documents (invoice, offer, order
+confirmation, delivery note, reminder, credit note, quotation request, time sheet, letter) have
+translated labels in all seven supported languages; `company.language` selects the language unless
+the `profile` names one. Without a profile, number and date formats stay German and the page A4 with
+the DIN 5008 layout. Running-text templates use their documented locale options. Supply your own body text in the desired language.
 
 ```json
 {
@@ -126,7 +126,7 @@ from `templates/locale/<language>.json`:
 | `pt` | Portuguese |
 
 Translated labels — title page, table of contents, page numbers, headers — appear in the
-running-text documents, invoices and the credentials sheet. To change individual labels, pass your own
+running-text documents, the accounting documents and the credentials sheet. To change individual labels, pass your own
 dictionary in the shape of
 [`de.json`](https://github.com/casoon/typst-business-templates/blob/main/templates/locale/de.json):
 
@@ -138,10 +138,8 @@ dictionary in the shape of
 )
 ```
 
-Invoices select language independently of tax treatment, layout, currency and formatting through
-[invoice configuration](../invoice-configuration/). Position descriptions and supplied notes
+Accounting documents select language independently of layout, paper, currency and formatting through
+`profile:`; invoices also through [invoice configuration](../invoice-configuration/). Position descriptions and supplied notes
 remain caller-authored text. The [showcase](../../../showcase/) includes all seven invoice languages.
 
-The other accounting documents (offer, credit note, reminder, delivery note, order
-confirmation, quotation request, time sheet, letter) print German labels whatever the language,
-and the handout has German labels too. The text you write yourself is never translated.
+The handout has German labels whatever the language. The text you write yourself is never translated.

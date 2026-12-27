@@ -47,7 +47,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #text(weight: "bold", size: 12pt)[#labels.title]
 
@@ -70,7 +70,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: body-font)
+  #set text(size: 8pt)
 
   #grid(
     columns: (35pt, 1fr, 60pt, 60pt, 100pt),
@@ -91,7 +91,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: body-font)
+    #set text(size: 8pt)
 
     #grid(
       columns: (35pt, 1fr, 60pt, 60pt, 100pt),
@@ -115,7 +115,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: body-font)
+          #set text(size: 7pt)
           #set par(leading: 0.5em)
           #text(weight: "bold")[#labels.requirements:]\
           #for req in item.requirements [
@@ -135,7 +135,7 @@
 
 // Requirements and conditions
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
   #set par(justify: true)
 
   #if "delivery_terms" in data.terms and data.terms.delivery_terms != none [
@@ -174,7 +174,7 @@
 
 // Response requirements
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
   
   #text(weight: "bold")[#labels.should_contain:]
   
@@ -201,7 +201,7 @@
 
 // Closing
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #if "custom_closing" in data and data.custom_closing != none [
     #data.custom_closing

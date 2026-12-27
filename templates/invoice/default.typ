@@ -80,7 +80,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #text(weight: "bold")[#labels.title]
 
@@ -115,12 +115,12 @@
 // ITEMS TABLE SECTION (7-column layout)
 // ============================================================================
 
-// Fixed column widths of the CASOON layout (480pt of the 500pt text width)
-#let item-columns = (35pt, 170pt, 45pt, 45pt, 45pt, 70pt, 70pt)
+// Description column fills the remaining text width on both A4 and US Letter.
+#let item-columns = (35pt, 1fr, 45pt, 45pt, 45pt, 70pt, 70pt)
 
 // Table header
 #block[
-  #set text(size: 8pt, font: body-font)
+  #set text(size: 8pt)
 
   #grid(
     columns: item-columns,
@@ -144,7 +144,7 @@
 // Table rows
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: body-font)
+    #set text(size: 8pt)
 
     #grid(
       columns: item-columns,
@@ -165,7 +165,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: body-font)
+          #set text(size: 7pt)
           #set par(leading: 0.5em)
           #for (i, sub_item) in item.sub_items.enumerate() [
             #let cleaned = if sub_item.starts-with("- ") {
@@ -201,7 +201,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
   #set par(leading: 0.65em)
 
   #let vat-note = if choice.at("profile_id", default: "") == "configured-invoice" { none } else { vat-exemption-note(company) }
