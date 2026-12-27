@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.1": sla
+#import "@local/business-templates:0.7.2": sla
 
 #show: sla.with(
   title: "Service Level Agreement - Cloud Infrastructure Support",

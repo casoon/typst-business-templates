@@ -28,6 +28,7 @@ export default defineConfig({
     noticeStyles,
     casoonPages({
       name: 'typst-business-templates',
+      casoon: { path: '/tool-engineering/', label: 'Tool Engineering' },
       description:
         'Generate standardized business PDFs from JSON data and reusable Typst templates, with fixed build inputs for reproducible output.',
       tagline: 'Deterministic documents with Typst',

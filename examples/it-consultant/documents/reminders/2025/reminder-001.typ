@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.1": reminder
+#import "@local/business-templates:0.7.2": reminder
 
 #reminder(
   data: json("reminder-001.json"),

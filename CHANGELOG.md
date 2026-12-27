@@ -29,6 +29,17 @@ is archived separately.
 - **Delivery note, letter:** An address without the optional `house_number` no longer stops the build in the DIN layout.
 - **Time sheet:** Hours are rounded to two decimals instead of cut off.
 
+## [0.7.2] - 2026-12-21
+
+### Changed
+
+- **Pages:** the project site uses the current shared theme (0.30.4).
+- **Pages:** the footer links the matching CASOON service page.
+
+### Fixed
+
+- **Invoice:** the closing text ("Zahlbar ohne Abzug bis zum …") keeps clear space below the totals instead of sitting directly under them.
+
 ## [0.7.1] - 2026-12-10
 
 ### Added
