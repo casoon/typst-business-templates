@@ -44,7 +44,7 @@
 
 // Title
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #text(weight: "bold", size: 12pt)[
     #if reminder-level == "1" [
@@ -75,7 +75,7 @@
 
 // Outstanding invoices table
 #block[
-  #set text(size: 9pt, font: body-font)
+  #set text(size: 9pt)
 
   #table(
     columns: (80pt, 80pt, 80pt, 80pt, 80pt),
@@ -99,7 +99,7 @@
 
 // Total outstanding
 #align(right)[
-  #set text(size: 11pt, font: body-font)
+  #set text(size: 11pt)
   
   #grid(
     columns: (120pt, 100pt),
@@ -124,7 +124,7 @@
 
 // Payment instructions
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
   #set par(justify: true)
 
   #if "payment_deadline" in data.metadata [

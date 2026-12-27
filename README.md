@@ -65,9 +65,11 @@ not a reviewed national tax preset.
 The package is designed for **European, US and international use** and is MIT-licensed so teams can
 adapt or extend it for additional countries and languages:
 
-- **Languages & paper:** Invoices ship with seven languages (`de`, `en`, `fr`, `es`, `it`, `nl`,
-  `pt`), A4 and US Letter, DIN 5008 or international layouts, and independent currency/number/date
-  formatting. Any label can be overridden or translated via partial locale overrides.
+- **Languages & paper:** All accounting documents (`invoice`, `offer`, `credit-note`, `reminder`,
+  `delivery-note`, `order-confirmation`, `quotation-request`, `time-sheet`, `letter`) ship with
+  seven languages (`de`, `en`, `fr`, `es`, `it`, `nl`, `pt`), A4 and US Letter, DIN 5008 or
+  international layouts, and independent currency/number/date formatting. Any label can be
+  overridden or translated via partial locale overrides.
 - **Tax models:** Supports **VAT** (Europe, including ZUGFeRD / Factur-X, XRechnung 3.0 and Peppol
   BIS 3.0) as well as **additive sales tax** (e.g. US state and local tax components).
 - **National profiles vs. custom configs:** Ready-made tax-case profiles currently cover **Germany**
@@ -121,7 +123,7 @@ Sales-tax invoices produce PDF and component data. Selecting a country or langua
 infer applicable tax rules or transmission requirements.
 
 [Configuration guide](docs/guides/invoice-configuration.md) ·
-[Optional reviewed profiles](docs/guides/invoice-profiles.md)
+[Optional tax-case profiles](docs/guides/invoice-profiles.md)
 
 ## Installation and version
 
@@ -178,7 +180,8 @@ The script builds pinned tools in a project-local cache, runs package/profile ch
 external VAT invoice validation, rebuilds all eight language demos and retains PDFs/reports
 under `output/test/`. It needs Cargo, Python 3, Java and veraPDF. See the
 [acceptance workflow](docs/guides/invoice-profiles.md#local-acceptance-test) for prerequisites.
-`./scripts/check.sh` is the compatibility check for an already installed compiler.
+`./scripts/check.sh` is the compatibility check for an already installed compiler; GitHub Actions
+also runs Mustang validation on the profile suite.
 
 ### Rebuilding the GitHub Pages site and showcase assets
 

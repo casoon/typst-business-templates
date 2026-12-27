@@ -23,9 +23,9 @@ Schemas are published at `https://casoon.github.io/typst-business-templates/sche
 
 Letterhead with logo and a metadata box, DIN 5008 address block with return address line, and a
 four-column company footer (address, contact, tax data, bank account). Font from `font_preset`
-(Helvetica without one), German labels.
-Invoices additionally support seven languages, international layout, A4/US Letter and
-configured VAT or sales-tax components; see [Invoice configuration](../../guides/invoice-configuration/).
+(Helvetica without one). All of them support seven languages, the international layout and A4 or US
+Letter through `profile:`; labels follow `company.language` without one.
+Invoices additionally support configured VAT or sales-tax components; see [Invoice configuration](../../guides/invoice-configuration/).
 
 | Function | Document | Call | Schema | Contents |
 | --- | --- | --- | --- | --- |

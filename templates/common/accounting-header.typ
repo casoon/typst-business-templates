@@ -241,10 +241,12 @@
   period_start: none,
   period_end: none,
   employee: none,
+  labels: (:),
+  date: format_german_date,
 ) = [
-  *Stundenzettel-Nr.:* #timesheet_number\
+  *#labels.at("timesheet_number", default: "Stundenzettel-Nr."):* #timesheet_number\
   #if employee != none [
-    *Mitarbeiter:* #employee\
+    *#labels.at("employee", default: "Mitarbeiter"):* #employee\
   ]
-  *Zeitraum:* #format_german_date(period_start) - #format_german_date(period_end)\
+  *#labels.at("period", default: "Zeitraum"):* #date(period_start) - #date(period_end)\
 ]

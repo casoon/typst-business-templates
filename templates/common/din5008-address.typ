@@ -3,6 +3,20 @@
 
 #import "styles.typ": get-font-preset
 
+/// The country line of a DIN 5008 address: the country in capitals for mail abroad, none within
+/// the sender's country. Compares country_code, else country; prints the line if neither compares.
+#let foreign-country(company, address) = {
+  let sender = if company == none { (:) } else { company.at("address", default: (:)) }
+  let country = address.at("country", default: address.at("country_code", default: none))
+  if country == none or country == "" { return none }
+  for key in ("country_code", "country") {
+    if key in address and key in sender {
+      return if upper(address.at(key)) == upper(sender.at(key)) { none } else { upper(country) }
+    }
+  }
+  upper(country)
+}
+
 /// Renders a DIN 5008-compliant address block with sender line and recipient address
 ///
 /// DIN 5008 specifications:
@@ -68,6 +82,8 @@
       ]
       #recipient.address.street #recipient.address.at("house_number", default: "")\
       #recipient.address.postal_code #recipient.address.city
+      #let country = foreign-country(company, recipient.address)
+      #if country != none [\ #country]
     ]
   ]
 }
@@ -104,9 +120,9 @@
     #set text(size: 8pt, font: get-font-preset(company).body)
     #if company != none [
       #if "business_owner" in company and company.business_owner != none [
-        #company.business_owner · #company.address.street #company.address.house_number · #company.address.postal_code #company.address.city
+        #company.business_owner · #company.address.street #company.address.at("house_number", default: "") · #company.address.postal_code #company.address.city
       ] else [
-        #company.name · #company.address.street #company.address.house_number · #company.address.postal_code #company.address.city
+        #company.name · #company.address.street #company.address.at("house_number", default: "") · #company.address.postal_code #company.address.city
       ]
     ]
   ]
@@ -123,15 +139,19 @@
       #if "name" in delivery_address [
         #delivery_address.name\
       ]
-      #delivery_address.address.street #delivery_address.address.house_number\
+      #delivery_address.address.street #delivery_address.address.at("house_number", default: "")\
       #delivery_address.address.postal_code #delivery_address.address.city
+      #let country = foreign-country(company, delivery_address.address)
+      #if country != none [\ #country]
     ] else if recipient != none [
       #recipient.name\
       #if "company" in recipient and recipient.company != none [
         #recipient.company\
       ]
-      #recipient.address.street #recipient.address.house_number\
+      #recipient.address.street #recipient.address.at("house_number", default: "")\
       #recipient.address.postal_code #recipient.address.city
+      #let country = foreign-country(company, recipient.address)
+      #if country != none [\ #country]
     ]
   ]
 }

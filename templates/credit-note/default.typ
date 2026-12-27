@@ -7,7 +7,7 @@
 #import "../common/accounting-header.typ": credit-note-metadata
 #import "../common/footers.typ": accounting-footer
 #import "../common/accounting-i18n.typ": accounting-context, accounting-head, sentence-with-date
-#import "../common/totals-summary.typ": invoice-totals, vat-exemption-note, check-totals
+#import "../common/totals-summary.typ": invoice-totals, discount-amount, vat-exemption-note, check-totals
 
 /// Renders the document. `data` is described by schema/credit-note.schema.json,
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
@@ -65,12 +65,13 @@
   #v(3pt)
 ]
 
-// Items table
+// Items table (description fills remaining width on both A4 and US Letter)
+#let item-columns = (35pt, 1fr, 45pt, 45pt, 45pt, 70pt, 70pt)
 #block[
-  #set text(size: 8pt, font: body-font)
+  #set text(size: 8pt)
 
   #grid(
-    columns: (35pt, 170pt, 45pt, 45pt, 45pt, 70pt, 70pt),
+    columns: item-columns,
     align: (center, left, center, center, center, right, right),
     row-gutter: 8pt,
 
@@ -90,15 +91,15 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: body-font)
+    #set text(size: 8pt)
 
     #grid(
-      columns: (35pt, 170pt, 45pt, 45pt, 45pt, 70pt, 70pt),
+      columns: item-columns,
       align: (center, left, center, center, center, right, right),
       row-gutter: 5pt,
 
       [#item.position],
-      [#item.description],
+      [#item.description #if item.vat_rate.at("exemption_reason", default: none) != none [#linebreak()#item.vat_rate.exemption_reason]],
       [#item.quantity],
       [#(ctx.unit)(item.unit, quantity: item.quantity)],
       [#item.vat_rate.percentage%],
@@ -119,6 +120,7 @@
   subtotal: data.totals.subtotal,
   vat_breakdown: data.totals.vat_breakdown,
   total: data.totals.total,
+  discount: discount-amount(data.totals),
   labels: labels,
   cur: ctx.cur,
 )

@@ -7,7 +7,7 @@
 #import "../common/accounting-header.typ": offer-metadata
 #import "../common/accounting-i18n.typ": accounting-context, accounting-head
 #import "../common/footers.typ": accounting-footer
-#import "../common/totals-summary.typ": invoice-totals, check-totals
+#import "../common/totals-summary.typ": invoice-totals, discount-amount, check-totals
 
 /// Renders the document. `data` is described by schema/offer.schema.json,
 /// `company` that of company.json. `profile` and `locale` as for the invoice: language, format
@@ -54,7 +54,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #text(weight: "bold")[#labels.title]
 
@@ -77,7 +77,7 @@
 
 // Table header
 #block[
-  #set text(size: 8pt, font: body-font)
+  #set text(size: 8pt)
 
   #grid(
     columns: (35pt, 1fr, 45pt, 45pt, 80pt, 90pt),
@@ -100,7 +100,7 @@
 // Table rows
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: body-font)
+    #set text(size: 8pt)
 
     #grid(
       columns: (35pt, 1fr, 45pt, 45pt, 80pt, 90pt),
@@ -123,7 +123,7 @@
       #v(2pt)
       #pad(left: 35pt)[
         #block[
-          #set text(size: 7pt, font: body-font)
+          #set text(size: 7pt)
           #set par(leading: 0.5em)
           #for (i, sub_item) in item.sub_items.enumerate() [
             #let cleaned = if sub_item.starts-with("- ") {
@@ -154,6 +154,7 @@
   subtotal: data.totals.subtotal,
   vat_breakdown: if "vat_breakdown" in data.totals { data.totals.vat_breakdown } else { () },
   total: data.totals.total,
+  discount: discount-amount(data.totals),
   net: true,
   labels: labels,
   cur: ctx.cur,
@@ -166,7 +167,7 @@
 // ============================================================================
 
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
   #set par(leading: 0.65em)
 
   #data.terms.validity
@@ -203,7 +204,7 @@
 #if "additional_terms" in data.terms and data.terms.additional_terms != none [
   #pagebreak()
 
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #v(20pt)
 

@@ -29,6 +29,7 @@
     "unit_price": "Prezzo unitario",
     "total_price": "Prezzo totale",
     "subtotal": "Subtotale",
+    "discount": "Sconto",
     "vat": "IVA",
     "total": "Importo totale",
     "bank": "Banca",
@@ -265,5 +266,32 @@
     "respond_by": "Le chiediamo cortesemente di inviarci la Sua offerta entro il {date}.",
     "closing": "Restiamo a disposizione per qualsiasi domanda.",
     "attachments": "Allegati"
+  },
+  "time_sheet": {
+    "title": "Foglio ore",
+    "timesheet_number": "N. foglio ore",
+    "employee": "Dipendente",
+    "period": "Periodo",
+    "date": "Data",
+    "description": "Attività",
+    "time_start": "Dalle",
+    "time_end": "Alle",
+    "hours": "Ore",
+    "total_hours": "Ore totali",
+    "billable_hours": "Ore fatturabili",
+    "non_billable_hours": "Non fatturabili",
+    "signature_employee": "Luogo, data, firma del dipendente",
+    "signature_client": "Luogo, data, firma del cliente",
+    "notes": "Note"
+  },
+  "letter": {
+    "default_title": "Lettera",
+    "inquiries": "Contatto:",
+    "our_reference": "Nostro riferimento",
+    "your_reference": "Vostro riferimento",
+    "date": "Data",
+    "closing": "Cordiali saluti",
+    "attachments": "Allegati",
+    "of": "di"
   }
 }

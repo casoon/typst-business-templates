@@ -35,8 +35,9 @@ with independent component amounts and are excluded from the CII adapter.
 [chartlet](https://casoon.github.io/chartlet/) supplies diagrams as SVG.
 
 The accounting documents (invoice, offer, order confirmation, delivery note, reminder, credit note,
-quotation request) support seven languages, DIN/international layout, A4/US Letter and independent
-currency/format choices through the same `profile`. Without a profile they stay German, A4, DIN 5008.
+quotation request, time sheet, letter) support seven languages, DIN/international layout, A4/US Letter and independent
+currency/format choices through the same `profile`. Without a profile,
+labels follow `company.language`; number and date formats stay German, the page A4 and DIN 5008.
 Running-text documents and credentials have their documented branding and locale options.
 
 ## Package version and boundaries

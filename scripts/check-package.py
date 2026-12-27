@@ -5,6 +5,7 @@ Uses the same typstgen binary as check.sh; pypdf inspects the generated PDFs.
 Only synthetic values are generated here. Artifacts live in a temporary directory.
 """
 import argparse
+from decimal import Decimal
 import json
 import shutil
 from pathlib import Path
@@ -163,6 +164,8 @@ Synthetic document content.
         "delivery-note": ("delivery-notes/2025/delivery-note-001", "delivery_note", "title"),
         "reminder": ("reminders/2025/reminder-001", "reminder", "title_first"),
         "quotation-request": ("quotation-requests/2025/quotation-request-001", "quotation_request", "title"),
+        "time-sheet": ("time-sheets/2025/timesheet-001", "time_sheet", "title"),
+        "letter": ("letters/2025/letter-001", "letter", "date"),
     }
     catalogs = {lang: json.loads((REPO / f"templates/locale/{lang}.json").read_text())
                 for lang in ("de", "en", "fr", "es", "it", "nl", "pt")}
@@ -183,7 +186,91 @@ Synthetic document content.
             check(abs(width - (612 if paper == "us-letter" else 595.3)) < 1, f"{function} {format_locale}: wrong paper width {width}")
         compile_source(f"accounting-{function}-currency", locale_import + f'''
 #pkg.{function}(data: json("{function}.json"), company: json("company.json"), profile: (currency: "USD"))
-''', error="currency differs from profile.currency") if function not in ("delivery-note", "quotation-request") else None
+''', error="currency differs from profile.currency") if function not in ("delivery-note", "quotation-request", "time-sheet", "letter") else None
+
+    # Amounts, addresses and hours that need more than the plain examples.
+    company = json.loads((root / "company.json").read_text())
+    minus = "−"  # Typst writes negative numbers with U+2212, not with a hyphen.
+    def eur(amount):
+        return {"amount": amount, "currency": "EUR"}
+    def document_case(name, function, data, profile="", error=None, company_data=company):
+        (root / f"{name}.json").write_text(json.dumps(data))
+        (root / f"{name}-company.json").write_text(json.dumps(company_data))
+        return compile_source(name, locale_import + f'#pkg.{function}(data: json("{name}.json"), company: json("{name}-company.json"){profile})', error=error)
+    def example(function):
+        return json.loads((root / f"{function}.json").read_text())
+    shutil.copyfile(examples / "documents/invoices/2025/invoice.json", root / "invoice.json")
+
+    # Negative amounts, as JSON string and as JSON number.
+    def with_deduction(price, total):
+        data = example("invoice")
+        first = data["items"][0]
+        first.pop("sub_items", None)
+        first.update(quantity="1", unit_price=eur("2000"), total=eur("2000"))
+        data["items"] = [first, dict(first, position=2, description="Deduction", unit_price=eur(price), total=eur(total))]
+        data["totals"] = {"subtotal": eur("765.50"), "vat_total": eur("145.45"), "total": eur("910.95"),
+                          "vat_breakdown": [{"rate": {"code": "Standard", "percentage": "19"}, "base": eur("765.50"), "amount": eur("145.45")}]}
+        return data
+    for kind, amount, wrong in (("string", "-1234.5", "-999"), ("number", -1234.5, -999)):
+        reader = document_case(f"negative-{kind}", "invoice", with_deduction(amount, amount))
+        check(minus + "1234,50" in text(reader), f"Negative amount ({kind}) missing")
+        document_case(f"negative-{kind}-wrong", "invoice", with_deduction(amount, wrong), error="items[1]: total")
+    usd = json.loads(json.dumps(with_deduction("-1234.5", "-1234.5")).replace("EUR", "USD"))
+    reader = document_case("negative-en-us", "invoice", usd, ', profile: (language: "en", format_locale: "en-US", currency: "USD")')
+    check(minus + "$1,234.50" in text(reader), "Negative en-US amount: sign or grouping wrong")
+
+    # house_number is optional in the schema, for the sender as well as the recipient.
+    def without_house_number(value):
+        if isinstance(value, dict):
+            return {key: without_house_number(item) for key, item in value.items() if key != "house_number"}
+        return [without_house_number(item) for item in value] if isinstance(value, list) else value
+    delivery = example("delivery-note")
+    delivery.pop("delivery_address", None)
+    elsewhere = dict(delivery, delivery_address={"name": "Warehouse", "address": dict(delivery["recipient"]["address"])})
+    home, abroad = {"country": "Deutschland", "country_code": "DE"}, {"country": "Österreich", "country_code": "AT"}
+    for name, function, data in (("invoice", "invoice", example("invoice")), ("letter", "letter", example("letter")),
+                                 ("delivery-note", "delivery-note", delivery), ("delivery-address", "delivery-note", elsewhere)):
+        for sender in (company, {key: value for key, value in company.items() if key != "business_owner"}):
+            document_case(f"no-house-number-{name}", function, without_house_number(data), company_data=without_house_number(sender))
+        # The DIN address names the country for mail abroad only; country_code decides, else the country name.
+        for fields in (("country", "country_code"), ("country",), ("country_code",)):
+            sender = json.loads(json.dumps(company))
+            for key in home:
+                sender["address"].pop(key, None)
+            sender["address"].update({key: home[key] for key in fields})
+            for destination in (home, abroad):
+                case = json.loads(json.dumps(data))
+                address = (case.get("delivery_address") or case["recipient"])["address"]
+                for key in home:
+                    address.pop(key, None)
+                address.update({key: destination[key] for key in fields})
+                lines = [line.strip() for line in text(document_case(f"country-{name}", function, case, company_data=sender)).splitlines()]
+                expected = destination[fields[0]].upper()
+                check((expected in lines) == (destination is abroad), f"{name}: country line {expected!r} wrong with {fields}")
+
+    # A discount is part of the total check, so the document has to show it.
+    for function in ("invoice", "offer", "credit-note", "order-confirmation"):
+        for name, discount, vat in (("object", eur("100"), True), ("number", 100, True), ("no-vat", eur("100"), False), ("zero", eur("0"), True)):
+            data = example(function)
+            data["items"] = [dict(data["items"][0], quantity="1", unit_price=eur("1000"), total=eur("1000"))]
+            net = 1000 if name == "zero" else 900
+            tax = Decimal(net) * 19 / 100 if vat else Decimal(0)
+            data["totals"] = {"subtotal": eur("1000"), "discount_total": discount, "vat_total": eur(str(tax)), "total": eur(str(net + tax)),
+                              "vat_breakdown": [{"rate": {"code": "Standard", "percentage": "19"}, "base": eur(str(net)), "amount": eur(str(tax))}] if vat else []}
+            output = text(document_case(f"discount-{function}-{name}", function, data))
+            labels = catalogs["de"]["invoice"]
+            if name == "zero":
+                check(labels["discount"] not in output, f"{function}: discount row without a discount")
+            else:
+                for expected in (labels["subtotal"], labels["discount"], minus + "100,00"):
+                    check(expected in output, f"{function} ({name}): {expected!r} missing")
+
+    # Hours are rounded, not cut off.
+    sheet = example("time-sheet")
+    for hours, german, american in ((7.666, "7,67", "7.67"), ("99.999", "100,00", "100.00"), (8, "8,00", "8.00"), (7.5, "7,50", "7.50")):
+        sheet["entries"][0]["hours"] = sheet["totals"]["total_hours"] = hours
+        for profile, expected in (("", german), (', profile: (language: "en", format_locale: "en-US")', american)):
+            check(expected + " h" in text(document_case("hours", "time-sheet", sheet, profile)), f"Hours {hours}: expected {expected}")
 
     # Optional SEPA QR code (GiroCode): opt-in via payment.epc_qr, absent from the default output.
     invoice = json.loads((examples / "documents/invoices/2025/invoice.json").read_text())

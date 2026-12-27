@@ -2,6 +2,7 @@
 // rule engine or tax-case inference lives in the template package.
 #import "styles.typ": get-language, load-locale
 #import "formatting.typ": format_money, format_german_date, to-datetime
+#import "totals-summary.typ": discount-amount
 
 #let invoice-presentation(profile, company, data) = {
   let defaults = (
@@ -27,7 +28,7 @@
   }
   let totals = data.at("totals", default: (:))
   for key in ("subtotal", "vat_total", "tax_total", "total", "discount_total", "total_outstanding", "reminder_fee", "total_due") {
-    if key in totals {
+    if key in totals and type(totals.at(key)) == dictionary {
       assert(totals.at(key).at("currency", default: "EUR") == choice.currency, message: "totals." + key + ": currency differs from profile.currency")
     }
   }
@@ -56,8 +57,10 @@
   let fraction = parts.at(1, default: "")
   if fraction.len() < 2 { fraction += "0" * (2 - fraction.len()) }
   let whole = parts.first()
-  let negative = whole.starts-with("-")
-  if negative { whole = whole.slice(1) }
+  // `str` writes the sign of a decimal as U+2212, which is longer than one byte.
+  let minus = "\u{2212}"
+  let negative = whole.starts-with(minus)
+  if negative { whole = whole.slice(minus.len()) }
   if format-locale == "en-US" {
     let groups = ()
     while whole.len() > 3 {
@@ -67,7 +70,7 @@
     groups.insert(0, whole)
     whole = groups.join(",")
   }
-  let sign = if negative { "-" } else { "" }
+  let sign = if negative { minus } else { "" }
   let symbol = if invoice-dollar(currency, format-locale, currency-display) { "$" } else { "" }
   sign + symbol + whole + if format-locale in ("en-GB", "en-US") { "." } else { "," } + fraction
 }
@@ -116,7 +119,9 @@
   let rows = ()
   let sales-tax = data.at("tax_model", default: "vat") == "sales-tax"
   let groups = if sales-tax { data.totals.tax_breakdown } else { data.totals.vat_breakdown }
-  if groups.len() > 0 { rows.push([#labels.subtotal:]); rows.push([#money(data.totals.subtotal.amount) #currency]) }
+  let discount = discount-amount(data.totals)
+  if groups.len() > 0 or discount != none { rows.push([#labels.subtotal:]); rows.push([#money(data.totals.subtotal.amount) #currency]) }
+  if discount != none { rows.push([#labels.discount:]); rows.push([#money(-discount) #currency]) }
   for vat in groups {
     let pct = if type(vat.rate) == dictionary { vat.rate.percentage } else { vat.rate }
     let label = if sales-tax { vat.label } else { labels.vat }

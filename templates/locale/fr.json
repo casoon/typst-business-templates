@@ -29,6 +29,7 @@
     "unit_price": "Prix unitaire",
     "total_price": "Prix total",
     "subtotal": "Sous-total",
+    "discount": "Remise",
     "vat": "TVA",
     "total": "Montant total",
     "bank": "Banque",
@@ -265,5 +266,32 @@
     "respond_by": "Nous vous prions de nous faire parvenir votre devis avant le {date}.",
     "closing": "Nous restons à votre disposition pour toute question.",
     "attachments": "Pièces jointes"
+  },
+  "time_sheet": {
+    "title": "Feuille de temps",
+    "timesheet_number": "N° feuille de temps",
+    "employee": "Collaborateur",
+    "period": "Période",
+    "date": "Date",
+    "description": "Activité",
+    "time_start": "De",
+    "time_end": "À",
+    "hours": "Heures",
+    "total_hours": "Total d'heures",
+    "billable_hours": "Heures facturables",
+    "non_billable_hours": "Non facturables",
+    "signature_employee": "Lieu, date, signature du collaborateur",
+    "signature_client": "Lieu, date, signature du client",
+    "notes": "Remarques"
+  },
+  "letter": {
+    "default_title": "Lettre",
+    "inquiries": "Renseignements :",
+    "our_reference": "Nos réf.",
+    "your_reference": "Vos réf.",
+    "date": "Date",
+    "closing": "Cordialement",
+    "attachments": "Pièces jointes",
+    "of": "sur"
   }
 }

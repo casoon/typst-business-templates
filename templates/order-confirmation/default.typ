@@ -7,7 +7,7 @@
 #import "../common/formatting.typ": document-metadata
 #import "../common/din5008-address.typ": din5008-address-block
 #import "../common/accounting-header.typ": order-confirmation-metadata
-#import "../common/totals-summary.typ": invoice-totals, check-totals
+#import "../common/totals-summary.typ": invoice-totals, discount-amount, check-totals
 
 /// Renders the document. `data` is described by schema/order-confirmation.schema.json,
 /// `company` that of company.json. `profile` and `locale` as for the invoice (language, format
@@ -44,7 +44,7 @@
 
 // Title and intro
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
 
   #text(weight: "bold", size: 12pt)[#labels.title]
 
@@ -67,7 +67,7 @@
 
 // Items table
 #block[
-  #set text(size: 8pt, font: body-font)
+  #set text(size: 8pt)
 
   #grid(
     columns: (35pt, 1fr, 50pt, 50pt, 80pt, 90pt),
@@ -89,7 +89,7 @@
 
 #for item in data.items [
   #block[
-    #set text(size: 8pt, font: body-font)
+    #set text(size: 8pt)
 
     #grid(
       columns: (35pt, 1fr, 50pt, 50pt, 80pt, 90pt),
@@ -125,6 +125,7 @@
   subtotal: data.totals.subtotal,
   vat_breakdown: data.totals.vat_breakdown,
   total: data.totals.total,
+  discount: discount-amount(data.totals),
   labels: labels,
   cur: ctx.cur,
 )
@@ -135,7 +136,7 @@
 #let terms = { let t = data.at("terms", default: none); if t == none { (:) } else { t } }
 
 #block[
-  #set text(size: 10pt, font: body-font)
+  #set text(size: 10pt)
   #set par(justify: true)
 
   #if "payment_terms" in terms and terms.payment_terms != none [

@@ -49,16 +49,32 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Read the pinned typstgen version
+      - name: Read the pinned typstgen and Mustang versions
         id: pins
-        run: echo "typstgen=$(jq -r .typstgen tool-versions.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "typstgen=$(jq -r .typstgen tool-versions.json)" >> "$GITHUB_OUTPUT"
+          echo "mustang_url=$(jq -r .mustang.url profiles/validators.json)" >> "$GITHUB_OUTPUT"
+          echo "mustang_sha=$(jq -r .mustang.sha256 profiles/validators.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - uses: actions/cache@v4
         with:
-          path: ~/.cargo/bin/typstgen
-          key: typstgen-${{ steps.pins.outputs.typstgen }}
+          path: |
+            ~/.cargo/bin/typstgen
+            .cache/mustang.jar
+          key: typstgen-${{ steps.pins.outputs.typstgen }}-mustang-${{ steps.pins.outputs.mustang_sha }}
       - name: Install typstgen
         run: command -v typstgen || cargo install typstgen --version "${{ steps.pins.outputs.typstgen }}" --locked
+      - name: Download and verify Mustang validator
+        run: |
+          mkdir -p .cache
+          if [ ! -f .cache/mustang.jar ]; then
+            curl -fsSL -o .cache/mustang.jar "${{ steps.pins.outputs.mustang_url }}"
+          fi
+          echo "${{ steps.pins.outputs.mustang_sha }}  .cache/mustang.jar" | sha256sum -c -
       - name: Install PDF inspection tools
         run: python3 -m pip install "pypdf==$(jq -r .python_packages.pypdf tool-versions.json)"
-      - name: Check profiles and canonical PDF/XML values
-        run: python3 scripts/check-profiles.py --typstgen "$HOME/.cargo/bin/typstgen"
+      - name: Check profiles, canonical PDF/XML values and Mustang validation
+        run: python3 scripts/check-profiles.py --typstgen "$HOME/.cargo/bin/typstgen" --mustang .cache/mustang.jar --java java

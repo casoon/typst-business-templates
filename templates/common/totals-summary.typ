@@ -9,6 +9,7 @@
 /// - subtotal: Subtotal amount
 /// - vat_breakdown: Array of VAT entries with rate and amount
 /// - total: Total amount including VAT
+/// - discount: Optional discount on the subtotal (decimal, see discount-amount), printed as a deduction
 /// - locale: Optional locale dictionary for labels
 /// - net: the document is net (offer); without VAT rows the total reads "Gesamtbetrag (netto)"
 ///
@@ -24,9 +25,10 @@
   subtotal: none,
   vat_breakdown: (),
   total: none,
+  discount: none,
   locale: none,
   net: false,
-  // Optional: labels (subtotal, vat, total, net_suffix) and `cur`, a function that formats an
+  // Optional: labels (subtotal, discount, vat, total, net_suffix) and `cur`, a function that formats an
   // amount with its currency. Without them: German labels and EUR.
   labels: none,
   cur: none,
@@ -54,13 +56,16 @@
   align(right)[
     #set text(size: 10pt)
     
-    // Without VAT (e.g. Kleinunternehmer) only the total is shown
+    // Without VAT (e.g. Kleinunternehmer) and discount only the total is shown
     #{
       let rows = ()
       
       // Subtotal
-      if vat_breakdown.len() > 0 {
+      if vat_breakdown.len() > 0 or discount != none {
         rows.push(([#l-subtotal:], [#cur(subtotal.amount)]))
+      }
+      if discount != none {
+        rows.push(([#if labels != none { labels.discount } else { "Rabatt" }:], [#cur(-discount)]))
       }
       
       // VAT breakdown
@@ -223,9 +228,16 @@
 }
 
 // An amount from JSON ("1400", 1400 or (amount: "1400", currency: "EUR")) as decimal, or none.
+// `str` writes negative numbers with U+2212 instead of a hyphen, so both signs are accepted.
 #let _decimal(value) = {
   let v = if type(value) == dictionary { value.at("amount", default: none) } else { value }
-  if v == none or str(v).match(regex("^-?\d+(\.\d+)?$")) == none { none } else { decimal(str(v)) }
+  if v == none or str(v).match(regex("^[-\u{2212}]?\d+(\.\d+)?$")) == none { none } else { decimal(str(v)) }
+}
+
+/// The discount on the subtotal as decimal, or none if there is none to print.
+#let discount-amount(totals) = {
+  let discount = _decimal(totals.at("discount_total", default: none))
+  if discount == none or discount == 0 { none } else { discount }
 }
 
 /// Stops the build if the totals in `data` do not add up: each item's total against
