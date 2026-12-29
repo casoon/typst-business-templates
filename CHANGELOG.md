@@ -27,6 +27,8 @@ is archived separately.
 - **Accounting:** Negative amounts of 1,000 or more no longer stop the build with `format_locale: "en-US"`.
 - **Accounting:** The DIN 5008 address prints the country in capitals when it differs from the sender's country.
 - **Delivery note, letter:** An address without the optional `house_number` no longer stops the build in the DIN layout.
+- **Contract, SLA:** A party address without `house_number` no longer stops the build.
+- **Branding:** The `company-footer()` helper keeps the address line of a company without `house_number`. Before, it left out the whole line.
 - **Time sheet:** Hours are rounded to two decimals instead of cut off.
 
 ## [0.7.2] - 2026-12-21
