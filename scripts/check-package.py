@@ -248,6 +248,32 @@ Synthetic document content.
                 expected = destination[fields[0]].upper()
                 check((expected in lines) == (destination is abroad), f"{name}: country line {expected!r} wrong with {fields}")
 
+    # The title pages of contract and SLA take party addresses in the same shape.
+    for case, house_number, line in (("without", "", "Hauptstraße 5"), ("with", ', house_number: "5"', "Hauptstraße 5")):
+        street = "Hauptstraße" if house_number else "Hauptstraße 5"
+        party = f'(name: "Example Party", address: (street: "{street}"{house_number}, postal_code: "10115", city: "Berlin"))'
+        for function, parties in (("contract", f"parties: ({party}, {party})"), ("sla", f"service_provider: {party}, customer: {party}")):
+            reader = compile_source(f"party-address-{function}-{case}", locale_import + f'''
+#show: pkg.{function}.with(title: "Example", {parties}, company: json("company.json"))
+Text
+''')
+            lines = [item.strip() for item in reader.pages[0].extract_text().splitlines()]
+            check(" ".join(lines).count(line) == 2, f"{function} {case} house_number: party addresses missing")
+
+    # company-footer() is not exported by the package; it is used from copied templates.
+    shutil.copytree(REPO / "templates", root / "copied")
+    for case, address, expected in (
+        ("without", 'street: "Hauptstraße 5"', ["Hauptstraße 5, 10115 Berlin"]),
+        ("with", 'street: "Hauptstraße", house_number: "5"', ["Hauptstraße 5, 10115 Berlin", "No. 5"]),
+    ):
+        reader = compile_source(f"company-footer-{case}", f'''
+#import "copied/common/styles.typ": company-footer
+#company-footer((address: ({address}, postal_code: "10115", city: "Berlin"), footer: (columns: ((lines: (
+  "{{address.street}} {{address.house_number}}, {{address.postal_code}} {{address.city}}", "No. {{address.house_number}}", "Tel. {{contact.phone}}")),))))
+''')
+        lines = [line.strip() for line in text(reader).splitlines() if line.strip()]
+        check(lines == expected, f"company-footer {case} house_number: {lines}")
+
     # A discount is part of the total check, so the document has to show it.
     for function in ("invoice", "offer", "credit-note", "order-confirmation"):
         for name, discount, vat in (("object", eur("100"), True), ("number", 100, True), ("no-vat", eur("100"), False), ("zero", eur("0"), True)):

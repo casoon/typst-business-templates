@@ -160,7 +160,7 @@
               },
               "lines": {
                 "type": "array",
-                "description": "Lines with placeholders: {name}, {business_owner}, {tax_id}, {vat_id}, {address.street|house_number|postal_code|city|country}, {contact.phone|email|website}, {bank_account.bank_name|iban|bic|account_holder}. Lines with unresolved placeholders are skipped.",
+                "description": "Lines with placeholders: {name}, {business_owner}, {tax_id}, {vat_id}, {address.street|house_number|postal_code|city|country}, {contact.phone|email|website}, {bank_account.bank_name|iban|bic|account_holder}. Lines with unresolved placeholders are skipped; next to {address.street}, a missing house_number is left out instead.",
                 "items": {
                   "type": "string"
                 }

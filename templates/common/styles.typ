@@ -305,8 +305,13 @@
   if result.contains("{address.street}") and "address" in company and "street" in company.address {
     result = result.replace("{address.street}", company.address.street)
   }
-  if result.contains("{address.house_number}") and "address" in company and "house_number" in company.address {
-    result = result.replace("{address.house_number}", company.address.house_number)
+  if result.contains("{address.house_number}") and "address" in company {
+    if "house_number" in company.address {
+      result = result.replace("{address.house_number}", company.address.house_number)
+    } else if template.contains("{address.street}") {
+      // Optional: the street may include the number, so the address line stays.
+      result = result.replace(regex(" ?\\{address\\.house_number\\}"), "")
+    }
   }
   if result.contains("{address.postal_code}") and "address" in company and "postal_code" in company.address {
     result = result.replace("{address.postal_code}", company.address.postal_code)

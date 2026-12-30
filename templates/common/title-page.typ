@@ -291,7 +291,7 @@
         #if party1-address != none [
           #v(0.3em)
           #text(size: size-small)[
-            #party1-address.street #party1-address.house_number\
+            #party1-address.street #party1-address.at("house_number", default: "")\
             #party1-address.postal_code #party1-address.city
           ]
         ]
@@ -314,7 +314,7 @@
         #if party2-address != none [
           #v(0.3em)
           #text(size: size-small)[
-            #party2-address.street #party2-address.house_number\
+            #party2-address.street #party2-address.at("house_number", default: "")\
             #party2-address.postal_code #party2-address.city
           ]
         ]
