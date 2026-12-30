@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.2": documentation
+#import "@local/business-templates:0.8.0": documentation
 
 #show: documentation.with(
   document_number: "DOC-2025-003",

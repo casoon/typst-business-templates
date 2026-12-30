@@ -7,7 +7,7 @@
 //   Page 2+: Schülerblatt (student material) — visually engaging
 //
 // USAGE (Package Import):
-//   #import "@local/business-templates:0.7.2": handout
+//   #import "@local/business-templates:0.8.0": handout
 //   #show: handout.with(
 //     title: "Argumentationsanalyse im KI-Zeitalter",
 //     handout-type: "Aufgabenblatt",
