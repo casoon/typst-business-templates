@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.2": contract
+#import "@local/business-templates:0.8.0": contract
 
 #show: contract.with(
   title: "Dienstleistungsvertrag IT-Beratung",

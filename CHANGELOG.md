@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-30
+
 ### Added
 
 - **Letter, time sheet:** `profile:` and `locale:` as on the other accounting documents: labels in all seven languages, DIN or international layout, A4 or US Letter. Details: [Languages](https://casoon.github.io/typst-business-templates/docs/guides/branding/#languages).

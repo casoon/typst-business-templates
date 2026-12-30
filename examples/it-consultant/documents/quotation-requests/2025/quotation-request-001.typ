@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.7.2": quotation-request
+#import "@local/business-templates:0.8.0": quotation-request
 
 #quotation-request(
   data: json("quotation-request-001.json"),
