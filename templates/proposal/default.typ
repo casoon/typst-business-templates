@@ -16,7 +16,7 @@
   budget: none,
   timeline: none,
   version: "1.0",
-  status: "Angebot",
+  status: auto,
   tags: (),
   created_at: none,
   valid_until: none,
@@ -32,6 +32,8 @@
   let company = if company != none { company } else { (:) }
   set document(..prose-metadata(company, title, document_number, created_at, authors: authors))
   let locale = load-locale(locale, company)
+  let labels = locale.proposal
+  let status = if status == auto { labels.status_offer } else { status }
   
   let accent-color = get-accent-color(company)
   let primary-color = get-primary-color(company)
@@ -49,7 +51,7 @@
           align: (left, center, right),
           [#document_number],
           [#title],
-          [#if valid_until != none [Gültig bis: #valid_until]]
+          [#if valid_until != none [#labels.valid_until: #valid_until]]
         )
         #v(5pt)
         #line(length: 100%, stroke: border-thin)
@@ -110,7 +112,7 @@
         company: company,
         logo: logo,
         title: title,
-        document-type: "PROJEKTVORSCHLAG",
+        document-type: labels.document_type,
         document-number: document_number,
         accent-color: accent-color,
         info-box-content: align(left)[
@@ -120,26 +122,26 @@
             row-gutter: 14pt,
             align: (right, left),
 
-            [*Projekt:*], [#text(size: size-large, weight: "bold")[#project_name]],
-            [*Auftraggeber:*], [#client_name],
+            [*#locale.common.project:*], [#text(size: size-large, weight: "bold")[#project_name]],
+            [*#labels.client:*], [#client_name],
             ..if budget != none {
-              ([*Budget:*], [#text(fill: accent-color, weight: "bold")[#budget]])
+              ([*#labels.budget:*], [#text(fill: accent-color, weight: "bold")[#budget]])
             } else { () },
             ..if timeline != none {
-              ([*Zeitrahmen:*], [#timeline])
+              ([*#labels.timeline:*], [#timeline])
             } else { () },
-            [*Version:*], [#version],
-            [*Status:*], [#text(fill: accent-color, weight: "bold")[#upper(status)]],
+            [*#locale.common.version:*], [#version],
+            [*#locale.common.status:*], [#text(fill: accent-color, weight: "bold")[#upper(status)]],
             ..if created_at != none {
-              ([*Datum:*], [#created_at])
+              ([*#locale.common.date:*], [#created_at])
             } else { () },
             ..if valid_until != none {
-              ([*Gültig bis:*], [#valid_until])
+              ([*#labels.valid_until:*], [#valid_until])
             } else { () },
           )
         ],
         tags: tags,
-        authors: if authors.len() > 0 { "Erstellt von: " + authors.join(", ") } else { none },
+        authors: if authors.len() > 0 { locale.common.created_by + ": " + authors.join(", ") } else { none },
       )
     ]
     
@@ -155,7 +157,7 @@
       #outline(
         title: [
           #set text(size: size-xxlarge, weight: "bold")
-          Inhalt
+          #labels.contents
         ],
         indent: 1em,
         depth: 3,
@@ -181,7 +183,7 @@
 
   align(center)[
     #text(size: size-xxlarge, weight: "bold", fill: accent-color)[
-      Nächste Schritte
+      #labels.next_steps
     ]
 
     #v(30pt)
@@ -195,24 +197,25 @@
       #align(left)[
         #set text(size: size-normal)
         
-        Wir freuen uns darauf, dieses Projekt mit Ihnen umzusetzen.
+        #labels.closing
 
         #v(15pt)
 
-        *Kontakt:*\
+        *#labels.contact:*\
         #if "contact" in company [
           #if "email" in company.contact [
             Email: #link("mailto:" + company.contact.email)[#company.contact.email]\
           ]
           #if "phone" in company.contact [
-            Telefon: #company.contact.phone
+            #labels.phone: #company.contact.phone
           ]
         ]
 
         #v(15pt)
 
         #if valid_until != none [
-          *Gültigkeit:* Dieses Angebot ist gültig bis #valid_until
+          #let note = labels.validity_note.split("{date}")
+          *#labels.validity:* #note.first()#valid_until#note.slice(1).join()
         ]
       ]
     ]

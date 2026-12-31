@@ -13,7 +13,10 @@
     "table_of_contents": "Índice",
     "notes": "Notas",
     "type": "Tipo",
-    "document": "Documento"
+    "document": "Documento",
+    "updated": "Atualizado",
+    "signatures": "Assinaturas",
+    "signature_line": "Local, data, assinatura"
   },
   "invoice": {
     "title": "Fatura",
@@ -293,5 +296,53 @@
     "closing": "Com os melhores cumprimentos",
     "attachments": "Anexos",
     "of": "de"
+  },
+  "contract": {
+    "contract_type": "Contrato de prestação de serviços",
+    "contractor": "Prestador",
+    "client": "Cliente",
+    "effective_date": "Em vigor desde",
+    "termination_date": "Em vigor até",
+    "created": "Criado em"
+  },
+  "sla": {
+    "document_type": "ACORDO DE NÍVEL DE SERVIÇO",
+    "service_provider": "Prestador de serviços",
+    "effective_date": "Em vigor desde",
+    "termination_date": "Em vigor até",
+    "review_period": "Ciclo de revisão",
+    "status_active": "Ativo"
+  },
+  "proposal": {
+    "document_type": "PROPOSTA DE PROJETO",
+    "status_offer": "Proposta",
+    "client": "Cliente",
+    "budget": "Orçamento",
+    "timeline": "Calendário",
+    "valid_until": "Válido até",
+    "contents": "Conteúdo",
+    "next_steps": "Próximos passos",
+    "closing": "Teremos todo o gosto em realizar este projeto consigo.",
+    "contact": "Contacto",
+    "phone": "Telefone",
+    "validity": "Validade",
+    "validity_note": "Esta proposta é válida até {date}"
+  },
+  "protocol": {
+    "document_type": "ATA DE REUNIÃO",
+    "time": "Hora",
+    "location": "Local",
+    "moderator": "Moderação",
+    "note_taker": "Redação da ata",
+    "participants": "Participantes",
+    "absent": "Ausências justificadas",
+    "agenda": "Ordem de trabalhos",
+    "created_on": "Ata elaborada em"
+  },
+  "specification": {
+    "document_type": "ESPECIFICAÇÃO",
+    "status_draft": "Rascunho",
+    "client": "Cliente",
+    "subject": "Assunto"
   }
 }

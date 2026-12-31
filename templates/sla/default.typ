@@ -17,7 +17,7 @@
   termination_date: none,
   review_period: none,
   version: "1.0",
-  status: "Aktiv",
+  status: auto,
   created_at: none,
   show_toc: true,
   company: none,
@@ -30,6 +30,9 @@
   let company = if company != none { company } else { (:) }
   set document(..prose-metadata(company, title, document_number, created_at))
   let locale = load-locale(locale, company)
+  let labels = locale.sla
+  let l-customer = labels.at("customer", default: locale.common.client)
+  let status = if status == auto { labels.status_active } else { status }
   
   let accent-color = get-accent-color(company)
   let primary-color = get-primary-color(company)
@@ -47,7 +50,7 @@
           align: (left, center, right),
           [#document_number],
           [#title],
-          [Version #version]
+          [#locale.common.version #version]
         )
         #v(5pt)
         #line(length: 100%, stroke: border-thin)
@@ -61,6 +64,7 @@
       status: status,
       version: version,
       last_updated: effective_date,
+      last-updated-label: labels.effective_date,
     ) } else { none }
   )
 
@@ -96,63 +100,6 @@
   // TITLE PAGE
   // ============================================================================
 
-  // Extract locale labels with fallbacks
-  let l-service-provider = if "sla" in locale and "service_provider" in locale.sla { 
-    locale.sla.service_provider 
-  } else { 
-    "Service Provider" 
-  }
-  
-  let l-customer = if "sla" in locale and "customer" in locale.sla { 
-    locale.sla.customer 
-  } else if "common" in locale and "client" in locale.common { 
-    locale.common.client 
-  } else { 
-    "Kunde" 
-  }
-  
-  let l-document-type = if "sla" in locale and "document_type" in locale.sla { 
-    locale.sla.document_type 
-  } else { 
-    "SERVICE LEVEL AGREEMENT" 
-  }
-  
-  let l-version = if "common" in locale and "version" in locale.common { 
-    locale.common.version 
-  } else { 
-    "Version" 
-  }
-  
-  let l-status = if "common" in locale and "status" in locale.common { 
-    locale.common.status 
-  } else { 
-    "Status" 
-  }
-  
-  let l-effective-date = if "sla" in locale and "effective_date" in locale.sla { 
-    locale.sla.effective_date 
-  } else { 
-    "Gültig ab" 
-  }
-  
-  let l-termination-date = if "sla" in locale and "termination_date" in locale.sla { 
-    locale.sla.termination_date 
-  } else { 
-    "Laufzeit bis" 
-  }
-  
-  let l-review-period = if "sla" in locale and "review_period" in locale.sla { 
-    locale.sla.review_period 
-  } else { 
-    "Review-Zyklus" 
-  }
-  
-  let l-created-at = if "common" in locale and "created" in locale.common { 
-    locale.common.created 
-  } else { 
-    "Erstellt am" 
-  }
-
   // Extract party names and addresses (a party is a dictionary or a plain name string)
   let party-name(party) = if type(party) == dictionary {
     if "company" in party and party.company != none { party.company } else { party.at("name", default: none) }
@@ -168,19 +115,19 @@
 
   // Build metadata dictionary
   let metadata = (:)
-  metadata.insert(l-version, version)
-  metadata.insert(l-status, text(fill: accent-color, weight: "bold")[#upper(status)])
+  metadata.insert(locale.common.version, version)
+  metadata.insert(locale.common.status, text(fill: accent-color, weight: "bold")[#upper(status)])
   if effective_date != none {
-    metadata.insert(l-effective-date, effective_date)
+    metadata.insert(labels.effective_date, effective_date)
   }
   if termination_date != none {
-    metadata.insert(l-termination-date, termination_date)
+    metadata.insert(labels.termination_date, termination_date)
   }
   if review_period != none {
-    metadata.insert(l-review-period, review_period)
+    metadata.insert(labels.review_period, review_period)
   }
   if created_at != none {
-    metadata.insert(l-created-at, created_at)
+    metadata.insert(locale.common.created, created_at)
   }
 
   if show-title-page {
@@ -193,10 +140,10 @@
         company: company,
         logo: logo,
         title: title,
-        document-type: l-document-type,
+        document-type: labels.document_type,
         document-number: document_number,
         accent-color: accent-color,
-        party1-label: l-service-provider,
+        party1-label: labels.service_provider,
         party1-name: party1-name,
         party1-address: party1-address,
         party2-label: l-customer,
@@ -218,7 +165,7 @@
       #outline(
         title: [
           #set text(size: size-xxlarge, weight: "bold")
-          Inhaltsverzeichnis
+          #locale.common.table_of_contents
         ],
         indent: 1em,
         depth: 3,
@@ -242,7 +189,7 @@
 
   v(1fr)
 
-  text(size: size-large, weight: "bold")[Unterschriften]
+  text(size: size-large, weight: "bold")[#locale.common.signatures]
 
   v(30pt)
 
@@ -257,9 +204,9 @@
       inset: (top: 8pt),
     )[
       #align(left)[
-        Service Provider\
+        #labels.service_provider\
         #v(0.3em)
-        #text(size: size-small)[Ort, Datum, Unterschrift]
+        #text(size: size-small)[#locale.common.signature_line]
       ]
     ],
 
@@ -269,9 +216,9 @@
       inset: (top: 8pt),
     )[
       #align(left)[
-        Kunde\
+        #l-customer\
         #v(0.3em)
-        #text(size: size-small)[Ort, Datum, Unterschrift]
+        #text(size: size-small)[#locale.common.signature_line]
       ]
     ],
   )

@@ -291,7 +291,7 @@
           align: (left, center, right),
           [#category #if subject != none [· #subject]],
           [Seite #counter(page).display()],
-          [Language Toolbox],
+          [#company.at("name", default: "")],
         )
       ]
     },

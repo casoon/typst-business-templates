@@ -13,7 +13,10 @@
     "table_of_contents": "Índice",
     "notes": "Notas",
     "type": "Tipo",
-    "document": "Documento"
+    "document": "Documento",
+    "updated": "Actualizado",
+    "signatures": "Firmas",
+    "signature_line": "Lugar, fecha, firma"
   },
   "invoice": {
     "title": "Factura",
@@ -293,5 +296,53 @@
     "closing": "Atentamente",
     "attachments": "Anexos",
     "of": "de"
+  },
+  "contract": {
+    "contract_type": "Contrato de prestación de servicios",
+    "contractor": "Prestador",
+    "client": "Cliente",
+    "effective_date": "Vigente desde",
+    "termination_date": "Vigente hasta",
+    "created": "Creado el"
+  },
+  "sla": {
+    "document_type": "ACUERDO DE NIVEL DE SERVICIO",
+    "service_provider": "Proveedor de servicios",
+    "effective_date": "Vigente desde",
+    "termination_date": "Vigente hasta",
+    "review_period": "Ciclo de revisión",
+    "status_active": "Activo"
+  },
+  "proposal": {
+    "document_type": "PROPUESTA DE PROYECTO",
+    "status_offer": "Oferta",
+    "client": "Cliente",
+    "budget": "Presupuesto",
+    "timeline": "Plazo",
+    "valid_until": "Válido hasta",
+    "contents": "Contenido",
+    "next_steps": "Próximos pasos",
+    "closing": "Será un placer realizar este proyecto con ustedes.",
+    "contact": "Contacto",
+    "phone": "Teléfono",
+    "validity": "Validez",
+    "validity_note": "Esta oferta es válida hasta el {date}"
+  },
+  "protocol": {
+    "document_type": "ACTA DE REUNIÓN",
+    "time": "Hora",
+    "location": "Lugar",
+    "moderator": "Moderación",
+    "note_taker": "Redacción del acta",
+    "participants": "Participantes",
+    "absent": "Ausencias justificadas",
+    "agenda": "Orden del día",
+    "created_on": "Acta redactada el"
+  },
+  "specification": {
+    "document_type": "ESPECIFICACIÓN",
+    "status_draft": "Borrador",
+    "client": "Cliente",
+    "subject": "Asunto"
   }
 }

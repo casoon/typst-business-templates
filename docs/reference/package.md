@@ -65,15 +65,16 @@ Template-specific parameters, with defaults:
 | --- | --- |
 | `concept` | `title`, `document_number`, `client_name`, `project_name`, `version: "1.0"`, `status: "Entwurf"`, `tags: ()`, `created_at`, `authors: ()`, `show_toc: true` |
 | `documentation` | `title`, `document_number`, `subject`, `client_name`, `project_name`, `doc_type: "Dokumentation"`, `version: "1.0"`, `status: "Entwurf"`, `tags: ()`, `authors: ()`, `created_at`, `show_toc: true` |
-| `contract` | `title`, `document_number`, `contract_type: "Dienstleistungsvertrag"`, `parties: ()`, `effective_date`, `termination_date`, `created_at`, `status`, `show_toc: true` |
+| `contract` | `title`, `document_number`, `contract_type: auto`, `parties: ()`, `effective_date`, `termination_date`, `created_at`, `status`, `show_toc: true` |
 | `protocol` | `title`, `document_number`, `meeting_date`, `meeting_time`, `location`, `participants: ()`, `absent: ()`, `moderator`, `note_taker`, `created_at`, `show_toc: false` |
-| `specification` | `title`, `document_number`, `subject`, `client_name`, `project_name`, `version: "1.0"`, `status: "Entwurf"`, `tags: ()`, `authors: ()`, `created_at`, `last_updated`, `show_toc: true` |
-| `proposal` | `title`, `document_number`, `client_name`, `project_name`, `budget`, `timeline`, `version: "1.0"`, `status: "Angebot"`, `tags: ()`, `created_at`, `valid_until`, `authors: ()`, `show_toc: true` |
-| `sla` | `title`, `document_number`, `service_provider`, `customer`, `effective_date`, `termination_date`, `review_period`, `version: "1.0"`, `status: "Aktiv"`, `created_at`, `show_toc: true` |
+| `specification` | `title`, `document_number`, `subject`, `client_name`, `project_name`, `version: "1.0"`, `status: auto`, `tags: ()`, `authors: ()`, `created_at`, `last_updated`, `show_toc: true` |
+| `proposal` | `title`, `document_number`, `client_name`, `project_name`, `budget`, `timeline`, `version: "1.0"`, `status: auto`, `tags: ()`, `created_at`, `valid_until`, `authors: ()`, `show_toc: true` |
+| `sla` | `title`, `document_number`, `service_provider`, `customer`, `effective_date`, `termination_date`, `review_period`, `version: "1.0"`, `status: auto`, `created_at`, `show_toc: true` |
 | `task-list` | `title: "Aufgabenliste"`, `subtitle`, `project`, `client`, `document-number`, `created` (today), `tasks: ()`, `categories: ()`, `roles: ()`, `notes` |
 | `handout` | `title`, `handout-type: "Aufgabenblatt"`, `category`, `subject`, `target-group: "Oberstufe"`, `ai-context`, `competencies: ()`, `duration`, `materials: ()`, `version: "1.0"` |
 
-Parameters without a default shown default to `none`. Dates are strings and printed as given.
+Parameters without a default shown default to `none`. `auto` prints the usual term in the document
+language, in German "Dienstleistungsvertrag", "Entwurf", "Angebot" and "Aktiv". Dates are strings and printed as given.
 
 `task-list` is usually called directly with an empty body (`#task-list(…)[]`). A task is a
 dictionary with `title` and optionally `status` (`todo`, `in-progress`, `done`, `blocked`),
