@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.8.0": credentials
+#import "@local/business-templates:0.9.0": credentials
 
 #credentials(
   data: json("credentials.json"),

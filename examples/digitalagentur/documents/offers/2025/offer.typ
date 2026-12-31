@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.8.0": offer
+#import "@local/business-templates:0.9.0": offer
 
 #offer(
   data: json("offer.json"),

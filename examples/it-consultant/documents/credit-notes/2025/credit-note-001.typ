@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.8.0": credit-note
+#import "@local/business-templates:0.9.0": credit-note
 
 #credit-note(
   data: json("credit-note-001.json"),

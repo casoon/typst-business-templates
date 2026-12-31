@@ -1,6 +1,6 @@
 [package]
 name = "business-templates"
-version = "0.8.0"
+version = "0.9.0"
 entrypoint = "lib.typ"
 authors = ["Casoon"]
 license = "MIT"

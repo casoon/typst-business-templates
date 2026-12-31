@@ -7,6 +7,8 @@ is archived separately.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
 ### Changed
 
 - **Contract, SLA, proposal, minutes, specification:** All labels follow `company.language` in the seven languages, including the default contract type and status. Before, most of them were German in every language. German documents keep their wording. Details: [Languages](https://casoon.github.io/typst-business-templates/docs/guides/branding/#languages).

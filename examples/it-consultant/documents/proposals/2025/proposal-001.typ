@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.8.0": proposal
+#import "@local/business-templates:0.9.0": proposal
 
 #show: proposal.with(
   title: "Cloud Migration - Infrastructure Modernisierung",
