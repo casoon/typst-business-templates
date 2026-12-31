@@ -1,4 +1,4 @@
-#import "@local/business-templates:0.8.0": specification
+#import "@local/business-templates:0.9.0": specification
 
 #show: specification.with(
   title: "API Migration Spezifikation",

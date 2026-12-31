@@ -17,7 +17,7 @@ Professionelles Template für Aufgabenlisten, Todo-Listen und Projektplanung.
 ## Verwendung
 
 ```typst
-#import "@local/business-templates:0.8.0": task-list
+#import "@local/business-templates:0.9.0": task-list
 
 #task-list(
   title: "Meine Aufgabenliste",
