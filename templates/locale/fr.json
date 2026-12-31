@@ -13,7 +13,10 @@
     "table_of_contents": "Table des matières",
     "notes": "Remarques",
     "type": "Type",
-    "document": "Document"
+    "document": "Document",
+    "updated": "Mis à jour",
+    "signatures": "Signatures",
+    "signature_line": "Lieu, date, signature"
   },
   "invoice": {
     "title": "Facture",
@@ -293,5 +296,53 @@
     "closing": "Cordialement",
     "attachments": "Pièces jointes",
     "of": "sur"
+  },
+  "contract": {
+    "contract_type": "Contrat de prestation de services",
+    "contractor": "Prestataire",
+    "client": "Client",
+    "effective_date": "En vigueur à partir du",
+    "termination_date": "En vigueur jusqu'au",
+    "created": "Créé le"
+  },
+  "sla": {
+    "document_type": "ACCORD DE NIVEAU DE SERVICE",
+    "service_provider": "Prestataire",
+    "effective_date": "En vigueur à partir du",
+    "termination_date": "En vigueur jusqu'au",
+    "review_period": "Cycle de révision",
+    "status_active": "Actif"
+  },
+  "proposal": {
+    "document_type": "PROPOSITION DE PROJET",
+    "status_offer": "Offre",
+    "client": "Client",
+    "budget": "Budget",
+    "timeline": "Calendrier",
+    "valid_until": "Valable jusqu'au",
+    "contents": "Sommaire",
+    "next_steps": "Prochaines étapes",
+    "closing": "Nous nous réjouissons de réaliser ce projet avec vous.",
+    "contact": "Contact",
+    "phone": "Téléphone",
+    "validity": "Validité",
+    "validity_note": "Cette offre est valable jusqu'au {date}"
+  },
+  "protocol": {
+    "document_type": "COMPTE RENDU DE RÉUNION",
+    "time": "Heure",
+    "location": "Lieu",
+    "moderator": "Animation",
+    "note_taker": "Rédaction",
+    "participants": "Participants",
+    "absent": "Excusés",
+    "agenda": "Ordre du jour",
+    "created_on": "Compte rendu établi le"
+  },
+  "specification": {
+    "document_type": "SPÉCIFICATION",
+    "status_draft": "Brouillon",
+    "client": "Client",
+    "subject": "Objet"
   }
 }

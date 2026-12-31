@@ -13,7 +13,10 @@
     "table_of_contents": "Table of Contents",
     "notes": "Notes",
     "type": "Type",
-    "document": "Document"
+    "document": "Document",
+    "updated": "Updated",
+    "signatures": "Signatures",
+    "signature_line": "Place, date, signature"
   },
   "invoice": {
     "title": "Invoice",
@@ -293,5 +296,53 @@
     "closing": "Sincerely",
     "attachments": "Enclosures",
     "of": "of"
+  },
+  "contract": {
+    "contract_type": "Service Agreement",
+    "contractor": "Contractor",
+    "client": "Client",
+    "effective_date": "Effective from",
+    "termination_date": "Term until",
+    "created": "Created on"
+  },
+  "sla": {
+    "document_type": "SERVICE LEVEL AGREEMENT",
+    "service_provider": "Service Provider",
+    "effective_date": "Effective from",
+    "termination_date": "Term until",
+    "review_period": "Review cycle",
+    "status_active": "Active"
+  },
+  "proposal": {
+    "document_type": "PROJECT PROPOSAL",
+    "status_offer": "Offer",
+    "client": "Client",
+    "budget": "Budget",
+    "timeline": "Timeline",
+    "valid_until": "Valid until",
+    "contents": "Contents",
+    "next_steps": "Next Steps",
+    "closing": "We look forward to carrying out this project with you.",
+    "contact": "Contact",
+    "phone": "Phone",
+    "validity": "Validity",
+    "validity_note": "This offer is valid until {date}"
+  },
+  "protocol": {
+    "document_type": "MEETING MINUTES",
+    "time": "Time",
+    "location": "Location",
+    "moderator": "Chair",
+    "note_taker": "Minutes taken by",
+    "participants": "Participants",
+    "absent": "Apologies",
+    "agenda": "Agenda",
+    "created_on": "Minutes created on"
+  },
+  "specification": {
+    "document_type": "SPECIFICATION",
+    "status_draft": "Draft",
+    "client": "Client",
+    "subject": "Subject"
   }
 }

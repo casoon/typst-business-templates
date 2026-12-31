@@ -29,6 +29,7 @@
   let company = if company != none { company } else { (:) }
   set document(..prose-metadata(company, title, document_number, created_at))
   let locale = load-locale(locale, company)
+  let labels = locale.protocol
   
   let accent-color = get-accent-color(company)
   let fonts = get-font-preset(company)
@@ -82,19 +83,19 @@
   // Build metadata dictionary for the title page
   let title-metadata = (:)
   if meeting_date != none {
-    title-metadata.insert("Datum", meeting_date)
+    title-metadata.insert(locale.common.date, meeting_date)
   }
   if meeting_time != none {
-    title-metadata.insert("Uhrzeit", meeting_time)
+    title-metadata.insert(labels.time, meeting_time)
   }
   if location != none {
-    title-metadata.insert("Ort", location)
+    title-metadata.insert(labels.location, location)
   }
   if moderator != none {
-    title-metadata.insert("Moderation", moderator)
+    title-metadata.insert(labels.moderator, moderator)
   }
   if note_taker != none {
-    title-metadata.insert("Protokollant", note_taker)
+    title-metadata.insert(labels.note_taker, note_taker)
   }
 
   // Build custom content for participants and absent lists
@@ -104,7 +105,7 @@
       #block(
         inset: (left: 1em),
       )[
-        #text(weight: "bold", size: size-normal)[Teilnehmer:]
+        #text(weight: "bold", size: size-normal)[#labels.participants:]
         #v(0.4em)
         #for participant in participants [
           - #participant
@@ -117,7 +118,7 @@
       #block(
         inset: (left: 1em),
       )[
-        #text(weight: "bold", size: size-normal)[Entschuldigt:]
+        #text(weight: "bold", size: size-normal)[#labels.absent:]
         #v(0.4em)
         #for person in absent [
           - #person
@@ -137,7 +138,7 @@
         company: company,
         logo: logo,
         title: title,
-        document-type: "BESPRECHUNGSPROTOKOLL",
+        document-type: labels.document_type,
         document-number: document_number,
         accent-color: accent-color,
         metadata: title-metadata,
@@ -158,7 +159,7 @@
       #outline(
         title: [
           #set text(size: size-large, weight: "bold")
-          Tagesordnung
+          #labels.agenda
         ],
         indent: 1em,
         depth: 2,
@@ -185,6 +186,6 @@
   v(10pt)
 
   text(size: size-small, fill: color-text-light)[
-    Protokoll erstellt am #if created_at != none [#created_at]
+    #labels.created_on #if created_at != none [#created_at]
   ]
 }

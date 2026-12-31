@@ -13,7 +13,10 @@
     "table_of_contents": "Inhoudsopgave",
     "notes": "Opmerkingen",
     "type": "Type",
-    "document": "Document"
+    "document": "Document",
+    "updated": "Bijgewerkt",
+    "signatures": "Handtekeningen",
+    "signature_line": "Plaats, datum, handtekening"
   },
   "invoice": {
     "title": "Factuur",
@@ -293,5 +296,53 @@
     "closing": "Met vriendelijke groet",
     "attachments": "Bijlagen",
     "of": "van"
+  },
+  "contract": {
+    "contract_type": "Dienstverleningsovereenkomst",
+    "contractor": "Opdrachtnemer",
+    "client": "Opdrachtgever",
+    "effective_date": "Geldig vanaf",
+    "termination_date": "Looptijd tot",
+    "created": "Aangemaakt op"
+  },
+  "sla": {
+    "document_type": "SERVICE LEVEL AGREEMENT",
+    "service_provider": "Dienstverlener",
+    "effective_date": "Geldig vanaf",
+    "termination_date": "Looptijd tot",
+    "review_period": "Evaluatiecyclus",
+    "status_active": "Actief"
+  },
+  "proposal": {
+    "document_type": "PROJECTVOORSTEL",
+    "status_offer": "Offerte",
+    "client": "Opdrachtgever",
+    "budget": "Budget",
+    "timeline": "Tijdschema",
+    "valid_until": "Geldig tot",
+    "contents": "Inhoud",
+    "next_steps": "Volgende stappen",
+    "closing": "Wij kijken ernaar uit dit project samen met u uit te voeren.",
+    "contact": "Contact",
+    "phone": "Telefoon",
+    "validity": "Geldigheid",
+    "validity_note": "Deze offerte is geldig tot {date}"
+  },
+  "protocol": {
+    "document_type": "NOTULEN",
+    "time": "Tijd",
+    "location": "Locatie",
+    "moderator": "Voorzitter",
+    "note_taker": "Notulist",
+    "participants": "Deelnemers",
+    "absent": "Afwezig met kennisgeving",
+    "agenda": "Agenda",
+    "created_on": "Notulen opgesteld op"
+  },
+  "specification": {
+    "document_type": "SPECIFICATIE",
+    "status_draft": "Concept",
+    "client": "Opdrachtgever",
+    "subject": "Onderwerp"
   }
 }

@@ -13,7 +13,10 @@
     "table_of_contents": "Indice",
     "notes": "Note",
     "type": "Tipo",
-    "document": "Documento"
+    "document": "Documento",
+    "updated": "Aggiornato",
+    "signatures": "Firme",
+    "signature_line": "Luogo, data, firma"
   },
   "invoice": {
     "title": "Fattura",
@@ -293,5 +296,53 @@
     "closing": "Cordiali saluti",
     "attachments": "Allegati",
     "of": "di"
+  },
+  "contract": {
+    "contract_type": "Contratto di servizi",
+    "contractor": "Prestatore",
+    "client": "Committente",
+    "effective_date": "In vigore dal",
+    "termination_date": "In vigore fino al",
+    "created": "Creato il"
+  },
+  "sla": {
+    "document_type": "ACCORDO SUL LIVELLO DI SERVIZIO",
+    "service_provider": "Fornitore del servizio",
+    "effective_date": "In vigore dal",
+    "termination_date": "In vigore fino al",
+    "review_period": "Ciclo di revisione",
+    "status_active": "Attivo"
+  },
+  "proposal": {
+    "document_type": "PROPOSTA DI PROGETTO",
+    "status_offer": "Offerta",
+    "client": "Committente",
+    "budget": "Budget",
+    "timeline": "Tempistica",
+    "valid_until": "Valido fino al",
+    "contents": "Contenuto",
+    "next_steps": "Prossimi passi",
+    "closing": "Saremo lieti di realizzare questo progetto con voi.",
+    "contact": "Contatto",
+    "phone": "Telefono",
+    "validity": "Validità",
+    "validity_note": "Questa offerta è valida fino al {date}"
+  },
+  "protocol": {
+    "document_type": "VERBALE DI RIUNIONE",
+    "time": "Ora",
+    "location": "Luogo",
+    "moderator": "Moderazione",
+    "note_taker": "Verbalizzazione",
+    "participants": "Partecipanti",
+    "absent": "Assenti giustificati",
+    "agenda": "Ordine del giorno",
+    "created_on": "Verbale redatto il"
+  },
+  "specification": {
+    "document_type": "SPECIFICA",
+    "status_draft": "Bozza",
+    "client": "Committente",
+    "subject": "Oggetto"
   }
 }

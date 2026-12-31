@@ -188,6 +188,49 @@ Synthetic document content.
 #pkg.{function}(data: json("{function}.json"), company: json("company.json"), profile: (currency: "USD"))
 ''', error="currency differs from profile.currency") if function not in ("delivery-note", "quotation-request", "time-sheet", "letter") else None
 
+    # Contract, SLA, proposal, minutes and specification print every label in the document language.
+    prose = {
+        "contract": ('parties: ((name: "P1"), (name: "P2")), effective_date: "D1", termination_date: "D2", created_at: "2026-01-02"',
+                     ("table_of_contents", "signatures", "signature_line")),
+        "sla": ('service_provider: "P1", customer: "P2", effective_date: "D1", termination_date: "D2", review_period: "R", created_at: "2026-01-02"',
+                ("table_of_contents", "signatures", "signature_line", "version", "status", "created", "client")),
+        "proposal": ('client_name: "P1", project_name: "P2", budget: "B", timeline: "T", valid_until: "D1", created_at: "2026-01-02", authors: ("A",)',
+                     ("project", "version", "status", "date", "created_by")),
+        "protocol": ('meeting_date: "D1", meeting_time: "T", location: "L", moderator: "M", note_taker: "N", participants: ("P1",), absent: ("P2",), created_at: "2026-01-02", show_toc: true',
+                     ("date",)),
+        "specification": ('client_name: "P1", project_name: "P2", subject: "S", authors: ("A",), created_at: "2026-01-02", last_updated: "D1"',
+                          ("table_of_contents", "project", "version", "status", "created", "updated", "authors")),
+    }
+    def words(value):
+        return " ".join(value.split()).casefold()
+    for function, (arguments, shared) in prose.items():
+        def labels(language):
+            catalog = catalogs[language]
+            return {words(part) for value in [*catalog[function].values(), *(catalog["common"][key] for key in shared)]
+                    for part in value.split("{date}") if part.strip()}
+        for language in catalogs:
+            output = words(text(compile_source(f"prose-{function}-{language}", locale_import + f'''
+#show: pkg.{function}.with(title: "Example", company: (name: "Example", language: "{language}", contact: (email: "a@example.org", phone: "1")), {arguments})
+= Body
+''')))
+            missing = sorted(label for label in labels(language) if label not in output)
+            check(not missing, f"{function} {language}: labels missing: {missing}")
+            # Short words such as "Ort" also occur inside words of other languages.
+            german = sorted(label for label in labels("de") - labels(language)
+                            if len(label) > 5 and label in output and not any(label in own for own in labels(language)))
+            check(not german, f"{function} {language}: German labels left: {german}")
+    output = text(compile_source("prose-overrides", locale_import + '''
+#show: pkg.sla.with(title: "Example", company: (language: "en"), locale: (common: (client: "Partner")), status: "Paused", effective_date: "D1")
+Body
+'''))
+    check("Partner" in output and "PAUSED" in output and "Active" not in output, "SLA: locale or status override ignored")
+    check("Effective from: D1" in output and "Updated" not in output, "SLA footer: effective date labelled as update")
+    output = text(compile_source("handout-footer", locale_import + '''
+#show: pkg.handout.with(title: "Example", company: (name: "Example School"))
+Body
+'''))
+    check("Example School" in output and "Language Toolbox" not in output, "Handout footer: company name missing")
+
     # Amounts, addresses and hours that need more than the plain examples.
     company = json.loads((root / "company.json").read_text())
     minus = "−"  # Typst writes negative numbers with U+2212, not with a hyphen.

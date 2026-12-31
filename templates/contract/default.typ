@@ -10,7 +10,7 @@
 #let contract(
   title: none,
   document_number: none,
-  contract_type: "Dienstleistungsvertrag",
+  contract_type: auto,
   parties: (),
   effective_date: none,
   termination_date: none,
@@ -27,6 +27,8 @@
   let company = if company != none { company } else { (:) }
   set document(..prose-metadata(company, title, document_number, created_at))
   let locale = load-locale(locale, company)
+  let labels = locale.contract
+  let contract_type = if contract_type == auto { labels.contract_type } else { contract_type }
   
   let accent-color = get-accent-color(company)
   let primary-color = get-primary-color(company)
@@ -44,7 +46,7 @@
           align: (left, center, right),
           [#document_number],
           [#title],
-          [#if effective_date != none [Gültig ab: #effective_date]]
+          [#if effective_date != none [#labels.effective_date: #effective_date]]
         )
         #v(5pt)
         #line(length: 100%, stroke: border-thin)
@@ -93,22 +95,22 @@
         document-type: contract_type,
         document-number: document_number,
         accent-color: accent-color,
-        party1-label: "Auftragnehmer",
+        party1-label: labels.contractor,
         party1-name: if parties.len() > 0 and "company" in parties.at(0) and parties.at(0).company != none { parties.at(0).company } else if parties.len() > 0 and "name" in parties.at(0) { parties.at(0).name } else { none },
         party1-address: if parties.len() > 0 and "address" in parties.at(0) { parties.at(0).address } else { none },
-        party2-label: "Auftraggeber",
+        party2-label: labels.client,
         party2-name: if parties.len() > 1 and "company" in parties.at(1) and parties.at(1).company != none { parties.at(1).company } else if parties.len() > 1 and "name" in parties.at(1) { parties.at(1).name } else { none },
         party2-address: if parties.len() > 1 and "address" in parties.at(1) { parties.at(1).address } else { none },
         metadata: {
           let meta = (:)
           if effective_date != none {
-            meta.insert("Gültig ab", effective_date)
+            meta.insert(labels.effective_date, effective_date)
           }
           if termination_date != none {
-            meta.insert("Laufzeit bis", termination_date)
+            meta.insert(labels.termination_date, termination_date)
           }
           if created_at != none {
-            meta.insert("Erstellt am", created_at)
+            meta.insert(labels.created, created_at)
           }
           meta
         },
@@ -127,7 +129,7 @@
       #outline(
         title: [
           #set text(size: size-xxlarge, weight: "bold")
-          Inhaltsverzeichnis
+          #locale.common.table_of_contents
         ],
         indent: 1em,
         depth: 3,
@@ -151,7 +153,7 @@
 
   v(1fr)
 
-  text(size: size-large, weight: "bold")[Unterschriften]
+  text(size: size-large, weight: "bold")[#locale.common.signatures]
 
   v(30pt)
 
@@ -174,7 +176,7 @@
             #party.name\
           ]
           #v(0.3em)
-          #text(size: size-small)[Ort, Datum, Unterschrift]
+          #text(size: size-small)[#locale.common.signature_line]
         ]
       ]
     ).flatten()

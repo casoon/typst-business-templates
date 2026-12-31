@@ -13,7 +13,10 @@
     "table_of_contents": "Inhaltsverzeichnis",
     "notes": "Hinweise",
     "type": "Typ",
-    "document": "Dokument"
+    "document": "Dokument",
+    "updated": "Aktualisiert",
+    "signatures": "Unterschriften",
+    "signature_line": "Ort, Datum, Unterschrift"
   },
   "invoice": {
     "title": "Rechnung",
@@ -293,5 +296,53 @@
     "closing": "Mit freundlichen Grüßen",
     "attachments": "Anlagen",
     "of": "von"
+  },
+  "contract": {
+    "contract_type": "Dienstleistungsvertrag",
+    "contractor": "Auftragnehmer",
+    "client": "Auftraggeber",
+    "effective_date": "Gültig ab",
+    "termination_date": "Laufzeit bis",
+    "created": "Erstellt am"
+  },
+  "sla": {
+    "document_type": "SERVICE LEVEL AGREEMENT",
+    "service_provider": "Service Provider",
+    "effective_date": "Gültig ab",
+    "termination_date": "Laufzeit bis",
+    "review_period": "Review-Zyklus",
+    "status_active": "Aktiv"
+  },
+  "proposal": {
+    "document_type": "PROJEKTVORSCHLAG",
+    "status_offer": "Angebot",
+    "client": "Auftraggeber",
+    "budget": "Budget",
+    "timeline": "Zeitrahmen",
+    "valid_until": "Gültig bis",
+    "contents": "Inhalt",
+    "next_steps": "Nächste Schritte",
+    "closing": "Wir freuen uns darauf, dieses Projekt mit Ihnen umzusetzen.",
+    "contact": "Kontakt",
+    "phone": "Telefon",
+    "validity": "Gültigkeit",
+    "validity_note": "Dieses Angebot ist gültig bis {date}"
+  },
+  "protocol": {
+    "document_type": "BESPRECHUNGSPROTOKOLL",
+    "time": "Uhrzeit",
+    "location": "Ort",
+    "moderator": "Moderation",
+    "note_taker": "Protokollant",
+    "participants": "Teilnehmer",
+    "absent": "Entschuldigt",
+    "agenda": "Tagesordnung",
+    "created_on": "Protokoll erstellt am"
+  },
+  "specification": {
+    "document_type": "SPEZIFIKATION",
+    "status_draft": "Entwurf",
+    "client": "Auftraggeber",
+    "subject": "Betreff"
   }
 }

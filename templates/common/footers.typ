@@ -17,6 +17,7 @@
   // Optional for specification/versioned documents
   version: none,
   last_updated: none,
+  last-updated-label: none, // default: "Updated" in the document language
 ) = {
   // Locale strings with fallbacks
   let l-document = if locale != none and "common" in locale and "document" in locale.common {
@@ -43,6 +44,20 @@
     "Status"
   }
   
+  let l-version = if locale != none and "common" in locale and "version" in locale.common {
+    locale.common.version
+  } else {
+    "Version"
+  }
+
+  let l-updated = if last-updated-label != none {
+    last-updated-label
+  } else if locale != none and "common" in locale and "updated" in locale.common {
+    locale.common.updated
+  } else {
+    "Updated"
+  }
+
   context [
     #line(length: 100%, stroke: border-thin)
     #v(5pt)
@@ -83,9 +98,9 @@
       [
         #if version != none [
           // Version-style (for specification, contract, etc.)
-          #strong[Version:] #version #linebreak()
+          #strong[#l-version:] #version #linebreak()
           #if status != none [#l-status: #status #linebreak()]
-          #if last_updated != none [Aktualisiert: #last_updated]
+          #if last_updated != none [#l-updated: #last_updated]
         ] else [
           // Standard style (for documentation, concept)
           #strong[#l-created:] #linebreak()

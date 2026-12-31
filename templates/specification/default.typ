@@ -15,7 +15,7 @@
   client_name: none,
   project_name: none,
   version: "1.0",
-  status: "Entwurf",
+  status: auto,
   tags: (),
   authors: (),
   created_at: none,
@@ -31,6 +31,8 @@
   let company = if company != none { company } else { (:) }
   set document(..prose-metadata(company, title, document_number, created_at, authors: authors))
   let locale = load-locale(locale, company)
+  let labels = locale.specification
+  let status = if status == auto { labels.status_draft } else { status }
   
   let accent-color = get-accent-color(company)
   let primary-color = get-primary-color(company)
@@ -48,7 +50,7 @@
           align: (left, center, right),
           [#document_number],
           [#if subject != none [#subject] else [#title]],
-          [Version #version]
+          [#locale.common.version #version]
         )
         #v(5pt)
         #line(length: 100%, stroke: border-thin)
@@ -145,34 +147,27 @@
   // TITLE PAGE
   // ============================================================================
 
-  // Extract locale labels
-  let spec-label = if "specification" in locale and locale.specification != none and "document_type" in locale.specification {
-    locale.specification.document_type
-  } else {
-    "SPEZIFIKATION"
-  }
-
   // Build metadata dictionary
   let metadata-dict = (:)
   if project_name != none {
-    metadata-dict.insert("Projekt", project_name)
+    metadata-dict.insert(locale.common.project, project_name)
   }
   if client_name != none {
-    metadata-dict.insert("Auftraggeber", client_name)
+    metadata-dict.insert(labels.client, client_name)
   }
-  metadata-dict.insert("Version", version)
-  metadata-dict.insert("Status", text(fill: accent-color, weight: "bold")[#upper(status)])
+  metadata-dict.insert(locale.common.version, version)
+  metadata-dict.insert(locale.common.status, text(fill: accent-color, weight: "bold")[#upper(status)])
   if subject != none {
-    metadata-dict.insert("Betreff", subject)
+    metadata-dict.insert(labels.subject, subject)
   }
   if created_at != none {
-    metadata-dict.insert("Erstellt", created_at)
+    metadata-dict.insert(locale.common.created, created_at)
   }
   if last_updated != none {
-    metadata-dict.insert("Aktualisiert", last_updated)
+    metadata-dict.insert(locale.common.updated, last_updated)
   }
   if authors.len() > 0 {
-    metadata-dict.insert("Autoren", authors.join(", "))
+    metadata-dict.insert(locale.common.authors, authors.join(", "))
   }
 
   if show-title-page {
@@ -185,7 +180,7 @@
         company: company,
         logo: logo,
         title: title,
-        document-type: spec-label,
+        document-type: labels.document_type,
         document-number: document_number,
         accent-color: accent-color,
         metadata: metadata-dict,
@@ -211,7 +206,7 @@
       #outline(
         title: [
           #set text(size: size-xxlarge, weight: "bold")
-          Inhaltsverzeichnis
+          #locale.common.table_of_contents
         ],
         indent: 1em,
         depth: 3,
